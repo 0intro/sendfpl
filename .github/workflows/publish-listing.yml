@@ -2,10 +2,10 @@
 # creates or promotes a release, so shipping a build stays a separate act. Manual only, so the
 # listing is read before it goes out.
 #
-# It needs one secret, PLAY_SERVICE_ACCOUNT_JSON, of the release environment, which runs on main
-# alone reach. It holds the whole service account key file: made in Google Cloud, and granted in
-# Play Console under Users and permissions two permissions on this app, "Manage store presence"
-# for this workflow and "Release to testing tracks" for android-release.yml.
+# It needs one secret, PLAY_SERVICE_ACCOUNT_JSON, of the release environment, which only main and
+# the vX.Y.Z tags reach. It holds the whole service account key file: made in Google Cloud, and
+# granted in Play Console under Users and permissions two permissions on this app, "Manage store
+# presence" for this workflow and "Release to testing tracks" for android-release.yml.
 #
 # Play checks permissions when an edit is committed, not when it is uploaded. A 403 on creating
 # the edit means the account holds nothing. A 403 on the commit alone, after a 200 for every

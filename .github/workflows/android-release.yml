@@ -1,7 +1,7 @@
-# The Android app for Play, by hand: built with the Garmin credential, signed with the upload key,
-# and sent to Play's internal track as a draft, which reaches the internal testers once it is
-# rolled out in Play Console. It needs the secrets below, and its first step names the ones
-# missing and stops:
+# The Android app for Play, at each vX.Y.Z tag: built with the Garmin credential, signed with the
+# upload key, rolled out on Play's internal track, then promoted to its alpha track (closed
+# testing), whose testers get it once Play's review passes. It needs the secrets below, and its
+# first step names the ones missing and stops:
 #
 #   ANDROID_UPLOAD_KEYSTORE_B64   the upload keystore, base64
 #   ANDROID_STORE_PASSWORD        its password
@@ -11,19 +11,33 @@
 #   SENDFPL_CREDENTIAL_B64        the Garmin credential the app carries, base64
 #
 # All but the credential, a repository secret that CI reads too, are the release environment's,
-# which runs on main alone reach. Each value is a secret of its own, so that each is masked in the
-# log.
+# which only main and the vX.Y.Z tags reach. Each value is a secret of its own, so that each is
+# masked in the log.
 #
-# Play takes a versionCode once, so the upload fails for the versionCode of a build Play holds:
-# raise sendfpl.versionCode in gradle.properties first.
+# The tag names the version, and the run stops unless gradle.properties holds that versionName and
+# CI has passed on the tagged commit of main. A dispatch on the tag (gh workflow run
+# android-release.yml --ref vX.Y.Z) runs it again, as once CI has passed. Play takes a versionCode
+# once, so raise sendfpl.versionCode with the name, and a release Play refuses takes a new version
+# and a new tag. The promotion is a job of its own, so that a failed one reruns alone (gh run
+# rerun --failed), and it promotes the tag's versionCode. When the upload reached Play and the run
+# failed after it, a new run stops at the upload, so promote by hand from a checkout of the tag:
+#
+#   ./gradlew :app:promoteReleaseArtifact --from-track internal --promote-track alpha \
+#     --release-status completed --version-code N -Psendfpl.playCredentials=KEY.json
+#
+# Play may refuse to send a change for review on its own. The plugin then commits it unsent and
+# the job passes, and Play Console holds the release until it is sent for review there.
 
 name: Android release
 
 on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: android-release
@@ -55,6 +69,28 @@ jobs:
           fi
 
       - uses: actions/checkout@v7
+
+      - name: the tag names this version
+        run: |
+          version=$(sed -n 's/^sendfpl\.versionName=//p' gradle.properties)
+          if [ "$GITHUB_REF_TYPE" != tag ] || [ "$GITHUB_REF_NAME" != "v$version" ] ||
+            ! [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "android-release: runs on a tag vX.Y.Z that names the versionName in gradle.properties, v$version, not on $GITHUB_REF_NAME"
+            exit 1
+          fi
+
+      # A tag's push starts this run at once, CI or not.
+      - name: CI passed on this commit of main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ci=$(gh run list -R "$GITHUB_REPOSITORY" -w ci.yml -b main -e push -c "$GITHUB_SHA" \
+            --json conclusion -q '.[0].conclusion')
+          if [ "$ci" != success ]; then
+            echo "android-release: CI on main has not passed on $GITHUB_SHA (${ci:-no run}). Dispatch this workflow on the tag once it has."
+            exit 1
+          fi
+
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -103,18 +139,50 @@ jobs:
             echo "$aab carries no credential, or another one"; exit 1; }
 
       # The bundle just checked, which Gradle finds up to date, goes up with the release notes
-      # under app/src/main/play.
+      # under app/src/main/play. --release-status completed overrides the build's draft, so the
+      # internal testers get it at once.
       - run: |
-          ./gradlew --no-build-cache :app:publishBundle -Psendfpl.credential="$RUNNER_TEMP/creds.json" \
+          ./gradlew --no-build-cache :app:publishBundle --release-status completed \
+            -Psendfpl.credential="$RUNNER_TEMP/creds.json" -Psendfpl.playCredentials="$RUNNER_TEMP/play.json"
+
+      - if: always()
+        name: forget the signing material
+        run: rm -f keystore.properties "$RUNNER_TEMP/upload.jks" "$RUNNER_TEMP/play.json" "$RUNNER_TEMP/creds.json"
+
+  # Closed testing takes the release just rolled out on internal, by its versionCode, as the plugin
+  # otherwise promotes the highest on the track. The promotion runs the plugin's tasks alone, so
+  # the service account key is the one secret it needs.
+  alpha:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: service account key
+        env:
+          KEY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: (umask 077 && printf '%s' "$KEY" > "$RUNNER_TEMP/play.json")
+
+      - run: |
+          code=$(sed -n 's/^sendfpl\.versionCode=//p' gradle.properties)
+          ./gradlew :app:promoteReleaseArtifact --from-track internal --promote-track alpha \
+            --release-status completed --version-code "$code" \
             -Psendfpl.playCredentials="$RUNNER_TEMP/play.json"
 
       - name: what remains
         run: |
           version=$(sed -n 's/^sendfpl\.versionName=//p' gradle.properties)
           code=$(sed -n 's/^sendfpl\.versionCode=//p' gradle.properties)
-          echo "SendFPL $version ($code) is a draft on Play's internal track: roll it out to the internal testers in Play Console." \
+          echo "SendFPL $version ($code) is out on Play's internal track, and reaches its alpha testers once Play's review passes. Publishing overview, in Play Console, holds it under \"Changes not sent for review\" when Play left it unsent." \
             >> "$GITHUB_STEP_SUMMARY"
 
       - if: always()
-        name: forget the signing material
-        run: rm -f keystore.properties "$RUNNER_TEMP/upload.jks" "$RUNNER_TEMP/play.json" "$RUNNER_TEMP/creds.json"
+        name: forget the service account key
+        run: rm -f "$RUNNER_TEMP/play.json"

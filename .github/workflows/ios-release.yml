@@ -11,8 +11,8 @@
 #   SENDFPL_CREDENTIAL_B64       the Garmin credential the app carries, base64
 #
 # All but the credential, a repository secret that CI reads too, are the release environment's,
-# which runs on main alone reach. Each secret reaches the one step that reads it, so the build,
-# whose Xcode phase runs Gradle and its plugins, sees the certificate in a keychain and the
+# which only main and the vX.Y.Z tags reach. Each secret reaches the one step that reads it, so the
+# build, whose Xcode phase runs Gradle and its plugins, sees the certificate in a keychain and the
 # credential in a file, and the App Store Connect key reaches only the upload.
 #
 # What follows the upload is done in App Store Connect, as the job's summary lists: for

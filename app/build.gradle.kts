@@ -245,10 +245,12 @@ dependencies {
  *   ./gradlew :app:publishListing -Psendfpl.playCredentials=/path/to/play-service-account.json
  *   ./gradlew :app:publishBundle  -Psendfpl.playCredentials=... -Psendfpl.credential=...
  *
- * The track is `internal` and the release a draft, so a build reaches nobody until it is rolled
- * out by hand. Closed testing is a deliberate promotion of a build already uploaded:
+ * The track is `internal` and the release a draft, which reaches the internal testers once it is
+ * rolled out. android-release.yml rolls its upload out at once, with `--release-status completed`,
+ * then promotes it to closed testing:
  *
- *   ./gradlew :app:promoteReleaseArtifact --from-track internal --promote-track alpha
+ *   ./gradlew :app:promoteReleaseArtifact --from-track internal --promote-track alpha \
+ *       --release-status completed
  */
 play {
     val key = providers.gradleProperty("sendfpl.playCredentials")
