@@ -175,10 +175,17 @@ private fun App(vm: MainViewModel, intent: Intent?, onIntentConsumed: () -> Unit
                 if (stream != null) readable(stream)?.let(vm::importRouteFile)
                 else i.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.let(vm.controller::acceptSharedText)
             }
+            Intent.ACTION_SEND_MULTIPLE -> {
+                val streams = IntentCompat.getParcelableArrayListExtra(i, Intent.EXTRA_STREAM, Uri::class.java)
+                if (streams != null) {
+                    val validStreams = streams.mapNotNull { readable(it) }
+                    if (validStreams.isNotEmpty()) vm.importRouteFiles(validStreams)
+                }
+            }
             Intent.ACTION_VIEW -> i.data?.let(::readable)?.let(vm::importRouteFile)
         }
         // A route arriving is shown, not left behind the About page.
-        if (i.action == Intent.ACTION_SEND || i.action == Intent.ACTION_VIEW) aboutOpen = false
+        if (i.action == Intent.ACTION_SEND || i.action == Intent.ACTION_SEND_MULTIPLE || i.action == Intent.ACTION_VIEW) aboutOpen = false
         onIntentConsumed()
     }
 

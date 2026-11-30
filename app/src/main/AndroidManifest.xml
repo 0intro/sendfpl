@@ -68,6 +68,17 @@
                 <data android:mimeType="application/octet-stream" />
             </intent-filter>
 
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/xml" />
+                <data android:mimeType="text/xml" />
+                <data android:mimeType="application/gpx+xml" />
+                <data android:mimeType="application/vnd.google-earth.kml+xml" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+
             <!-- Open a route: .fpl, .gpx, .kml, .pln, .flightplan or .gfp, matched by type and by
                  extension, because providers disagree about what they report for these. Only a
                  content: URI: a type with no scheme would admit file: as well, which the app has
