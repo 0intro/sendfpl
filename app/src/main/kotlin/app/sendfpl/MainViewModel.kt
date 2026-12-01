@@ -388,6 +388,23 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Imports the best supported format from a multiple share, prioritizing .gpx. */
+    fun importRouteFiles(uris: List<Uri>) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val uriWithNames = uris.mapNotNull { uri -> 
+                displayName(uri)?.lowercase()?.let { uri to it } 
+            }
+            
+            val target = pickBestRouteFile(uriWithNames)
+
+            if (target != null) {
+                withContext(Dispatchers.Main) {
+                    importRouteFile(target)
+                }
+            }
+        }
+    }
+
     fun importCredential(uri: Uri) {
         controller.importCredential {
             getApplication<Application>().contentResolver
@@ -500,6 +517,26 @@ private const val SETTLE_MILLIS = 500L
  * every attempt was refused.
  */
 private const val REFUSAL_BUDGET_MILLIS = 8_000L
+
+/**
+ * Imports the best supported format from a multiple share, prioritizing .gpx.
+ *
+ * For SkyDemon:
+ * - .gpx works best (correct short waypoint names, coordinates
+ *   for all points)
+ * - .fpl.xml uses slightly longer/non-standard waypoint names
+ *   than .gpx
+ * - .flightplan only transmits coordinates (even for
+ *   departure/arrival airports)
+ * - .gfp doesn't submit waypoint names except for intersections
+ * - .kml does not work
+ */
+internal fun <T> pickBestRouteFile(urisWithNames: List<Pair<T, String>>): T? {
+    val preferred = listOf(".gpx", ".fpl.xml", ".fpl", ".pln", ".flightplan", ".gfp", ".kml")
+    return preferred.firstNotNullOfOrNull { ext ->
+        urisWithNames.firstOrNull { it.second.endsWith(ext) }?.first
+    }
+}
 
 /** What [MainViewModel.refresh] reads off the main thread. */
 private class Snapshot(
