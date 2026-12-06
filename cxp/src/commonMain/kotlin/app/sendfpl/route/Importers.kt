@@ -35,42 +35,51 @@ object RouteImporter {
         bytes: ByteArray,
         device: Profile = Profiles.GPS175,
     ): ParsedRoute {
+        val parser = parsers.getOrNull(order(fileName))?.second ?: ::sniff
+        return parser(bytes, device)
+    }
+
+    /** Where [fileName]'s extension stands in [parsers], or after them all for any other. */
+    private fun order(fileName: String?): Int {
         val lower = fileName?.lowercase().orEmpty()
+        val i = parsers.indexOfFirst { lower.endsWith(it.first) }
+        return if (i < 0) parsers.size else i
+    }
+
+    /** The parser of each file name extension. */
+    private val parsers: List<Pair<String, (ByteArray, Profile) -> ParsedRoute>> = listOf(
+        ".fpl" to ::importFpl,
+        ".gpx" to ::importGpx,
+        ".kml" to ::importKml,
+        ".pln" to ::importPln,
+        ".flightplan" to ::importSkyDemon,
+        ".gfp" to { bytes, _ -> Gfp.parse(bytes.decodeToString()) },
+    )
+
+    /** Recognise a file whose name has none of [parsers]' extensions by how it begins. */
+    private fun sniff(bytes: ByteArray, device: Profile): ParsedRoute {
+        val head = bytes.copyOfRange(0, minOf(bytes.size, 512)).decodeToString()
         return when {
-            lower.endsWith(".fpl") -> importFpl(bytes, device)
-            lower.endsWith(".gpx") -> importGpx(bytes, device)
-            lower.endsWith(".kml") -> importKml(bytes, device)
-            lower.endsWith(".pln") -> importPln(bytes, device)
-            lower.endsWith(".flightplan") -> importSkyDemon(bytes, device)
-            lower.endsWith(".gfp") -> Gfp.parse(bytes.decodeToString())
-            else -> {
-                val head = bytes.copyOfRange(0, minOf(bytes.size, 512)).decodeToString()
-                when {
-                    // Not XML, so it is recognised by what it begins with rather than by a tag.
-                    head.trimStart('\uFEFF').startsWith("FPN/") ->
-                        Gfp.parse(bytes.decodeToString())
-                    head.contains("<flight-plan") -> importFpl(bytes, device)
-                    head.contains("<gpx") -> importGpx(bytes, device)
-                    head.contains("<kml") -> importKml(bytes, device)
-                    head.contains("<SimBase.Document") ||
-                        head.contains("<FlightPlan.FlightPlan") ->
-                            importPln(bytes, device)
-                    head.contains("<DivelementsFlightPlanner") ->
-                        importSkyDemon(bytes, device)
-                    // A KMZ, a zipped KML, is a second format and not read here. It is named
-                    // rather than left to an XML error about a byte that is not a tag.
-                    bytes.size > 1 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte() ->
-                        throw RouteParseException(
-                            "this looks like a zip. A KMZ has to be unzipped to the KML inside it",
-                            Problem.ZipNotRoute,
-                        )
-                    else -> throw RouteParseException(
-                        "unrecognised file: expected a Garmin .fpl or .gfp, a .gpx, a .kml, a " +
-                            "SkyDemon .flightplan, or a flight simulator .pln route",
-                        Problem.UnrecognisedFile,
-                    )
-                }
-            }
+            // Not XML, so it is recognised by what it begins with rather than by a tag.
+            head.trimStart('\uFEFF').startsWith("FPN/") -> Gfp.parse(bytes.decodeToString())
+            head.contains("<flight-plan") -> importFpl(bytes, device)
+            head.contains("<gpx") -> importGpx(bytes, device)
+            head.contains("<kml") -> importKml(bytes, device)
+            head.contains("<SimBase.Document") || head.contains("<FlightPlan.FlightPlan") ->
+                importPln(bytes, device)
+            head.contains("<DivelementsFlightPlanner") -> importSkyDemon(bytes, device)
+            // A KMZ, a zipped KML, is a second format and not read here. It is named rather than
+            // left to an XML error about a byte that is not a tag.
+            bytes.size > 1 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte() ->
+                throw RouteParseException(
+                    "this looks like a zip. A KMZ has to be unzipped to the KML inside it",
+                    Problem.ZipNotRoute,
+                )
+            else -> throw RouteParseException(
+                "unrecognised file: expected a Garmin .fpl or .gfp, a .gpx, a .kml, a " +
+                    "SkyDemon .flightplan, or a flight simulator .pln route",
+                Problem.UnrecognisedFile,
+            )
         }
     }
 
