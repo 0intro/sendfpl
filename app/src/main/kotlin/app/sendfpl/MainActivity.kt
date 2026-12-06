@@ -168,17 +168,23 @@ private fun App(vm: MainViewModel, intent: Intent?, onIntentConsumed: () -> Unit
         val i = intent ?: return@LaunchedEffect
         vm.controller.state.first { !it.busy }
         when (i.action) {
-            // A file wins over text: SkyDemon's app has no share for a route, so its plan arrives
-            // as a mail attachment shared on.
+            // A file wins over text, which a share of a file can carry beside it.
             Intent.ACTION_SEND -> {
                 val stream = IntentCompat.getParcelableExtra(i, Intent.EXTRA_STREAM, Uri::class.java)
                 if (stream != null) readable(stream)?.let(vm::importRouteFile)
                 else i.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.let(vm.controller::acceptSharedText)
             }
+            // Below API 34 the list is handed over unchecked, whatever its sender put in it.
+            Intent.ACTION_SEND_MULTIPLE -> vm.importRouteFiles(
+                IntentCompat.getParcelableArrayListExtra(i, Intent.EXTRA_STREAM, Uri::class.java)
+                    .orEmpty().filterIsInstance<Uri>().mapNotNull(::readable),
+            )
             Intent.ACTION_VIEW -> i.data?.let(::readable)?.let(vm::importRouteFile)
         }
         // A route arriving is shown, not left behind the About page.
-        if (i.action == Intent.ACTION_SEND || i.action == Intent.ACTION_VIEW) aboutOpen = false
+        when (i.action) {
+            Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE, Intent.ACTION_VIEW -> aboutOpen = false
+        }
         onIntentConsumed()
     }
 

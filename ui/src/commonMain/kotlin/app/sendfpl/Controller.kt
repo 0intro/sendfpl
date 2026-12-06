@@ -156,10 +156,10 @@ class Controller(
     private var placed: Map<String, List<Coordinate>> = emptyMap()
 
     /**
-     * The file the current route was imported from, so a change of model can shorten its names
+     * The files the current route was imported from, so a change of model can shorten its names
      * again. The bytes rather than a platform's handle, whose grant may not outlive the screen.
      */
-    private var lastImport: Pair<String?, ByteArray>? = null
+    private var lastImport: List<Pair<String?, ByteArray>>? = null
 
     /**
      * The import in flight, so a second one supersedes it rather than racing it: otherwise the
@@ -252,12 +252,20 @@ class Controller(
     /**
      * A route file picked, opened or shared: `.fpl`, `.gpx`, `.kml`, `.pln`, SkyDemon's own
      * `.flightplan`, or a Garmin `.gfp`. [read] returns its name, which chooses the parser, and at
-     * most [ROUTE_FILE_LIMIT] of its bytes, and runs where blocking work does.
+     * most [ROUTE_FILE_LIMIT] of its bytes, and runs where blocking work does, with
+     * [RouteState.importing] set.
      */
-    fun importFile(read: () -> Pair<String?, ByteArray>) {
+    fun importFile(read: () -> Pair<String?, ByteArray>) = importFiles { listOf(read()) }
+
+    /**
+     * Route files shared at once, as SkyDemon shares a plan in five formats: [read] returns those
+     * that hold a route, as [importFile]'s read does one, and [RouteImporter.importShare] makes
+     * one route of them.
+     */
+    fun importFiles(read: () -> List<Pair<String?, ByteArray>>) {
         launchImport {
             val result = withContext(io) { runCatching { read() } }
-            result.onSuccess { (name, bytes) -> adopt(name, bytes) }
+            result.onSuccess { files -> adopt(files) }
                 .onFailure { e ->
                     _state.update { it.copy(routeError = describe(e)) }
                 }
@@ -276,19 +284,19 @@ class Controller(
     }
 
     /**
-     * Import bytes already in hand against the selected model, for a first import and a re-import
-     * alike. Parses on [io]: a parse of up to [ROUTE_FILE_LIMIT] bytes.
+     * Import files already in hand against the selected model, for a first import and a re-import
+     * alike. Parses on [io], each file up to [ROUTE_FILE_LIMIT] bytes.
      */
-    private suspend fun adopt(name: String?, bytes: ByteArray) {
+    private suspend fun adopt(files: List<Pair<String?, ByteArray>>) {
         profileRestored.await()
         val device = _state.value.device
         val result = withContext(io) {
-            runCatching { RouteImporter.import(name, bytes, device) }
+            runCatching { RouteImporter.importShare(files, device) }
         }
         val reviewed = review(result, device)
         result
             .onSuccess { route ->
-                lastImport = name to bytes
+                lastImport = files
                 placed = route.placed
                 _state.update {
                     it.copy(
@@ -302,7 +310,7 @@ class Controller(
                 }
             }
             .onFailure { e ->
-                // [lastImport] stays: a failed import leaves the route in hand, and its file.
+                // [lastImport] stays: a failed import leaves the route in hand, and its files.
                 _state.update { it.copy(routeError = describe(e)) }
             }
     }
@@ -430,7 +438,7 @@ class Controller(
             _state.update { it.copy(routeError = reviewed.error, preview = reviewed.preview) }
             return
         }
-        launchImport { adopt(file.first, file.second) }
+        launchImport { adopt(file) }
     }
 
     /**

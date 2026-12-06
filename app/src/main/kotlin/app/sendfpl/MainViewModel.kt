@@ -25,11 +25,13 @@ import app.sendfpl.cxp.Carrier
 import app.sendfpl.cxp.CxpEvent
 import app.sendfpl.cxp.GPS175_PARAMS
 import app.sendfpl.cxp.Session
+import app.sendfpl.route.RouteImporter
 import app.sendfpl.ui.Blocked
 import app.sendfpl.ui.HomeState
 import app.sendfpl.ui.resources.Res
 import app.sendfpl.ui.resources.blocked_bluetooth_off
 import java.io.ByteArrayOutputStream
+import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.InputStream
 import kotlinx.coroutines.Dispatchers
@@ -379,13 +381,34 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** A route file picked, opened or shared, read through its content URI. */
-    fun importRouteFile(uri: Uri) {
-        controller.importFile {
-            val resolver = getApplication<Application>().contentResolver
-            val bytes = resolver.openInputStream(uri)?.use { it.readAtMost(ROUTE_FILE_LIMIT) }
-                ?: throw UnopenableFileException()
-            displayName(uri) to bytes
+    fun importRouteFile(uri: Uri) = importRouteFiles(listOf(uri))
+
+    /**
+     * Route files shared at once, as SkyDemon shares a plan in several formats: those
+     * [RouteImporter.routeFiles] names are read, and one the provider refuses is passed over. A
+     * share of none the app can read is a file it cannot open.
+     */
+    fun importRouteFiles(uris: List<Uri>) {
+        controller.importFiles {
+            val names = uris.map(::displayName)
+            val files = RouteImporter.routeFiles(names).mapNotNull { i ->
+                read(uris[i])?.let { names[i] to it }
+            }
+            files.ifEmpty { throw UnopenableFileException() }
         }
+    }
+
+    /**
+     * At most [ROUTE_FILE_LIMIT] of [uri], or null where it cannot be opened: a provider refuses
+     * a file its sender listed without granting it, and a file can be gone.
+     */
+    private fun read(uri: Uri): ByteArray? = try {
+        getApplication<Application>().contentResolver.openInputStream(uri)
+            ?.use { it.readAtMost(ROUTE_FILE_LIMIT) }
+    } catch (e: SecurityException) {
+        null
+    } catch (e: FileNotFoundException) {
+        null
     }
 
     fun importCredential(uri: Uri) {

@@ -212,6 +212,38 @@ class ControllerTest {
         assertEquals("FPN/RI:F:LFPL:F:PMN:F:LFPK", end.preview)
     }
 
+    /** A change of model imports again all the files a share gave, which its route can need. */
+    @Test
+    fun `a share is imported again whole for another model`() = runTest {
+        val c = controller()
+        val broken = "<flight-plan><route></route></flight-plan>".encodeToByteArray()
+        val gfp = "FPN/RI:F:LFPL:F:PMN:F:LFPK".encodeToByteArray()
+        c.importFiles { listOf("p.fpl" to broken, "p.gfp" to gfp) }
+        assertEquals("LFPL PMN LFPK", c.await { !it.importing && it.parsed != null }.routeText)
+        c.selectProfile("gtn")
+        val again = c.await { !it.importing && it.device == Profiles.GTN }
+        assertEquals("LFPL PMN LFPK", again.routeText)
+        assertNull(again.routeError)
+    }
+
+    /**
+     * Send is off from the moment a file is asked for, and so through a choice among several
+     * files shared at once, which is made while reading.
+     */
+    @Test
+    fun `Send is off while a file is read`() = runTest {
+        val c = controller()
+        c.setRoute(ROUTE)
+        val release = CompletableDeferred<Unit>()
+        c.importFile {
+            runBlocking { release.await() }
+            "route.gfp" to "FPN/RI:F:LFPL:F:PMN:F:LFPK".encodeToByteArray()
+        }
+        assertFalse(c.state.value.canSend)
+        release.complete(Unit)
+        assertTrue(c.await { !it.importing && it.routeText == "LFPL PMN LFPK" }.canSend)
+    }
+
     /** A file that cannot be read is worded under the box, and the route in the box stays. */
     @Test
     fun `a file that cannot be read is worded under the box`() = runTest {

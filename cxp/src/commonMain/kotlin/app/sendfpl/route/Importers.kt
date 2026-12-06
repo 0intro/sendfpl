@@ -34,9 +34,58 @@ object RouteImporter {
         fileName: String?,
         bytes: ByteArray,
         device: Profile = Profiles.GPS175,
+    ): ParsedRoute = read(fileName, bytes, device, null)
+
+    /**
+     * The route several files shared at once give, as SkyDemon shares a plan in five formats: the
+     * first of [files] in the order of [routeFiles] that reads, or else the first one's refusal.
+     * SkyDemon's `.gfp` lists the route's points and leaves out the alternate its `.fpl` and GPX
+     * end with. So in a share its own `.flightplan` marks, the `.gfp` sets aside a last point the
+     * others have beyond it, as after a destination and an alternate that both lack an ICAO code.
+     */
+    fun importShare(
+        files: List<Pair<String?, ByteArray>>,
+        device: Profile = Profiles.GPS175,
+    ): ParsedRoute {
+        require(files.isNotEmpty()) { "a share of no file" }
+        fun file(ext: String) = files.firstOrNull { (name, _) -> extension(name) == ext }
+        val length = file(".gfp")?.takeIf { file(".flightplan") != null }
+            ?.let { (_, bytes) -> runCatching { Gfp.parse(bytes.decodeToString()) }.getOrNull() }
+            ?.let { gfp -> listOfNotNull(gfp.departure, gfp.arrival).size + gfp.enroute.size }
+        var refusal: RouteParseException? = null
+        for (i in routeFiles(files.map { it.first })) {
+            val (name, bytes) = files[i]
+            try {
+                return read(name, bytes, device, length)
+            } catch (e: RouteParseException) {
+                if (refusal == null) refusal = e
+            }
+        }
+        throw checkNotNull(refusal)
+    }
+
+    /**
+     * Which of several files shared at once hold a route, best first: each whose extension comes
+     * in [parsers], in their order and ties in the share's, or else the first, for [import] to
+     * sniff or refuse. Empty when there is none.
+     */
+    fun routeFiles(fileNames: List<String?>): List<Int> {
+        val known = fileNames.indices.filter { order(fileNames[it]) < parsers.size }
+        return known.sortedBy { order(fileNames[it]) }.ifEmpty { fileNames.indices.take(1) }
+    }
+
+    /**
+     * [import]'s work, with the number of points the route has when a SkyDemon share's `.gfp` gives
+     * it, which the readers of a file listing the alternate too take into account.
+     */
+    private fun read(
+        fileName: String?,
+        bytes: ByteArray,
+        device: Profile,
+        length: Int?,
     ): ParsedRoute {
         val parser = parsers.getOrNull(order(fileName))?.second ?: ::sniff
-        return parser(bytes, device)
+        return parser(bytes, device, length)
     }
 
     /** Where [fileName]'s extension stands in [parsers], or after them all for any other. */
@@ -46,24 +95,31 @@ object RouteImporter {
         return if (i < 0) parsers.size else i
     }
 
-    /** The parser of each file name extension. */
-    private val parsers: List<Pair<String, (ByteArray, Profile) -> ParsedRoute>> = listOf(
+    /** [fileName]'s extension among [parsers]', or null for any other. */
+    private fun extension(fileName: String?): String? = parsers.getOrNull(order(fileName))?.first
+
+    /**
+     * The parser of each file name extension, in the order a share of several files prefers them.
+     * SkyDemon shares a plan in five formats. Its `.fpl` types each point and sets aside the
+     * alternate its GPX ends with, and its `.flightplan` gives positions alone.
+     */
+    private val parsers: List<Pair<String, (ByteArray, Profile, Int?) -> ParsedRoute>> = listOf(
         ".fpl" to ::importFpl,
         ".gpx" to ::importGpx,
-        ".kml" to ::importKml,
-        ".pln" to ::importPln,
-        ".flightplan" to ::importSkyDemon,
-        ".gfp" to { bytes, _ -> Gfp.parse(bytes.decodeToString()) },
+        ".pln" to { bytes, device, _ -> importPln(bytes, device) },
+        ".flightplan" to { bytes, device, _ -> importSkyDemon(bytes, device) },
+        ".gfp" to { bytes, _, _ -> Gfp.parse(bytes.decodeToString()) },
+        ".kml" to { bytes, device, _ -> importKml(bytes, device) },
     )
 
     /** Recognise a file whose name has none of [parsers]' extensions by how it begins. */
-    private fun sniff(bytes: ByteArray, device: Profile): ParsedRoute {
+    private fun sniff(bytes: ByteArray, device: Profile, length: Int?): ParsedRoute {
         val head = bytes.copyOfRange(0, minOf(bytes.size, 512)).decodeToString()
         return when {
             // Not XML, so it is recognised by what it begins with rather than by a tag.
             head.trimStart('\uFEFF').startsWith("FPN/") -> Gfp.parse(bytes.decodeToString())
-            head.contains("<flight-plan") -> importFpl(bytes, device)
-            head.contains("<gpx") -> importGpx(bytes, device)
+            head.contains("<flight-plan") -> importFpl(bytes, device, length)
+            head.contains("<gpx") -> importGpx(bytes, device, length)
             head.contains("<kml") -> importKml(bytes, device)
             head.contains("<SimBase.Document") || head.contains("<FlightPlan.FlightPlan") ->
                 importPln(bytes, device)
@@ -98,9 +154,14 @@ object RouteImporter {
      * The schema is Garmin's public format, not one recovered by reverse engineering: check it
      * against a Garmin Pilot export before trusting it. Namespaces are ignored, as exporters differ
      * on declaring one. [alignedTable] and [withoutAlternate] each close a way real files go wrong
-     * in silence.
+     * in silence. [length] is the number of points the route has, when a SkyDemon share's `.gfp`
+     * gives it, which sets aside one more, the alternate.
      */
-    fun importFpl(bytes: ByteArray, device: Profile = Profiles.GPS175): ParsedRoute {
+    fun importFpl(
+        bytes: ByteArray,
+        device: Profile = Profiles.GPS175,
+        length: Int? = null,
+    ): ParsedRoute {
         val doc = parse(bytes)
         // The waypoint table holds the positions and types, as a route point states only its key.
         val table = all(doc, "waypoint").map { node ->
@@ -147,8 +208,15 @@ object RouteImporter {
             )
         }
         val named = all(doc, "route-name").firstOrNull()?.textContent
-        return fromPoints(withoutAlternate(imported, named), device)
+        return fromPoints(withoutAlternate(imported, named).upTo(length), device)
     }
+
+    /**
+     * The list without a last element beyond [length], the alternate a SkyDemon share's `.gfp`
+     * leaves out, or the list as it is.
+     */
+    private fun <T> List<T>.upTo(length: Int?): List<T> =
+        if (length != null && size == length + 1) dropLast(1) else this
 
     /** An element's text, or null when it is missing or empty. */
     private fun text(node: XmlElement?): String? = node?.textContent?.trim()?.takeIf { it.isNotEmpty() }
@@ -212,14 +280,19 @@ object RouteImporter {
      *
      * Only the first `<rte>` is read, as splicing several would give a journey nobody planned, and
      * a file with none falls back to its `<wpt>` list. `<trk>` is never read: a track is the trail
-     * an aircraft flew. SkyDemon's richer points are read by [skyDemonPoint].
+     * an aircraft flew. SkyDemon's richer points are read by [skyDemonPoint], and [length] is
+     * [importFpl]'s.
      */
-    fun importGpx(bytes: ByteArray, device: Profile = Profiles.GPS175): ParsedRoute {
+    fun importGpx(
+        bytes: ByteArray,
+        device: Profile = Profiles.GPS175,
+        length: Int? = null,
+    ): ParsedRoute {
         val doc = parse(bytes)
         val skyDemon = isSkyDemon(doc)
         val route = all(doc, "rte").firstOrNull()
         if (route == null && skyDemon) refuseWaypointLibrary(doc)
-        val points = route?.descendants("rtept") ?: all(doc, "wpt")
+        val points = (route?.descendants("rtept") ?: all(doc, "wpt")).upTo(length)
         val imported = points.mapNotNull { node ->
             val label = node.attribute("name").takeIf { it.isNotBlank() }
                 ?: node.child("name")?.textContent?.trim()?.takeIf { it.isNotEmpty() }
