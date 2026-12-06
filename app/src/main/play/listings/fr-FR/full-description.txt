@@ -21,7 +21,7 @@ TESTÉ AVEC
 
 SD-VFR, qui exporte la même navigation en .fpl, .gpx, .kml et .pln. Les quatre donnent la même route.
 
-SkyDemon, qui envoie .flightplan, GPX, .fpl et .gfp par courriel.
+SkyDemon, dont la commande Partager envoie un plan directement à SendFPL.
 
 Tout autre logiciel écrivant l'un de ces six formats sera lu également.
 

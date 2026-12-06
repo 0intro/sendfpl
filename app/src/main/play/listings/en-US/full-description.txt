@@ -21,7 +21,7 @@ TESTED WITH
 
 SD-VFR, which exports the same navigation as .fpl, .gpx, .kml and .pln. All four import as the same route.
 
-SkyDemon, which sends .flightplan, GPX, .fpl and .gfp by mail.
+SkyDemon, whose Share sends a plan straight to SendFPL.
 
 Anything else that writes one of those six formats will import as well.
 
