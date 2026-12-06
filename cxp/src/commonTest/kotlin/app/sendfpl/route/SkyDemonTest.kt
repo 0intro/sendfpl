@@ -257,11 +257,19 @@ class SkyDemonTest {
     }
 
     /**
-     * SkyDemon takes any aerodrome for an alternate. One with no ICAO code has its name in the
-     * GPX, and no `<sym>` or a local one.
+     * SkyDemon takes any aerodrome for an alternate. One with no ICAO code is a user waypoint
+     * named after it in the `.fpl`, and in the GPX has its name and no `<sym>`, or a local one.
      */
     @Test
     fun `an alternate with no ICAO code is set aside`() {
+        val strip = Point("Ferme", "FERME1", farm.lat, farm.lon)
+        val plan = fpl(
+            "LFPL LFPK", lognes to "AIRPORT", coulommiers to "AIRPORT", strip to "USER WAYPOINT",
+        )
+        val route = RouteImporter.import("x.fpl", plan)
+        assertEquals(listOf("LFPL", "LFPK"), route.identifiers)
+        assertEquals("LFPK", route.arrival?.airport)
+
         val local = Point("Ferme", "LF7752", farm.lat, farm.lon)
         for (alternate in listOf(farm, local)) {
             val gpx = gpx(toCoulommiers, lognes, coulommiers, alternate)

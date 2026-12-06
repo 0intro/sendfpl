@@ -258,27 +258,30 @@ object RouteImporter {
     /**
      * Drop a trailing alternate, where the file's own route name, read by [ends], says the
      * destination is the point before it, or says the destination has no ICAO code, the point
-     * before is no aerodrome and the last has one.
+     * before is no aerodrome and the last is one with a code.
      *
-     * SkyDemon appends the alternate as one more `AIRPORT` point: EDFC to EDDW with EDWH as the
-     * alternate ends `EDDW`, `EDWH` under `<route-name>EDFC EDDW</route-name>`, and a flight from
-     * LFPL to a destination with no ICAO code ends `MISC1`, `LFPM` under `LFPL ZZZZ`. Only a file
-     * that contradicts itself this way is touched.
+     * SkyDemon appends the alternate, which can be any aerodrome, as one more point: EDFC to EDDW
+     * with EDWH as the alternate ends `EDDW`, `EDWH` under `<route-name>EDFC EDDW</route-name>`,
+     * and an alternate with no ICAO code is a `USER WAYPOINT` named after it, `FERME1`. A flight
+     * from LFPL to a destination with no ICAO code ends `MISC1`, `LFPM` under `LFPL ZZZZ`, where an
+     * alternate with no code is a user waypoint like the destination, and stays. Only a file that
+     * contradicts itself this way is touched.
      */
     private fun withoutAlternate(
         points: List<ImportedPoint>,
         routeName: String?,
     ): List<ImportedPoint> {
-        if (points.size < 3 || points.last().kind != Kind.AIRPORT) return points
+        if (points.size < 3) return points
         val destination = ends(routeName)?.second ?: return points
         val before = points[points.size - 2]
+        val last = points.last()
         val named = before.stated?.trim()?.uppercase() == destination
-        val coded = points.last().stated?.trim()
+        val coded = last.kind == Kind.AIRPORT && last.stated?.trim()
             ?.let { it.length == ICAO_AERODROME_LEN && it.all { c -> c in 'A'..'Z' } } == true
         val uncoded = destination == NO_ICAO_CODE && before.kind != Kind.AIRPORT && coded
         if (!named && !uncoded) return points
         // Both cannot be the destination, and if the file says they are it is saying nothing.
-        if (points.last().stated?.trim()?.uppercase() == destination) return points
+        if (last.stated?.trim()?.uppercase() == destination) return points
         return points.dropLast(1)
     }
 
