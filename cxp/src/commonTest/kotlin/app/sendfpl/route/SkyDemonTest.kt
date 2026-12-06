@@ -69,7 +69,7 @@ class SkyDemonTest {
     @Test
     fun `the alternate is a sibling of the legs and not one of them`() {
         // The file carries EDWH as `<Alternate To="N530408.65 E0081848.55" />`. A fifteenth point
-        // here would be a flight to Wilhelmshaven.
+        // here would be a flight to Oldenburg-Hatten.
         val route = RouteImporter.import("x.flightplan", fixture("skydemon.flightplan"))
         assertEquals(14, route.identifiers.size)
         assertTrue(route.identifiers.none { it == "N53041E008188" })
