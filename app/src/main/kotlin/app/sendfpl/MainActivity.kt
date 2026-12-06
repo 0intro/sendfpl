@@ -171,7 +171,7 @@ private fun App(vm: MainViewModel, intent: Intent?, onIntentConsumed: () -> Unit
             // A file wins over text, which a share of a file can carry beside it.
             Intent.ACTION_SEND -> {
                 val stream = IntentCompat.getParcelableExtra(i, Intent.EXTRA_STREAM, Uri::class.java)
-                if (stream != null) readable(stream)?.let(vm::importRouteFile)
+                if (stream != null) vm.importRouteFiles(listOfNotNull(readable(stream)))
                 else i.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.let(vm.controller::acceptSharedText)
             }
             // Below API 34 the list is handed over unchecked, whatever its sender put in it.
