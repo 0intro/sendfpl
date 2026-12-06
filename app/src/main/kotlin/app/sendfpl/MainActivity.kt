@@ -168,8 +168,9 @@ private fun App(vm: MainViewModel, intent: Intent?, onIntentConsumed: () -> Unit
         val i = intent ?: return@LaunchedEffect
         vm.controller.state.first { !it.busy }
         when (i.action) {
-            // A file wins over text: SkyDemon's app has no share for a route, so its plan arrives
-            // as a mail attachment shared on.
+            // A file wins over text. A SkyDemon plans can arrive either directly as multiple files
+            // (handled by ACTION_SEND_MULTIPLE below) or via the workaround of a mail app
+            // (handled here by ACTION_SEND).
             Intent.ACTION_SEND -> {
                 val stream = IntentCompat.getParcelableExtra(i, Intent.EXTRA_STREAM, Uri::class.java)
                 if (stream != null) readable(stream)?.let(vm::importRouteFile)

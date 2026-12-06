@@ -380,29 +380,25 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** A route file picked, opened or shared, read through its content URI. */
     fun importRouteFile(uri: Uri) {
+        controller.importFile { readRouteFile(uri, displayName(uri)) }
+    }
+
+    /** Imports the best supported format from a multiple share. */
+    fun importRouteFiles(uris: List<Uri>) {
+        if (uris.isEmpty()) return
         controller.importFile {
-            val resolver = getApplication<Application>().contentResolver
-            val bytes = resolver.openInputStream(uri)?.use { it.readAtMost(ROUTE_FILE_LIMIT) }
-                ?: throw UnopenableFileException()
-            displayName(uri) to bytes
+            val names = uris.associateWith { displayName(it) }
+            val withLowerNames = names.mapNotNull { (uri, name) -> name?.lowercase()?.let { uri to it } }
+            val target = pickBestRouteFile(withLowerNames) ?: uris.first()
+            readRouteFile(target, names[target])
         }
     }
 
-    /** Imports the best supported format from a multiple share, prioritizing .gpx. */
-    fun importRouteFiles(uris: List<Uri>) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val uriWithNames = uris.mapNotNull { uri -> 
-                displayName(uri)?.lowercase()?.let { uri to it } 
-            }
-            
-            val target = pickBestRouteFile(uriWithNames)
-
-            if (target != null) {
-                withContext(Dispatchers.Main) {
-                    importRouteFile(target)
-                }
-            }
-        }
+    private fun readRouteFile(uri: Uri, name: String?): Pair<String?, ByteArray> {
+        val resolver = getApplication<Application>().contentResolver
+        val bytes = resolver.openInputStream(uri)?.use { it.readAtMost(ROUTE_FILE_LIMIT) }
+            ?: throw UnopenableFileException()
+        return name to bytes
     }
 
     fun importCredential(uri: Uri) {
@@ -519,20 +515,20 @@ private const val SETTLE_MILLIS = 500L
 private const val REFUSAL_BUDGET_MILLIS = 8_000L
 
 /**
- * Imports the best supported format from a multiple share, prioritizing .gpx.
+ * Imports the best supported format from a multiple share, prioritizing .fpl.
  *
  * For SkyDemon:
+ * - .fpl uses slightly longer/non-standard waypoint names
+ *   than .gpx, but the parser correctly omits the final alternate
  * - .gpx works best (correct short waypoint names, coordinates
  *   for all points)
- * - .fpl.xml uses slightly longer/non-standard waypoint names
- *   than .gpx
  * - .flightplan only transmits coordinates (even for
  *   departure/arrival airports)
  * - .gfp doesn't submit waypoint names except for intersections
  * - .kml does not work
  */
 internal fun <T> pickBestRouteFile(urisWithNames: List<Pair<T, String>>): T? {
-    val preferred = listOf(".gpx", ".fpl.xml", ".fpl", ".pln", ".flightplan", ".gfp", ".kml")
+    val preferred = listOf(".fpl", ".gpx", ".pln", ".flightplan", ".gfp", ".kml")
     return preferred.firstNotNullOfOrNull { ext ->
         urisWithNames.firstOrNull { it.second.endsWith(ext) }?.first
     }

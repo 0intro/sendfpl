@@ -52,9 +52,10 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
 
-            <!-- A route shared as a file, which is how a SkyDemon plan arrives: its app sends a
-                 route only by mail, and a mail app shares the attachment with ACTION_SEND. The
-                 platform matches a SEND on its type alone, never on the stream's URI. -->
+            <!-- A route shared as a single file. A SkyDemon plan can arrive either directly as
+                 multiple files (see SEND_MULTIPLE below) or via the workaround of a mail app
+                 (handled here). The platform matches a SEND on its type alone, never on the
+                 stream's URI. -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -68,6 +69,8 @@
                 <data android:mimeType="application/octet-stream" />
             </intent-filter>
 
+            <!-- A route shared as multiple files, which is how a route arrives when shared directly
+                 from SkyDemon. -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND_MULTIPLE" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -76,7 +79,7 @@
                 <data android:mimeType="application/gpx+xml" />
                 <data android:mimeType="application/vnd.google-earth.kml+xml" />
                 <data android:mimeType="application/octet-stream" />
-                <data android:mimeType="*/*" />
+                <data android:mimeType="application/skydemonflightplan" />
             </intent-filter>
 
             <!-- Open a route: .fpl, .gpx, .kml, .pln, .flightplan or .gfp, matched by type and by
