@@ -7,19 +7,19 @@ import org.junit.Test
 class ImportTargetTest {
 
     @Test
-    fun `picks gpx over fpl`() {
+    fun `picks fpl over gpx`() {
         val uris = listOf(
-            "uri1" to "route.fpl",
-            "uri2" to "route.gpx"
+            "uri1" to "route.gpx",
+            "uri2" to "route.fpl",
         )
         assertEquals("uri2", pickBestRouteFile(uris))
     }
 
     @Test
-    fun `picks fpl_xml over fpl`() {
+    fun `picks gpx over pln`() {
         val uris = listOf(
-            "uri1" to "route.fpl",
-            "uri2" to "route.fpl.xml"
+            "uri1" to "route.pln",
+            "uri2" to "route.gpx",
         )
         assertEquals("uri2", pickBestRouteFile(uris))
     }
@@ -28,7 +28,7 @@ class ImportTargetTest {
     fun `ignores unsupported extensions`() {
         val uris = listOf(
             "uri1" to "route.pdf",
-            "uri2" to "route.jpg"
+            "uri2" to "route.jpg",
         )
         assertNull(pickBestRouteFile(uris))
     }
