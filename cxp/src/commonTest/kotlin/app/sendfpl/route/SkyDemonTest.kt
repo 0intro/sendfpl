@@ -15,7 +15,8 @@ import kotlin.test.assertTrue
  * Routes SkyDemon exported. Unlike the SD-VFR set, which types all its points `USER WAYPOINT`,
  * they reach a database point, a NAVAID, an airway intersection and a VFR reporting point. They
  * also cover a `.fpl` whose intersections carry no identifier, an alternate appended after the
- * destination, and a route between two unlicensed strips with no ICAO code at either end.
+ * destination, and a route between two unlicensed strips with no ICAO code at either end. The
+ * files built here take the shape of SkyDemon 4.3.4's.
  */
 class SkyDemonTest {
 
@@ -216,5 +217,79 @@ class SkyDemonTest {
         // A share can lose the name, so the root element has to be enough.
         val route = RouteImporter.import(null, fixture("skydemon.flightplan"))
         assertEquals(nativePositions, route.identifiers)
+    }
+
+    /** A point as SkyDemon writes it: its name, its identifier if it has one, its position. */
+    private class Point(val name: String, val sym: String?, val lat: String, val lon: String)
+
+    private val lognes = Point("Lognes Emerainville", "LFPL", "48.821945", "2.622778")
+    private val melun = Point("Melun", "MLN", "48.455776", "2.813292")
+    private val farm = Point("Ferme", null, "48.763828", "2.671739")
+
+    /** A Garmin flight plan as SkyDemon writes one, each point listed once in its table. */
+    private fun fpl(routeName: String, vararg points: Pair<Point, String>): ByteArray {
+        val table = points.joinToString("") { (p, type) ->
+            "<waypoint><identifier>${p.sym ?: "MISC1"}</identifier><type>$type</type>" +
+                "<country-code /><lat>${p.lat}</lat><lon>${p.lon}</lon></waypoint>"
+        }
+        val route = points.joinToString("") { (p, type) ->
+            "<route-point><waypoint-identifier>${p.sym ?: "MISC1"}</waypoint-identifier>" +
+                "<waypoint-type>$type</waypoint-type><waypoint-country-code /></route-point>"
+        }
+        val doc = "<flight-plan xmlns=\"http://www8.garmin.com/xmlschemas/FlightPlan/v1\">" +
+            "<waypoint-table>$table</waypoint-table>" +
+            "<route><route-name>$routeName</route-name>$route</route></flight-plan>"
+        return doc.encodeToByteArray()
+    }
+
+    /** ZZZZ names the start first, as `<route-name>` names a route by its two ends. */
+    @Test
+    fun `a departure with no ICAO code stays the point it is`() {
+        val plan = fpl("ZZZZ LFPL", farm to "USER WAYPOINT", melun to "VOR", lognes to "AIRPORT")
+        val route = RouteImporter.import("x.fpl", plan)
+        assertEquals(listOf("MISC1,N48458E002403", "MLN", "LFPL"), route.identifiers)
+        assertNull(route.departure)
+    }
+
+    /** `MISC1` looks like SD-VFR's `LFPLL` for LFPL, but ZZZZ says it is no aerodrome. */
+    @Test
+    fun `a destination with no ICAO code stays the point it is`() {
+        val plan = fpl("LFPL ZZZZ", lognes to "AIRPORT", melun to "VOR", farm to "USER WAYPOINT")
+        val route = RouteImporter.import("x.fpl", plan)
+        assertEquals(listOf("LFPL", "MLN", "MISC1,N48458E002403"), route.identifiers)
+        assertNull(route.arrival)
+    }
+
+    /**
+     * The pilot's own identifier in four capitals, or a database point of four letters, reads as
+     * an ICAO code elsewhere. ZZZZ overrules both.
+     */
+    @Test
+    fun `an end with no ICAO code stays a point whatever its name`() {
+        val home = Point("Home", "HOME", farm.lat, farm.lon)
+        val user = fpl("LFPL ZZZZ", lognes to "AIRPORT", melun to "VOR", home to "USER WAYPOINT")
+        val route = RouteImporter.import("x.fpl", user)
+        assertEquals(listOf("LFPL", "MLN", "HOME,N48458E002403"), route.identifiers)
+        assertNull(route.arrival)
+
+        val abby = Point("Abby", "ABBY", farm.lat, farm.lon)
+        val database = fpl("LFPL ZZZZ", lognes to "AIRPORT", melun to "VOR", abby to "INT")
+        assertNull(RouteImporter.import("x.fpl", database).arrival)
+    }
+
+    /**
+     * A destination with no ICAO code that is its own alternate ends the route twice, and the two
+     * fold into one point, which stays the point it is.
+     */
+    @Test
+    fun `an end with no ICAO code listed twice stays a point`() {
+        val strip = Point("Ferme", "FERME1", farm.lat, farm.lon)
+        val plan = fpl(
+            "LFPL ZZZZ",
+            lognes to "AIRPORT", melun to "VOR", strip to "USER WAYPOINT", strip to "USER WAYPOINT",
+        )
+        val route = RouteImporter.import("x.fpl", plan)
+        assertEquals(listOf("LFPL", "MLN", "FERME,N48458E002403"), route.identifiers)
+        assertNull(route.arrival)
     }
 }

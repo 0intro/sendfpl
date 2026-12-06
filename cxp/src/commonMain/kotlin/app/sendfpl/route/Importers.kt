@@ -208,7 +208,8 @@ object RouteImporter {
             )
         }
         val named = all(doc, "route-name").firstOrNull()?.textContent
-        return fromPoints(withoutAlternate(imported, named).upTo(length), device)
+        val route = withoutAlternate(imported, named).upTo(length)
+        return fromPoints(withUncodedEnds(route, named), device)
     }
 
     /**
@@ -273,6 +274,29 @@ object RouteImporter {
         if (points.last().stated?.trim()?.uppercase() == destination) return points
         return points.dropLast(1)
     }
+
+    /**
+     * Mark each end the route name calls ZZZZ, no ICAO code, [ImportedPoint.uncoded]. SkyDemon
+     * names a destination with no ICAO code `MISC1`, after its name with a number, or by the
+     * pilot's own identifier, which can be `HOME`, under `<route-name>LFPL ZZZZ</route-name>`.
+     */
+    private fun withUncodedEnds(
+        points: List<ImportedPoint>,
+        routeName: String?,
+    ): List<ImportedPoint> {
+        val ends = routeName?.trim()?.split(WHITESPACE).orEmpty()
+        return points.mapIndexed { i, p ->
+            val end = when (i) {
+                0 -> ends.firstOrNull()
+                points.lastIndex -> ends.lastOrNull()
+                else -> null
+            }
+            if (end?.uppercase() == NO_ICAO_CODE) p.copy(uncoded = true) else p
+        }
+    }
+
+    /** What a flight plan names an aerodrome with no ICAO code, ICAO Doc 4444's ZZZZ. */
+    private const val NO_ICAO_CODE = "ZZZZ"
 
     /**
      * GPX route: `<rte>` with `<rtept name="…">` or a `<name>` child. An unnamed point has the
@@ -534,6 +558,8 @@ object RouteImporter {
         val kind: Kind,
         /** Whether this may be an aerodrome SD-VFR decorated: see [DECORATED_AIRPORT]. */
         val mayBeDecorated: Boolean = false,
+        /** Whether the file says this end has no ICAO code, as `ZZZZ` in a route name. */
+        val uncoded: Boolean = false,
     )
 
     /**
@@ -846,7 +872,9 @@ object RouteImporter {
             // The same coordinate, not merely the same wire position: the duplicate is a file
             // repeating itself, and two places can share a wire position.
             if (last != null && point.at != null && point.at == last.at) {
-                if (rank(point.kind) > rank(last.kind)) out[out.size - 1] = point
+                val kept = if (rank(point.kind) > rank(last.kind)) point else last
+                // An end the route name calls ZZZZ stays one, whichever point says the most.
+                out[out.size - 1] = kept.copy(uncoded = last.uncoded || point.uncoded)
                 continue
             }
             out += point
@@ -903,10 +931,12 @@ object RouteImporter {
      * `AIRPORT` identifier over [Profile.airportNameLen] stays a fix, as only `:DA:`/`:AA:` have
      * that cap. A database point is an aerodrome only when its identifier is four letters, like
      * SkyDemon's `<sym>EBGB`, since the recovery rules would cut an intersection `MANAK` to `MANA`.
+     * An [ImportedPoint.uncoded] end is an aerodrome only when typed `AIRPORT`.
      */
     private fun airport(point: ImportedPoint, base: String, device: Profile): String? {
         if (base.isEmpty()) return null
         if (point.kind == Kind.AIRPORT) return base.takeIf { it.length <= device.airportNameLen }
+        if (point.uncoded) return null
         if (point.kind == Kind.DATABASE) {
             return base.takeIf { it.length == ICAO_AERODROME_LEN && it.all { c -> c in 'A'..'Z' } }
         }
