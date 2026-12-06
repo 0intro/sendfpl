@@ -12,6 +12,7 @@ import app.sendfpl.cxp.RouteElement
 import app.sendfpl.cxp.UserWaypoint
 import app.sendfpl.cxp.Waypoint
 import app.sendfpl.cxp.digits
+import kotlin.math.abs
 import kotlin.math.round
 
 /**
@@ -100,8 +101,8 @@ object RouteImporter {
 
     /**
      * The parser of each file name extension, in the order a share of several files prefers them.
-     * SkyDemon shares a plan in five formats. Its `.fpl` types each point and sets aside the
-     * alternate its GPX ends with, and its `.flightplan` gives positions alone.
+     * SkyDemon shares a plan in five formats. Its `.fpl` types each point, where its GPX gives names
+     * and identifiers read by rules, and its `.flightplan` gives positions alone.
      */
     private val parsers: List<Pair<String, (ByteArray, Profile, Int?) -> ParsedRoute>> = listOf(
         ".fpl" to ::importFpl,
@@ -255,21 +256,27 @@ object RouteImporter {
     }
 
     /**
-     * Drop a trailing alternate, where the file's own route name says the destination is the point
-     * before it.
+     * Drop a trailing alternate, where the file's own route name, read by [ends], says the
+     * destination is the point before it, or says the destination has no ICAO code, the point
+     * before is no aerodrome and the last has one.
      *
      * SkyDemon appends the alternate as one more `AIRPORT` point: EDFC to EDDW with EDWH as the
-     * alternate ends `EDDW`, `EDWH` under `<route-name>EDFC EDDW</route-name>`. Only a file that
-     * contradicts itself this way is touched.
+     * alternate ends `EDDW`, `EDWH` under `<route-name>EDFC EDDW</route-name>`, and a flight from
+     * LFPL to a destination with no ICAO code ends `MISC1`, `LFPM` under `LFPL ZZZZ`. Only a file
+     * that contradicts itself this way is touched.
      */
     private fun withoutAlternate(
         points: List<ImportedPoint>,
         routeName: String?,
     ): List<ImportedPoint> {
         if (points.size < 3 || points.last().kind != Kind.AIRPORT) return points
-        val destination = routeName?.trim()?.split(WHITESPACE)?.lastOrNull()?.uppercase()
-            ?.takeIf { it.isNotEmpty() } ?: return points
-        if (points[points.size - 2].stated?.trim()?.uppercase() != destination) return points
+        val destination = ends(routeName)?.second ?: return points
+        val before = points[points.size - 2]
+        val named = before.stated?.trim()?.uppercase() == destination
+        val coded = points.last().stated?.trim()
+            ?.let { it.length == ICAO_AERODROME_LEN && it.all { c -> c in 'A'..'Z' } } == true
+        val uncoded = destination == NO_ICAO_CODE && before.kind != Kind.AIRPORT && coded
+        if (!named && !uncoded) return points
         // Both cannot be the destination, and if the file says they are it is saying nothing.
         if (points.last().stated?.trim()?.uppercase() == destination) return points
         return points.dropLast(1)
@@ -284,15 +291,25 @@ object RouteImporter {
         points: List<ImportedPoint>,
         routeName: String?,
     ): List<ImportedPoint> {
-        val ends = routeName?.trim()?.split(WHITESPACE).orEmpty()
+        val (first, last) = ends(routeName) ?: return points
         return points.mapIndexed { i, p ->
             val end = when (i) {
-                0 -> ends.firstOrNull()
-                points.lastIndex -> ends.lastOrNull()
+                0 -> first
+                points.lastIndex -> last
                 else -> null
             }
-            if (end?.uppercase() == NO_ICAO_CODE) p.copy(uncoded = true) else p
+            if (end == NO_ICAO_CODE) p.copy(uncoded = true) else p
         }
+    }
+
+    /**
+     * The departure and the destination a route name gives in upper case, as SkyDemon writes it,
+     * `LFPL LFPK`, or null for a name of another shape: SD-VFR's is one word, and a name of three
+     * or more need not end with the destination.
+     */
+    private fun ends(routeName: String?): Pair<String, String>? {
+        val words = routeName?.trim()?.uppercase()?.split(WHITESPACE) ?: return null
+        return if (words.size == 2) words[0] to words[1] else null
     }
 
     /** What a flight plan names an aerodrome with no ICAO code, ICAO Doc 4444's ZZZZ. */
@@ -316,7 +333,9 @@ object RouteImporter {
         val skyDemon = isSkyDemon(doc)
         val route = all(doc, "rte").firstOrNull()
         if (route == null && skyDemon) refuseWaypointLibrary(doc)
-        val points = (route?.descendants("rtept") ?: all(doc, "wpt")).upTo(length)
+        var points = route?.descendants("rtept") ?: all(doc, "wpt")
+        if (skyDemon && route != null) points = withoutSkyDemonAlternate(route, points)
+        points = points.upTo(length)
         val imported = points.mapNotNull { node ->
             val label = node.attribute("name").takeIf { it.isNotBlank() }
                 ?: node.child("name")?.textContent?.trim()?.takeIf { it.isNotEmpty() }
@@ -331,6 +350,65 @@ object RouteImporter {
         }
         return fromPoints(imported, device)
     }
+
+    /**
+     * Drop the alternate SkyDemon ends a route with: a point after the one the route's name ends
+     * with, as SkyDemon names a route after its two ends, `Lognes Emerainville - Coulommiers
+     * Voisins`, and only the alternate follows the destination. The alternate is an aerodrome, so
+     * it has a name. The route's name gives an end as SkyDemon names any point: by its name, else
+     * its identifier, else its position, `Lognes Emerainville - N484550 E0024018`.
+     */
+    private fun withoutSkyDemonAlternate(
+        route: XmlElement,
+        points: List<XmlElement>,
+    ): List<XmlElement> {
+        if (points.size < 3) return points
+        fun text(node: XmlElement, tag: String) = node.child(tag)?.textContent?.trim().orEmpty()
+        val title = text(route, "name")
+        fun named(node: XmlElement): Boolean {
+            val name = text(node, "name").ifEmpty { text(node, "sym") }
+            if (name.isNotEmpty() && title.endsWith(" - $name")) return true
+            val at = position(node.attribute("lat"), node.attribute("lon")) ?: return false
+            return namesPosition(title.substringAfterLast(" - ", ""), at)
+        }
+        val last = points.last()
+        // A title that names the last point too may name it, as the destination.
+        if (text(last, "name").isEmpty() || !named(points[points.size - 2]) || named(last)) {
+            return points
+        }
+        return points.dropLast(1)
+    }
+
+    /**
+     * Whether [text] is SkyDemon's name for a position near [at], in the format its pilot chose,
+     * `N484550 E0024018`, `N4845.83 E00240.30` or `48.764,2.672`, with the separators of the
+     * device's language, to within the format's last digit.
+     */
+    private fun namesPosition(text: String, at: Coordinate): Boolean {
+        fun number(s: String) = s.replace(',', '.').toDouble()
+        fun near(lat: Double, lon: Double, unit: Double) =
+            abs(lat - at.lat) <= unit && abs(lon - at.lon) <= unit
+        SKYDEMON_DMS.matchEntire(text)?.destructured?.let { (ns, d, m, s, ew, d2, m2, s2) ->
+            val lat = number(d) + number(m) / 60 + number(s) / 3600
+            val lon = number(d2) + number(m2) / 60 + number(s2) / 3600
+            return near(if (ns == "S") -lat else lat, if (ew == "W") -lon else lon, 1.0 / 3600)
+        }
+        SKYDEMON_DM.matchEntire(text)?.destructured?.let { (ns, d, m, ew, d2, m2) ->
+            val lat = number(d) + number(m) / 60
+            val lon = number(d2) + number(m2) / 60
+            return near(if (ns == "S") -lat else lat, if (ew == "W") -lon else lon, 0.01 / 60)
+        }
+        SKYDEMON_DEGREES.matchEntire(text)?.destructured?.let { (lat, lon) ->
+            return near(number(lat), number(lon), 0.001)
+        }
+        return false
+    }
+
+    /** SkyDemon's three formats for a position: [namesPosition]'s. */
+    private val SKYDEMON_DMS = Regex("""([NS])(\d{2})(\d{2})(\d{2}) ([EW])(\d{3})(\d{2})(\d{2})""")
+    private val SKYDEMON_DM =
+        Regex("""([NS])(\d{2})(\d{2}[.,]\d{2}) ([EW])(\d{3})(\d{2}[.,]\d{2})""")
+    private val SKYDEMON_DEGREES = Regex("""(-?\d{1,2}[.,]\d{3})[;,](-?\d{1,3}[.,]\d{3})""")
 
     /** SkyDemon's GPX extension namespace. */
     private const val SKYDEMON_GPX_NS = "http://www.skydemon.aero/gpxextensions"

@@ -225,6 +225,100 @@ class SkyDemonTest {
     private val lognes = Point("Lognes Emerainville", "LFPL", "48.821945", "2.622778")
     private val melun = Point("Melun", "MLN", "48.455776", "2.813292")
     private val farm = Point("Ferme", null, "48.763828", "2.671739")
+    private val coulommiers = Point("Coulommiers Voisins", "LFPK", "48.837502", "3.014444")
+    private val villaroche = Point("Melun Villaroche", "LFPM", "48.605278", "2.670778")
+
+    /** A route GPX as SkyDemon writes one, named after its two ends, or as another app might. */
+    private fun gpx(name: String, vararg points: Point, skyDemon: Boolean = true): ByteArray {
+        val by = if (skyDemon) {
+            """xmlns:skd="http://www.skydemon.aero/gpxextensions" creator="SkyDemon""""
+        } else {
+            """creator="Other""""
+        }
+        val rtepts = points.joinToString("") { p ->
+            val sym = p.sym?.let { "<sym>$it</sym>" }.orEmpty()
+            """<rtept lat="${p.lat}" lon="${p.lon}"><name>${p.name}</name>$sym</rtept>"""
+        }
+        val doc = """<gpx $by xmlns="http://www.topografix.com/GPX/1/1">""" +
+            "<rte><name>$name</name>$rtepts</rte></gpx>"
+        return doc.encodeToByteArray()
+    }
+
+    private val toCoulommiers = "Lognes Emerainville - Coulommiers Voisins"
+
+    @Test
+    fun `the alternate a GPX ends with is set aside`() {
+        val plan = gpx(toCoulommiers, lognes, coulommiers, villaroche)
+        assertEquals(listOf("LFPL", "LFPK"), RouteImporter.import("x.gpx", plan).identifiers)
+
+        val circuit = "Lognes Emerainville - Lognes Emerainville"
+        val round = RouteImporter.import("x.gpx", gpx(circuit, lognes, melun, lognes, villaroche))
+        assertEquals(listOf("LFPL", "MLN", "LFPL"), round.identifiers)
+    }
+
+    /**
+     * SkyDemon takes any aerodrome for an alternate. One with no ICAO code has its name in the
+     * GPX, and no `<sym>` or a local one.
+     */
+    @Test
+    fun `an alternate with no ICAO code is set aside`() {
+        val local = Point("Ferme", "LF7752", farm.lat, farm.lon)
+        for (alternate in listOf(farm, local)) {
+            val gpx = gpx(toCoulommiers, lognes, coulommiers, alternate)
+            assertEquals(listOf("LFPL", "LFPK"), RouteImporter.import("x.gpx", gpx).identifiers)
+        }
+    }
+
+    /**
+     * A destination at a bare position has no name, and the route's name ends with its position,
+     * in the format the pilot chose and the separators of the device's language. SkyDemon 4.3.4
+     * wrote the first.
+     */
+    @Test
+    fun `the alternate after a destination at a bare position is set aside`() {
+        val bare = Point("", null, farm.lat, farm.lon)
+        val ends = listOf(
+            "N484550 E0024018", "N4845.83 E00240.30", "N4845,83 E00240,30", "48.764,2.672",
+            "48,764;2,672",
+        )
+        for (end in ends) {
+            val plan = gpx("Lognes Emerainville - $end", lognes, melun, bare, villaroche)
+            val route = RouteImporter.import("x.gpx", plan)
+            assertEquals(listOf("LFPL", "MLN", "N48458E002403"), route.identifiers, end)
+        }
+
+        val south = Point("", null, "-33.864722", "-70.500000")
+        val chile = gpx("Lognes Emerainville - S335153 W0703000", lognes, melun, south, villaroche)
+        assertEquals(3, RouteImporter.import("x.gpx", chile).identifiers.size)
+
+        // A position elsewhere names no point here, and one at the last point names it.
+        val far = gpx("Lognes Emerainville - N484400 E0024018", lognes, melun, bare, villaroche)
+        assertEquals(4, RouteImporter.import("x.gpx", far).identifiers.size)
+        val last = gpx("Lognes Emerainville - N483619 E0024015", lognes, bare, villaroche)
+        assertEquals(3, RouteImporter.import("x.gpx", last).identifiers.size)
+    }
+
+    @Test
+    fun `a GPX that ends at its destination keeps it`() {
+        val route = RouteImporter.import("x.gpx", gpx(toCoulommiers, lognes, melun, coulommiers))
+        assertEquals(listOf("LFPL", "MLN", "LFPK"), route.identifiers)
+
+        // The alternate is an aerodrome, with a name, so a bare position after the destination
+        // is no alternate.
+        val bare = Point("", null, farm.lat, farm.lon)
+        val farmed = gpx("Lognes Emerainville - Melun", lognes, melun, bare)
+        assertEquals(3, RouteImporter.import("x.gpx", farmed).identifiers.size)
+
+        // A destination named after the point before it, and something more, stays.
+        val after = Point("Coulommiers", null, "48.8", "3.0")
+        val suffixed = Point("Voisins - Coulommiers", "LFPK", "48.837502", "3.014444")
+        val named = gpx("Lognes Emerainville - Voisins - Coulommiers", lognes, after, suffixed)
+        assertEquals(3, RouteImporter.import("x.gpx", named).identifiers.size)
+
+        // Another app's GPX says nothing of an alternate.
+        val other = gpx(toCoulommiers, lognes, coulommiers, villaroche, skyDemon = false)
+        assertEquals(3, RouteImporter.import("x.gpx", other).identifiers.size)
+    }
 
     /** A Garmin flight plan as SkyDemon writes one, each point listed once in its table. */
     private fun fpl(routeName: String, vararg points: Pair<Point, String>): ByteArray {
@@ -291,5 +385,39 @@ class SkyDemonTest {
         val route = RouteImporter.import("x.fpl", plan)
         assertEquals(listOf("LFPL", "MLN", "FERME,N48458E002403"), route.identifiers)
         assertNull(route.arrival)
+    }
+
+    /** A route name of another shape than SkyDemon's two ends says nothing of them. */
+    @Test
+    fun `a route name of one word or of four names no end`() {
+        val one = fpl("ZZZZ", lognes to "AIRPORT", melun to "VOR", coulommiers to "AIRPORT")
+        assertEquals(listOf("LFPL", "MLN", "LFPK"), RouteImporter.import("x.fpl", one).identifiers)
+
+        val four = fpl(
+            "LFPL LFPK VIA MLN", lognes to "AIRPORT", melun to "VOR", coulommiers to "AIRPORT",
+        )
+        assertEquals(listOf("LFPL", "MLN", "LFPK"), RouteImporter.import("x.fpl", four).identifiers)
+    }
+
+    /** With no ICAO code at the destination, an aerodrome after it can only be the alternate. */
+    @Test
+    fun `the alternate after a destination with no ICAO code is set aside`() {
+        val plan = fpl(
+            "LFPL ZZZZ",
+            lognes to "AIRPORT", melun to "VOR", farm to "USER WAYPOINT", villaroche to "AIRPORT",
+        )
+        val route = RouteImporter.import("x.fpl", plan)
+        assertEquals(listOf("LFPL", "MLN", "MISC1,N48458E002403"), route.identifiers)
+
+        // An aerodrome before the last says the file contradicts itself, which is left as it is.
+        val odd = fpl(
+            "LFPL ZZZZ", lognes to "AIRPORT", coulommiers to "AIRPORT", villaroche to "AIRPORT",
+        )
+        assertEquals(3, RouteImporter.import("x.fpl", odd).identifiers.size)
+
+        // An aerodrome with no ICAO code may be the destination itself.
+        val strip = Point("Ferme", "O69", "48.763828", "2.671739")
+        val coded = fpl("LFPL ZZZZ", lognes to "AIRPORT", melun to "VOR", strip to "AIRPORT")
+        assertEquals(3, RouteImporter.import("x.fpl", coded).identifiers.size)
     }
 }
