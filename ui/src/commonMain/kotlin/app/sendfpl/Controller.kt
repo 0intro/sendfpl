@@ -113,6 +113,13 @@ internal val Step?.cancellable: Boolean get() = this != Step.VERIFYING && this !
 /** The platform gave no bytes for a file that was picked, opened or shared. */
 class UnopenableFileException : Exception("could not open the file")
 
+/**
+ * The route box as a platform saves it for a process the system may end: its text, and the
+ * positions its imported file gave, a line of latitude, longitude and name each.
+ * [Controller.restoreRoute] takes it back.
+ */
+data class SavedRoute(val text: String, val placed: String)
+
 /** Whether [e] is the way to the navigator failing, as a platform's link reports it. */
 internal expect fun isLinkFailure(e: Throwable): Boolean
 
@@ -247,6 +254,23 @@ class Controller(
     fun acceptSharedText(text: String) {
         placed = emptyMap()
         setRoute(text.trim())
+    }
+
+    /** The route box and its file's positions, for a platform to save. */
+    fun savedRoute() = SavedRoute(
+        _state.value.routeText,
+        placed.flatMap { (name, at) -> at.map { "${it.lat} ${it.lon} $name" } }.joinToString("\n"),
+    )
+
+    /** Put back the route box [savedRoute] gave. */
+    fun restoreRoute(saved: SavedRoute) {
+        val out = LinkedHashMap<String, MutableList<Coordinate>>()
+        for (line in saved.placed.lines()) {
+            val (lat, lon, name) = line.split(' ', limit = 3).takeIf { it.size == 3 } ?: continue
+            out.getOrPut(name) { mutableListOf() } += Coordinate(lat.toDouble(), lon.toDouble())
+        }
+        placed = out
+        setRoute(saved.text)
     }
 
     /**

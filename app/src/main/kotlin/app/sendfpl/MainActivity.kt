@@ -32,6 +32,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import androidx.core.net.toUri
 import androidx.core.os.BundleCompat
+import androidx.lifecycle.DEFAULT_ARGS_KEY
+import androidx.lifecycle.viewmodel.MutableCreationExtras
 import app.sendfpl.bt.GarminDevices
 import app.sendfpl.ui.AboutScreen
 import app.sendfpl.ui.DeviceSheet
@@ -43,7 +45,15 @@ import kotlinx.coroutines.flow.first
 
 class MainActivity : ComponentActivity() {
 
-    private val vm: MainViewModel by viewModels()
+    /**
+     * Its saved state starts empty. By default it would start with the launching intent's extras
+     * and save them with the activity, a shared text of any length among them.
+     */
+    private val vm: MainViewModel by viewModels(extrasProducer = {
+        MutableCreationExtras(defaultViewModelCreationExtras).apply {
+            this[DEFAULT_ARGS_KEY] = Bundle()
+        }
+    })
 
     /**
      * The intent the composition has yet to read into the route box, as state, so a second one

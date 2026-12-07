@@ -212,6 +212,25 @@ class ControllerTest {
         assertEquals("FPN/RI:F:LFPL:F:PMN:F:LFPK", end.preview)
     }
 
+    /**
+     * A route saved and restored, as a platform does for a process the system ends, gives back the
+     * box and what goes on the wire, with the positions the file gave its bare names.
+     */
+    @Test
+    fun `a saved route comes back with its file's positions`() = runTest {
+        val first = controller()
+        val gfp = "FPN/RI:F:LFPL,N48493E002374:F:MLN,N48273E002488:F:LFPK"
+        first.importFile { "route.gfp" to gfp.encodeToByteArray() }
+        val imported = first.await { !it.importing && it.parsed != null }
+        assertEquals("LFPL MLN LFPK", imported.routeText)
+        assertEquals(gfp, imported.preview)
+        val saved = first.savedRoute()
+        val second = controller()
+        second.restoreRoute(SavedRoute(saved.text, saved.placed))
+        assertEquals(imported.routeText, second.state.value.routeText)
+        assertEquals(imported.preview, second.state.value.preview)
+    }
+
     /** A change of model imports again all the files a share gave, which its route can need. */
     @Test
     fun `a share is imported again whole for another model`() = runTest {

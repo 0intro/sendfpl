@@ -37,8 +37,10 @@ navigator.</p>
       paired device.</li>
 </ul>
 
-<p>The route itself is not in that list. It is held in memory while the app is open and is never
-written anywhere, so closing the app is enough to be rid of it.</p>
+<p>The route itself is not in that list. It is held in memory while the app is open. While the app
+is in the background, Android also holds a copy in memory with the app's screen, which brings the
+route back if Android had to close the app. Swiping the app away from the recent apps, or restarting
+the phone, is enough to be rid of both.</p>
 
 <p>None of this is sent anywhere. There are no servers, no accounts and no analytics, so there is
 nothing to request or delete. When you move to a new phone with Android's own transfer, and the

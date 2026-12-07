@@ -4,8 +4,11 @@ import android.annotation.SuppressLint
 import android.app.Application
 import android.bluetooth.BluetoothDevice
 import android.net.Uri
+import android.os.Bundle
 import android.provider.OpenableColumns
+import androidx.core.os.bundleOf
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import app.sendfpl.bt.ConnextLink
 import app.sendfpl.bt.DeviceProbe
@@ -98,7 +101,7 @@ internal fun home(ui: UiState, route: RouteState) = HomeState(
     hasLog = route.log.isNotEmpty(),
 )
 
-class MainViewModel(app: Application) : AndroidViewModel(app) {
+class MainViewModel(app: Application, saved: SavedStateHandle) : AndroidViewModel(app) {
 
     private val devices = GarminDevices(app)
     private val prober = DeviceProbe(app)
@@ -125,6 +128,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         },
         trace = Trace::line,
     )
+
+    init {
+        saved.get<Bundle>(ROUTE)?.let {
+            controller.restoreRoute(SavedRoute(it.getString(TEXT, ""), it.getString(PLACED, "")))
+        }
+        saved.setSavedStateProvider(ROUTE) {
+            val route = controller.savedRoute()
+            if (route.text.length + route.placed.length > SAVED_ROUTE_LIMIT) Bundle()
+            else bundleOf(TEXT to route.text, PLACED to route.placed)
+        }
+    }
 
     /**
      * Probe results by address, so they survive [UiState.devices] being rebuilt. Unsynchronised:
@@ -523,6 +537,18 @@ private const val SETTLE_MILLIS = 500L
  * every attempt was refused.
  */
 private const val REFUSAL_BUDGET_MILLIS = 8_000L
+
+/** Where the saved state keeps the route box, as the two strings of a [SavedRoute]. */
+private const val ROUTE = "route"
+private const val TEXT = "text"
+private const val PLACED = "placed"
+
+/**
+ * The most characters of route the saved state keeps, text and positions together. A route of
+ * 100 points takes a few thousand. Text shared into the box can run far longer, and a saved state
+ * past the 1 MB binder buffer crashes the app as it stops.
+ */
+private const val SAVED_ROUTE_LIMIT = 16 * 1024
 
 /** What [MainViewModel.refresh] reads off the main thread. */
 private class Snapshot(
