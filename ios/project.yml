@@ -3,7 +3,7 @@
 # SendFPLUI framework by the first build phase.
 name: SendFPL
 options:
-  bundleIdPrefix: app
+  bundleIdPrefix: io.github.0intro
   deploymentTarget:
     iOS: "16.0"
   createIntermediateGroups: true
@@ -20,7 +20,7 @@ targets:
       - path: SendFPL
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: app.sendfpl
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.0intro.sendfpl
         PRODUCT_NAME: SendFPL
         INFOPLIST_FILE: SendFPL/Info.plist
         TARGETED_DEVICE_FAMILY: "1,2"
@@ -80,7 +80,7 @@ targets:
       - target: SendFPL
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: app.sendfpl.uitests
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.0intro.sendfpl.uitests
         TEST_TARGET_NAME: SendFPL
         GENERATE_INFOPLIST_FILE: YES
 schemes:

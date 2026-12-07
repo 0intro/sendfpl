@@ -5,7 +5,7 @@
 #   APPLE_TEAM_ID                the team's ten-character id
 #   APPLE_CERTIFICATE_P12_B64    the Apple Distribution certificate with its key, base64
 #   APPLE_CERTIFICATE_PASSWORD   that file's password
-#   APPLE_APPSTORE_PROFILE_B64   the App Store Connect provisioning profile for app.sendfpl, base64
+#   APPLE_APPSTORE_PROFILE_B64   the App Store Connect profile for io.github.0intro.sendfpl, base64
 #   ASC_KEY_ID, ASC_ISSUER_ID    the App Store Connect API key's ids
 #   ASC_KEY_P8_B64               the key itself, base64
 #   SENDFPL_CREDENTIAL_B64       the Garmin credential the app carries, base64
@@ -160,7 +160,7 @@ jobs:
             <key>teamID</key><string>$APPLE_TEAM_ID</string>
             <key>signingStyle</key><string>manual</string>
             <key>provisioningProfiles</key>
-            <dict><key>app.sendfpl</key><string>$PROFILE_NAME</string></dict>
+            <dict><key>io.github.0intro.sendfpl</key><string>$PROFILE_NAME</string></dict>
           </dict>
           </plist>
           EOF
@@ -182,7 +182,7 @@ jobs:
           codesign --verify --strict --deep --verbose=2 "$app"
           codesign -d --entitlements - --xml "$app" > "$dir/entitlements.plist"
           test "$(plutil -extract get-task-allow raw "$dir/entitlements.plist")" = false
-          test "$(plutil -extract application-identifier raw "$dir/entitlements.plist")" = "$APPLE_TEAM_ID.app.sendfpl"
+          test "$(plutil -extract application-identifier raw "$dir/entitlements.plist")" = "$APPLE_TEAM_ID.io.github.0intro.sendfpl"
           cmp -s "$app/creds.json" "$RUNNER_TEMP/creds.json" || {
             echo "the signed app carries no credential, or another one"; exit 1; }
           security cms -D -i "$app/embedded.mobileprovision" > "$dir/profile.plist"

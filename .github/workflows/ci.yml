@@ -269,7 +269,7 @@ jobs:
               -derivedDataPath build/test -resultBundlePath "results/$sim.xcresult" \
               CODE_SIGNING_ALLOWED=NO || status=1
             # A pick hands the app a copy of each file, which the app deletes once it is read.
-            data=$(xcrun simctl get_app_container "$sim" app.sendfpl data 2>/dev/null || true)
+            data=$(xcrun simctl get_app_container "$sim" io.github.0intro.sendfpl data 2>/dev/null || true)
             if [ -n "$data" ]; then
               kept=$(find "$data" -type f \( -name 'chateaux*' -o -name 'not-a-credential*' \) -print)
               if [ -n "$kept" ]; then
