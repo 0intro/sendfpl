@@ -278,6 +278,22 @@ class SkyDemonTest {
     }
 
     /**
+     * An aerodrome with no ICAO code has its local identifier in `<sym>`, longer than any a
+     * navigator holds, so the point goes by its name and position, en route or at an end.
+     */
+    @Test
+    fun `a local identifier gives way to the point's name`() {
+        val local = Point("Ferme", "LF7752", farm.lat, farm.lon)
+        val through = RouteImporter.import("x.gpx", gpx(toCoulommiers, lognes, local, coulommiers))
+        assertEquals(listOf("LFPL", "FERME,N48458E002403", "LFPK"), through.identifiers)
+
+        val ending = gpx("Lognes Emerainville - Ferme", lognes, melun, local)
+        val to = RouteImporter.import("x.gpx", ending)
+        assertEquals(listOf("LFPL", "MLN", "FERME,N48458E002403"), to.identifiers)
+        assertNull(to.arrival)
+    }
+
+    /**
      * A destination at a bare position has no name, and the route's name ends with its position,
      * in the format the pilot chose and the separators of the device's language. SkyDemon 4.3.4
      * wrote the first.

@@ -448,9 +448,14 @@ object RouteImporter {
      * for in, and a GTN sent a name it cannot place locks the point, where a bare position becomes
      * a user waypoint. Every `<sym>` sampled with a name, an aerodrome or a VOR, is in them. A
      * GPS 175 is sent the same string either way.
+     *
+     * An aerodrome with no ICAO code has its local identifier in `<sym>`, which no navigator holds
+     * when it is longer than [DATABASE_IDENT_LEN]: such a point goes by its name, as one with no
+     * `<sym>` does.
      */
     private fun skyDemonPoint(node: XmlElement, label: String?, at: Coordinate?): ImportedPoint {
-        val sym = node.child("sym")?.textContent?.trim()?.takeIf { it.isNotEmpty() }
+        val sym = node.child("sym")?.textContent?.trim()
+            ?.takeIf { it.isNotEmpty() && it.length <= DATABASE_IDENT_LEN }
         if (sym != null) {
             return if (label != null) ImportedPoint(label, sym, at, Kind.DATABASE)
             else ImportedPoint(sym, null, at, Kind.UNTYPED)
@@ -462,6 +467,9 @@ object RouteImporter {
     }
 
     private const val USER_WAYPOINT_PREFIX = "WP - "
+
+    /** The longest identifier in a navigator database, ARINC 424's five characters for a fix. */
+    private const val DATABASE_IDENT_LEN = 5
 
     /**
      * Refuse a SkyDemon waypoint library, `Name.userwaypoints.gpx`, which is places and not a
