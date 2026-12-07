@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import androidx.core.net.toUri
+import androidx.core.os.BundleCompat
 import app.sendfpl.bt.GarminDevices
 import app.sendfpl.ui.AboutScreen
 import app.sendfpl.ui.DeviceSheet
@@ -44,14 +45,11 @@ class MainActivity : ComponentActivity() {
 
     private val vm: MainViewModel by viewModels()
 
-    /** The intent the composition is reading, as state, so a second one delivered here is seen. */
-    private var current by mutableStateOf<Intent?>(null)
-
     /**
-     * Whether the intent has been read into the route box. Saved, because a recreated activity is
-     * handed the same intent again, and reading it twice would discard what was typed since.
+     * The intent the composition has yet to read into the route box, as state, so a second one
+     * delivered here is seen, and null once read. Saved with the activity: see [unread].
      */
-    private var consumed = false
+    private var current by mutableStateOf<Intent?>(null)
 
     /** The radio can be switched from quick settings without the app pausing. */
     private val bluetoothState = object : BroadcastReceiver() {
@@ -69,14 +67,12 @@ class MainActivity : ComponentActivity() {
         // the system's order, where Android puts first the language this APK has strings for:
         // French for a phone set to Luxembourgish, then French. The list takes Android's order.
         LocaleList.setDefault(resources.configuration.locales)
-        consumed = intentRead(savedInstanceState?.getBoolean(CONSUMED) == true, intent.flags)
-        current = if (consumed) null else intent
+        val saved = savedInstanceState
+            ?.let { BundleCompat.getParcelable(it, UNREAD, Intent::class.java) }
+        current = unread(savedInstanceState != null, saved, intent, intent.flags)
         setContent {
             SendFplTheme {
-                App(vm, current) {
-                    consumed = true
-                    current = null
-                }
+                App(vm, current) { current = null }
             }
         }
     }
@@ -108,18 +104,17 @@ class MainActivity : ComponentActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putBoolean(CONSUMED, consumed)
+        outState.putParcelable(UNREAD, current)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        consumed = false
         current = intent
     }
 
     private companion object {
-        const val CONSUMED = "intent-consumed"
+        const val UNREAD = "unread-intent"
     }
 }
 
@@ -267,12 +262,17 @@ private fun App(vm: MainViewModel, intent: Intent?, onIntentConsumed: () -> Unit
 }
 
 /**
- * Whether the intent that started the activity was read into the route box already: saved so by
- * the activity that read it, or relaunched from Recents, which hands a task that Back finished
- * its first intent again, with no saved state.
+ * The intent a starting activity has yet to read. A recreated activity reads the one it [saved],
+ * if any: the system hands it the intent that [launched] the activity, which after a process death
+ * is the first, whatever came since, and reading that again would replace the route in the box.
+ * Otherwise the one that launched it, unless Recents relaunched a task that Back finished, which
+ * hands it its first intent again.
  */
-internal fun intentRead(savedConsumed: Boolean, flags: Int): Boolean =
-    savedConsumed || flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+internal fun <T> unread(restored: Boolean, saved: T?, launched: T, flags: Int): T? = when {
+    restored -> saved
+    flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0 -> null
+    else -> launched
+}
 
 /**
  * [uri] if it is a `content:` URI. A `file:` one names a path this app cannot read, or one in its

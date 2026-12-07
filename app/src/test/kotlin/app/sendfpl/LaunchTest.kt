@@ -1,21 +1,31 @@
 package app.sendfpl
 
 import android.content.Intent
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** When the route box reads the intent that started the activity, and when it must not. */
+/** Which intent the route box reads as the activity starts, and when it reads none. */
 class LaunchTest {
 
     @Test
     fun `a share is read`() {
-        assertFalse(intentRead(savedConsumed = false, flags = 0))
+        assertEquals("share", unread(restored = false, saved = null, launched = "share", flags = 0))
     }
 
     @Test
-    fun `a recreated activity keeps what it saved`() {
-        assertTrue(intentRead(savedConsumed = true, flags = 0))
+    fun `a recreated activity reads what it saved it had yet to`() {
+        assertNull(unread(restored = true, saved = null, launched = "share", flags = 0))
+    }
+
+    /**
+     * A share waiting for a transfer to end is saved with the activity. If the process dies, the
+     * system recreates the activity with the intent that first started it, which the box read
+     * long ago: the one to read is the share still waiting.
+     */
+    @Test
+    fun `after a process death the share still waiting is read`() {
+        assertEquals("second", unread(restored = true, saved = "second", launched = "first", flags = 0))
     }
 
     /**
@@ -25,6 +35,6 @@ class LaunchTest {
     @Test
     fun `a relaunch from Recents is not read again`() {
         val fromRecents = Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY
-        assertTrue(intentRead(savedConsumed = false, flags = fromRecents))
+        assertNull(unread(restored = false, saved = null, launched = "share", flags = fromRecents))
     }
 }
