@@ -224,12 +224,16 @@ jobs:
           unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
           "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate --spec ios/project.yml
 
-      # The newest iOS this Xcode simulates, and the newest iPhone and iPad that runtime supports.
+      # The newest iOS this Xcode simulates an iPhone and an iPad on, and the newest of each that
+      # runtime supports. A runtime made for one new device, as iOS-27-2-iPhone19-4 is, simulates
+      # that device alone.
       - name: simulators
         if: ${{ !cancelled() }}
         run: |
           runtime=$(xcrun simctl list runtimes -j |
-            jq -c '[.runtimes[] | select(.platform == "iOS" and .isAvailable)] | last')
+            jq -c '[.runtimes[] | select(.platform == "iOS" and .isAvailable
+              and any(.supportedDeviceTypes[]; .productFamily == "iPhone")
+              and any(.supportedDeviceTypes[]; .productFamily == "iPad"))] | last')
           rid=$(jq -r .identifier <<<"$runtime")
           for family in iPhone iPad; do
             type=$(jq -r --arg f "$family" \
