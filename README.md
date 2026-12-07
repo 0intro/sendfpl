@@ -63,7 +63,7 @@ The Android app builds with a JDK 17 or newer and the Android SDK's
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The iPhone app builds on a Mac with Xcode 26 and
+The iPhone app builds on a Mac with Xcode 27 and
 [XcodeGen](https://github.com/yonaskolb/XcodeGen). Its Kotlin also compiles
 on Linux, with `./gradlew :ui:compileKotlinIosArm64`.
 

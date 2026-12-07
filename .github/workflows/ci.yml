@@ -184,7 +184,7 @@ jobs:
   # of a failed run alone.
   ios:
     needs: build
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 120
     env:
       XCODEGEN_VERSION: 2.46.0
@@ -197,10 +197,10 @@ jobs:
           java-version: '21'
           cache: gradle
 
-      # The newest Xcode 26 on the image, named in the log, so a run says what it built with.
+      # The newest Xcode 27 on the image, named in the log, so a run says what it built with.
       - name: Xcode
         run: |
-          xcode=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -n 1)
+          xcode=$(ls -d /Applications/Xcode_27*.app | sort -V | tail -n 1)
           sudo xcode-select -s "$xcode"
           xcodebuild -version
 
