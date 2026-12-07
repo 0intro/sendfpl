@@ -1,5 +1,7 @@
-SendFPL partage désormais ses écrans, sa lecture des routes et son envoi avec une version iPhone et iPad. Chaque route d'exemple se lit et s'envoie comme en 0.2.3, vérifié sur les simulateurs Garmin GPS 175, GTN et GTN Xi.
+La commande Partager de SkyDemon envoie désormais un plan directement à SendFPL. Le dégagement du plan reste hors de la route, quel que soit l'aérodrome.
 
-Chaque attente d'un envoi prend fin à son échéance, même si le navigateur continue d'émettre.
+Un départ ou une destination ZZZZ part vers le navigateur comme un point à sa position, et un GPX de SkyDemon passant par un aérodrome à code local, comme LF7752, s'importe.
 
-Une route dans un encodage inconnu de SendFPL est refusée avec le nom de cet encodage et le conseil de l'enregistrer en UTF-8.
+Le champ de route garde sa route quand Android ferme SendFPL en arrière-plan.
+
+Vérifié sur les simulateurs Garmin GPS 175, GTN et GTN Xi.
