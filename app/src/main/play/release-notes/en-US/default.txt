@@ -1,7 +1,1 @@
-SkyDemon's Share now sends a plan straight to SendFPL. The plan's alternate stays out of the route, whatever aerodrome it is.
-
-A ZZZZ departure or destination goes to the navigator as a point at its position, and a SkyDemon GPX through an aerodrome with a local code, such as LF7752, imports.
-
-The route box keeps its route when Android closes SendFPL in the background.
-
-Checked on Garmin's GPS 175, GTN and GTN Xi trainers.
+SendFPL stays open when the route gets shorter during a long press in the route box, which could close it.

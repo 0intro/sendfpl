@@ -1,7 +1,1 @@
-La commande Partager de SkyDemon envoie désormais un plan directement à SendFPL. Le dégagement du plan reste hors de la route, quel que soit l'aérodrome.
-
-Un départ ou une destination ZZZZ part vers le navigateur comme un point à sa position, et un GPX de SkyDemon passant par un aérodrome à code local, comme LF7752, s'importe.
-
-Le champ de route garde sa route quand Android ferme SendFPL en arrière-plan.
-
-Vérifié sur les simulateurs Garmin GPS 175, GTN et GTN Xi.
+L'application reste ouverte quand la route raccourcit pendant un appui long dans le champ de route, ce qui pouvait la fermer.
