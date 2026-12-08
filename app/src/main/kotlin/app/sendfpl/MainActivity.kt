@@ -17,6 +17,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.foundation.ComposeFoundationFlags
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.runtime.Composable
@@ -70,7 +72,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    @OptIn(ExperimentalFoundationApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Smart selection pairs the word a long press selected with the text as it stands when
+        // the finger lifts, and TextSelection.Request throws when that text has shrunk since,
+        // which crashes the app (Compose Foundation 1.12.1 and 1.13.1).
+        ComposeFoundationFlags.isSmartSelectionEnabled = false
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         // Compose resources pick their strings by the first of the default locale list, which keeps
