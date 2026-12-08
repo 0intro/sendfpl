@@ -8,6 +8,9 @@ over Bluetooth, as Garmin's own apps do. Type a route, or open the file your
 planner exported, and the navigator holds it for preview. SendFPL runs on
 Android 8.0 and newer and on iOS 16 and newer, in English and French.
 
+The Android app is on
+[Google Play](https://play.google.com/store/apps/details?id=app.sendfpl).
+
 <img src="images/home.png" alt="The route screen" width="320">
 
 SendFPL is not certified avionics. The navigator holds an imported plan for
