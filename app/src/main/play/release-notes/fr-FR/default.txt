@@ -1,1 +1,1 @@
-L'application reste ouverte quand la route raccourcit pendant un appui long dans le champ de route, ce qui pouvait la fermer.
+L'application ne se ferme plus quand la route raccourcit pendant un appui long dans le champ de route.

@@ -1,37 +1,37 @@
-SendFPL envoie un plan de vol depuis votre téléphone vers un navigateur de bord par Bluetooth, pour qu'une route déjà préparée n'ait pas à être saisie point par point sur l'appareil.
+SendFPL envoie par Bluetooth un plan de vol de votre téléphone à votre navigateur GPS de bord. La route préparée y arrive telle quelle, au lieu d'être ressaisie point par point.
 
 POURQUOI
 
-Un navigateur de bord accepte un plan de vol par Bluetooth, et l'application dans laquelle vous préparez vos vols sait en exporter un, mais rien ne relie les deux à moins que les deux extrémités viennent du même constructeur. SendFPL est ce lien. L'interopérabilité est sa seule raison d'être.
+Votre navigateur de bord accepte un plan de vol par Bluetooth, et votre logiciel de préparation sait en exporter un. Mais les deux ne communiquent que s'ils viennent du même constructeur. SendFPL fait le lien. L'interopérabilité est sa seule raison d'être.
 
-CE QU'IL FAIT
+FONCTIONNALITÉS
 
-- Saisissez une route : LFPL CLM LFFZ LFQB. Chaque extrémité peut être un aérodrome ou un autre point.
-- Les voies aériennes, écrites entre les points d'entrée et de sortie : LFLL MANAK UT183 TIRAV LFRB.
-- Ouvrez une route exportée par votre logiciel de préparation. Six formats sont lus : Garmin .fpl, GPX, KML, le .pln du simulateur, le .flightplan de SkyDemon et le .gfp.
-- Points de cheminement utilisateur et coordonnées en plusieurs notations.
-- Départs, arrivées et approches, depuis un .gfp qui les contient.
-- Le navigateur est reconnu lorsqu'il répond, et ses propres limites d'identifiants, de longueur de route et de nombre de points s'appliquent. Avant sa réponse, ce sont celles du modèle choisi.
-- Voyez la chaîne de route exacte avant l'envoi, et sa taille.
-- Suivez l'échange du protocole paquet par paquet, à l'écran.
+- Saisissez une route : LFPL CLM LFFZ LFQB. Le départ comme l'arrivée peuvent être un aérodrome ou tout autre point.
+- Voies aériennes, écrites entre leurs points d'entrée et de sortie : LFLL MANAK UT183 TIRAV LFRB.
+- Ouvrez une route exportée par votre logiciel de préparation, dans l'un des six formats reconnus : Garmin .fpl, GPX, KML, .pln des simulateurs, .flightplan de SkyDemon et .gfp.
+- Points de cheminement utilisateur, et coordonnées sous plusieurs notations.
+- Départs, arrivées et approches, à partir d'un .gfp qui les contient.
+- SendFPL reconnaît le navigateur dès qu'il répond, et applique ses limites : longueur des identifiants et de la route, nombre de points. D'ici là, ce sont celles du modèle choisi.
+- La chaîne de route exacte s'affiche avant l'envoi, avec sa taille.
+- Suivez à l'écran l'échange avec le navigateur, paquet par paquet.
 
-Un fichier arrive comme il vous arrange : « Ouvrir avec » depuis n'importe quel gestionnaire de fichiers, un partage depuis l'application qui le détient, une pièce jointe, ou l'icône de dossier dans le champ de route. Une route collée ou partagée en texte simple est acceptée aussi.
+Ouvrez un fichier comme bon vous semble : « Ouvrir avec » depuis n'importe quel gestionnaire de fichiers, un partage depuis l'application qui le contient, une pièce jointe, ou l'icône de dossier du champ de route. Une route collée, ou partagée en texte brut, fonctionne aussi.
 
 TESTÉ AVEC
 
-SD-VFR, qui exporte la même navigation en .fpl, .gpx, .kml et .pln. Les quatre donnent la même route.
+SD-VFR, qui exporte une même navigation en .fpl, .gpx, .kml et .pln. Les quatre donnent la même route.
 
 SkyDemon, dont la commande Partager envoie un plan directement à SendFPL.
 
-Tout autre logiciel écrivant l'un de ces six formats sera lu également.
+Les fichiers de tout autre logiciel qui écrit l'un de ces six formats s'ouvrent aussi.
 
 NAVIGATEURS PRIS EN CHARGE
 
-GNC 355, GNX 375, GPS 175, GTN 6xx/7xx et GTN Xi. Les limites de chaque modèle ont été lues dans son propre analyseur de plan de vol ; un modèle non lu est absent plutôt que doté des chiffres d'un autre. Les trois premiers forment une même famille sous un identifiant produit unique, et les essais ont été faits sur une unité de cette famille ; les GTN sont pris en charge à partir de leur logiciel et non d'une unité au banc. Un navigateur qui annonce un autre modèle, ou aucun, reçoit les limites du modèle choisi, et SendFPL le signale : une limite erronée ne raccourcit pas un nom, elle coûte le plan de vol entier.
+GNC 355, GNX 375, GPS 175, GTN 6xx/7xx et GTN Xi. Les limites de chaque modèle sont relevées dans son propre analyseur de plans de vol, et seuls les modèles ainsi étudiés sont proposés. Les trois premiers forment une seule famille, sous un même identifiant produit, et les essais ont eu lieu sur un appareil de cette famille. Les GTN sont pris en charge d'après leur logiciel, sans essai au banc. Un navigateur qui annonce un autre modèle, ou aucun, reçoit les limites du modèle choisi, et SendFPL le signale : une limite fausse fait rejeter le plan de vol entier.
 
-RIEN À CONFIGURER
+PRÊT À L'EMPLOI
 
-Un navigateur n'accepte pas de plan de vol d'un client non authentifié, et SendFPL porte ce qu'il faut pour s'authentifier. Installez-le, associez le navigateur dans les réglages Bluetooth d'Android, et envoyez.
+Un navigateur n'accepte de plan de vol que d'un client authentifié, et SendFPL embarque de quoi s'authentifier. Installez l'application, associez le navigateur dans les réglages Bluetooth d'Android, et envoyez.
 
 LANGUES
 
@@ -39,11 +39,11 @@ Français et anglais.
 
 CONFIDENTIALITÉ
 
-Aucun compte, aucune statistique, et aucune permission réseau. Le Bluetooth est la seule permission demandée. Le plan de vol va de votre téléphone au navigateur et nulle part ailleurs. Le code source est public.
+Ni compte, ni statistiques, ni accès au réseau : la seule autorisation demandée est le Bluetooth. Le plan de vol va de votre téléphone au navigateur, et nulle part ailleurs. Le code source est public.
 
 PRÉREQUIS
 
-Android 8.0 ou plus récent, et le navigateur associé dans les réglages Bluetooth d'Android, sa page des appareils associés ouverte (Home > System > Connext Setup). Flight Plan Import doit y être activé. Un GTN a besoin de son Flight Stream 210 ou 510.
+Android 8.0 ou version ultérieure. Le navigateur doit être associé dans les réglages Bluetooth d'Android, pendant que sa page des appareils associés (Home > System > Connext Setup) est ouverte. Flight Plan Import doit y être activé. Un GTN a besoin de son Flight Stream 210 ou 510.
 
 SÉCURITÉ
 
@@ -51,7 +51,7 @@ SendFPL n'est pas un équipement avionique certifié. Le navigateur garde le pla
 
 SendFPL est libre et gratuit, sous licence MIT.
 
-Source : https://github.com/0intro/sendfpl
+Code source : https://github.com/0intro/sendfpl
 Politique de confidentialité : https://0intro.github.io/sendfpl/privacy.html
 
-Sans lien avec Garmin Ltd. ou ses filiales, ni approuvé ni parrainé par eux. Garmin, GNC 355, GNX 375, GPS 175 et GTN sont des marques de Garmin Ltd. SkyDemon est une marque de Divelements Limited. SD-VFR est une marque de SkyDreamSoft. Les noms de produits ne servent qu'à indiquer la compatibilité.
+Projet indépendant, sans lien avec Garmin Ltd. ou ses filiales, qui ne l'ont ni approuvé ni parrainé. Garmin, GNC 355, GNX 375, GPS 175 et GTN sont des marques de Garmin Ltd. SkyDemon est une marque de Divelements Limited. SD-VFR est une marque de SkyDreamSoft. Les noms de produits servent uniquement à indiquer la compatibilité.
