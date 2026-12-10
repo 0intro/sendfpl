@@ -8,6 +8,7 @@ import app.sendfpl.cxp.Departure
 import app.sendfpl.cxp.Profiles
 import app.sendfpl.cxp.UserWaypoint
 import app.sendfpl.cxp.Waypoint
+import app.sendfpl.cxp.foldClosePoints
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -30,24 +31,31 @@ class GfpTest {
         "FPN/RI:F:KSLE:F:N45223W121419:F:N42568W122067:AA:KSLE:AP:I31.JAIME"
 
     /**
-     * What re-rendering each published plan produces, where it is not the plan itself. Each entry
-     * is a measured difference between the document, a GTN reading a card, and what a GPS 175
-     * accepts over Connext. A divergence not listed here fails the test.
+     * What re-rendering each published plan produces for each model, where it is not the plan
+     * itself. Each entry is a measured difference between the document, a GTN reading a card, and
+     * what a GPS 175 accepts over Connext. A divergence not listed here fails the test.
      */
     private val knownDivergences = mapOf(
         // Each airport is repeated as a `:F:` fix: `:DA:` and `:AA:` alone put no waypoint in the
         // plan, so dropping the fix would drop the airport.
-        departureAndApproach to
+        departureAndApproach to Profiles.GTN to
+            "FPN/RI:DA:KPDX:D:LAVAA5.YKM:R:10R:F:KPDX:F:YKM.V448.GEG.V204.HQM" +
+                ":F:SEA,N47261W122186:F:KHIO:AA:KHIO:A:HELNS5.SEA(13O):AP:R13",
+        departureAndApproach to Profiles.GPS175 to
             "FPN/RI:DA:KPDX:D:LAVAA5.YKM:R:10R:F:KPDX:F:YKM.V448.GEG.V204.HQM" +
                 ":F:SEA,N47261W122186:F:KHIO:AA:KHIO:A:HELNS5.SEA(13O):AP:R13",
         // The same `:F:` fix, before `:AA:KSLE`.
-        userWaypointsAndApproach to
+        userWaypointsAndApproach to Profiles.GTN to
             "FPN/RI:F:KSLE:F:N45223W121419:F:N42568W122067:F:KSLE:AA:KSLE:AP:I31.JAIME",
+        // And a GPS 175 is sent each user waypoint under a name, which keeps it in the plan
+        // rather than among the unit's user waypoints.
+        userWaypointsAndApproach to Profiles.GPS175 to
+            "FPN/RI:F:KSLE:F:WPT1,N45223W121419:F:WPT2,N42568W122067:F:KSLE:AA:KSLE:AP:I31.JAIME",
     )
 
     /**
      * On both models: the document writes a user waypoint without a name and a database waypoint
-     * with one, which is the split a GTN needs.
+     * with one, which is the split a GTN needs. A GPS 175 is sent a name for each user waypoint.
      */
     @Test
     fun `Garmin's published flight plans round trip`() {
@@ -55,7 +63,7 @@ class GfpTest {
             for (published in listOf(departureAndApproach, userWaypointsAndApproach)) {
                 val rendered = Gfp.parse(published).render(profile)
                 assertEquals(
-                    knownDivergences[published] ?: published,
+                    knownDivergences[published to profile] ?: published,
                     rendered,
                     "${profile.name}: $published",
                 )
@@ -156,9 +164,13 @@ class GfpTest {
         )
         // And it survives being written back out, which is the property that matters: the wire
         // form is what the navigator quantises to, so a position that changed here would be a
-        // different place.
+        // different place. A GPS 175 is sent each one under a name.
         assertEquals(
             "FPN/RI:F:N44124W122451:F:N14544W017479:F:S31240E136502",
+            route.render(Profiles.GTN),
+        )
+        assertEquals(
+            "FPN/RI:F:WPT1,N44124W122451:F:WPT2,N14544W017479:F:WPT3,S31240E136502",
             route.render(Profiles.GPS175),
         )
     }
@@ -324,6 +336,87 @@ class GfpTest {
     }
 
     @Test
+    fun `a name this encoder gives an unnamed point reads back as the position`() {
+        val route = Gfp.parse(
+            "FPN/RI:F:LFPL:F:WPT1,N48300E002300:F:WPT99,N48360E002360:F:WPT0,N48400E002400" +
+                ":F:WPT01,N48410E002410:F:WPTA,N48420E002420:F:LFPK",
+        )
+        // Read from `:F:` alone, the aerodromes are points of the route like the others.
+        assertEquals(
+            listOf(false, true, true, true, false, false, false),
+            route.enroute.map { it is Coordinate },
+        )
+        assertEquals(
+            "FPN/RI:F:LFPL:F:N48300E002300:F:N48360E002360:F:N48400E002400" +
+                ":F:WPT01,N48410E002410:F:WPTA,N48420E002420:F:LFPK",
+            route.render(Profiles.GTN),
+        )
+        assertEquals(
+            "FPN/RI:F:LFPL:F:WPT1,N48300E002300:F:WPT2,N48360E002360:F:WPT3,N48400E002400" +
+                ":F:WPT01,N48410E002410:F:WPTA,N48420E002420:F:LFPK",
+            route.render(Profiles.GPS175),
+        )
+    }
+
+    /**
+     * A file written for a GPS 175 sends a GTN the points the route itself would, less those the
+     * GPS 175 was spared: the names given to unnamed points read back as the bare positions. A
+     * quarter of the points lie within metres of the one before, so that pairs fold.
+     */
+    @Test
+    fun `a route written for a GPS 175 sends a GTN the route's own positions`() {
+        val random = kotlin.random.Random(175)
+        val letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        fun ident(max: Int) = (1..random.nextInt(1, max + 1))
+            .map { letters[random.nextInt(letters.length)] }.joinToString("")
+        fun somewhere() = Coordinate(random.nextDouble(-89.0, 89.0), random.nextDouble(-179.0, 179.0))
+        fun near(c: Coordinate) =
+            Coordinate(c.lat + random.nextDouble(-0.0004, 0.0004), c.lon + random.nextDouble(-0.0004, 0.0004))
+
+        var folds = 0
+        var built = 0
+        repeat(2000) { attempt ->
+            var last = somewhere()
+            val points = (1..random.nextInt(2, 9)).map {
+                last = if (random.nextInt(4) == 0) near(last) else somewhere()
+                when (random.nextInt(3)) {
+                    0 -> Waypoint(ident(5))
+                    1 -> Waypoint(ident(5), last)
+                    else -> last
+                }
+            }
+            val enroute = buildList {
+                points.forEachIndexed { idx, p ->
+                    if (idx > 0 && random.nextInt(6) == 0) add(Airway(ident(2) + random.nextInt(1, 400)))
+                    add(p)
+                }
+            }
+            val departure = if (random.nextBoolean()) null else Departure(
+                airport = ident(4),
+                runway = if (random.nextInt(4) == 0) "27L" else null,
+                at = if (random.nextBoolean()) null else somewhere(),
+            )
+            val arrival = if (random.nextBoolean()) null else Arrival(
+                airport = ident(4),
+                procedure = if (random.nextInt(4) == 0) ident(6) else null,
+                at = if (random.nextBoolean()) null else near(last),
+            )
+            val route = ParsedRoute(departure, enroute, arrival)
+            val gps175 = runCatching { route.render(Profiles.GPS175) }.getOrNull() ?: return@repeat
+            built++
+            val folded = foldClosePoints(Profiles.GPS175, departure, enroute, arrival)
+            if (folded.dropped.isNotEmpty()) folds++
+            assertEquals(
+                ParsedRoute(departure, folded.enroute, arrival).render(Profiles.GTN),
+                Gfp.parse(gps175).render(Profiles.GTN),
+                "attempt $attempt",
+            )
+        }
+        assertTrue(built > 1900, "only $built of 2000 routes built")
+        assertTrue(folds > 100, "only $folds of $built routes folded")
+    }
+
+    @Test
     fun `a position at the tenths boundary carries into the degrees`() {
         // 2 degrees 59.98 minutes is 600 tenths after rounding, which go out as the next degree:
         // a GPS 175 stores Garmin's own spelling, 600 tenths, at 59.9 minutes. That spelling
@@ -331,7 +424,7 @@ class GfpTest {
         val once = ParsedRoute(
             enroute = listOf(Coordinate(49.2619444, 2.9997222), Coordinate(48.0, 3.0)),
         ).render(Profiles.GPS175)
-        assertEquals("FPN/RI:F:N49157E003000:F:N48000E003000", once)
+        assertEquals("FPN/RI:F:WPT1,N49157E003000:F:WPT2,N48000E003000", once)
 
         val garmins = Gfp.parse("FPN/RI:F:N49157E002600:F:N48000E003000").render(Profiles.GPS175)
         assertEquals(once, garmins)

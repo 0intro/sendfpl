@@ -35,13 +35,14 @@ data class Profile(
      * `:F:LOBEL,N48475E002522`.
      *
      * A property of the flight plan builder, not a parser cap: every model parses both forms. A
-     * GPS 175 makes a user waypoint of a name its database cannot place (`FUN_e6541f9c` in the
-     * device build, the trainer's `FUN_10005f30`). A GTN does so only when the import activates the
-     * plan (`FUN_10005dd0` in the 6.72.9 trainer, `FUN_10010bd0` in the GTN Xi), which takes
-     * `FPN/RP`, and a Connext upload is `FPN/RI`, so it locks the name. Sent a bare position, a GTN
-     * reuses a user waypoint it holds within 0.01 degree, with its name (`FUN_100089d0`), or makes
-     * one named `USRnnn`, as its pilot's guide says (section 4.5). A database point keeps its name
-     * on every model: see [Waypoint].
+     * GPS 175 keeps a name its database cannot place as a waypoint of the plan alone, which its
+     * panel labels FMS RTE WPT (`FUN_e6541f9c` in the device build, the trainer's `FUN_10005f30`).
+     * A GTN keeps it only when the import activates the plan (`FUN_10005dd0` in the 6.72.9
+     * trainer, `FUN_10010bd0` in the GTN Xi), which takes `FPN/RP`, and a Connext upload is
+     * `FPN/RI`, so it locks the name. Sent a bare position, every model reuses a user waypoint it
+     * holds within 0.01 degree, with its name (the GPS 175's `FUN_e6523664`, the GTN's
+     * `FUN_100089d0`), or makes one named `USRnnn`, as the GTN's pilot's guide says (section 4.5).
+     * A database point keeps its name on every model: see [Waypoint].
      */
     val bareUserWaypoints: Boolean = false,
     /**
@@ -52,6 +53,23 @@ data class Profile(
      * so such a name is refused rather than sent.
      */
     val hyphenSplitsPoint: Boolean = false,
+    /**
+     * Sends a [Coordinate] under a name of this encoder's making with its position,
+     * `:F:WPT1,N48475E002522`, instead of the bare position. A GPS 175 makes a permanent user
+     * waypoint of a bare position, or takes a user waypoint it holds within 0.01 degree and draws
+     * the point there (`FUN_e6523664`), while it keeps a named point outside its database in the
+     * flight plan alone, an FMS RTE WPT, at the position sent (`FUN_e6541f9c`). See [buildRoute]
+     * for the names.
+     */
+    val namesPositions: Boolean = false,
+    /**
+     * The least distance in metres the navigator lets a point it inserts by its database id, a
+     * database point or a user waypoint, lie from the point before it, or 0 for a navigator that
+     * takes one at any distance. A GPS 175 refuses the whole import below 25 m (`FUN_e654a3e0`,
+     * measuring with `FUN_e651dfc4`), and [foldClosePoints] leaves out what it would refuse.
+     * Unlike a cap, a 0 here is measured: the GTNs took a user waypoint 0.5 m after an aerodrome.
+     */
+    val minPointSpacing: Int = 0,
 ) {
     /**
      * Whether the waypoint, airport and route length caps are known. Any other cap left at zero has
@@ -76,6 +94,7 @@ object Profiles {
      * reader `0x10006b00`, waypoint `0x100069c0`, airport `0x10006bb8`, airway `0x10006c66`,
      * procedure `0x10007076`, transition `0x100070c0`, length check `0x100031c2`).
      * [Profile.maxWaypoints] is from its pilot's guide: 99 flight plans of at most 100 waypoints.
+     * [Profile.minPointSpacing] is `FUN_e654a3e0`'s, and both trainers refused a point under it.
      */
     val GPS175 = Profile(
         name = "GNX 375/GPS 175/GNC 355",
@@ -87,6 +106,8 @@ object Profiles {
         transitionNameLen = 5,
         maxRouteLen = 0xdc0,
         maxWaypoints = 100,
+        namesPositions = true,
+        minPointSpacing = 25,
     )
 
     /**

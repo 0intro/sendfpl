@@ -925,7 +925,8 @@ object RouteImporter {
         val wanted = points.mapIndexed { i, point ->
             if (renameable(point)) bases[i].take(device.waypointNameLen) else bases[i]
         }
-        // An unnamed point goes out as a bare position and collides with nothing.
+        // A point given by its position alone keeps an empty name here: a GTN is sent the bare
+        // position, and a GPS 175 a name the encoder makes clear of the names the route sends.
         val shared = wanted.filter { it.isNotEmpty() }
             .groupingBy { it }.eachCount().filterValues { it > 1 }.keys
         val taken = reserved.toMutableSet()

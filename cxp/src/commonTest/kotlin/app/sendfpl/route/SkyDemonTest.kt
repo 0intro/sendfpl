@@ -62,6 +62,11 @@ class SkyDemonTest {
         assertNull(route.arrival)
         assertEquals(
             ROUTE_PREFIX + nativePositions.joinToString("") { ":F:$it" },
+            route.render(Profiles.GTN),
+        )
+        // A GPS 175 is sent each under a name, which keeps it in the plan.
+        assertEquals(
+            ROUTE_PREFIX + nativePositions.withIndex().joinToString("") { (i, p) -> ":F:WPT${i + 1},$p" },
             route.render(Profiles.GPS175),
         )
     }
@@ -97,8 +102,12 @@ class SkyDemonTest {
             garmin.identifiers.filterNot(::isPosition),
         )
 
-        // Nothing in it is a user waypoint, so the two models are sent the same string.
-        assertEquals(garmin.render(Profiles.GPS175), garmin.render(Profiles.GTN))
+        // Nothing in it is a user waypoint, so the two models are sent the same points: a GPS 175
+        // names the positions, which a GTN is sent bare, and its string read back is the GTN's.
+        assertEquals(
+            garmin.render(Profiles.GTN),
+            Gfp.parse(garmin.render(Profiles.GPS175)).render(Profiles.GTN),
+        )
     }
 
     @Test
@@ -151,7 +160,7 @@ class SkyDemonTest {
         assertEquals(
             ROUTE_PREFIX + ":F:EBGB,N50569E004235:F:KAPEL,N51011E004222:F:BUGG2,N51000E004129" +
                 ":F:NIK,N51099E004110:F:D,N51172E004140:F:KALLO,N51152E004169" +
-                ":F:PORTA,N51138E004265:F:ALBER,N51143E004300:F:N51099E004509" +
+                ":F:PORTA,N51138E004265:F:ALBER,N51143E004300:F:WPT1,N51099E004509" +
                 ":F:LIERA,N51071E004359:F:WILLE,N51041E004233:F:BUG11,N51000E004129" +
                 ":F:LONDI,N50594E004179:F:EBGB,N50569E004235",
             route.render(Profiles.GPS175),

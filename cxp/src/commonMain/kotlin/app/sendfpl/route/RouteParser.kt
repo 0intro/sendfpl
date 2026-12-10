@@ -15,6 +15,8 @@ import app.sendfpl.cxp.USER_WAYPOINT_TOKEN
 import app.sendfpl.cxp.UserWaypoint
 import app.sendfpl.cxp.Waypoint
 import app.sendfpl.cxp.buildRoute
+import app.sendfpl.cxp.foldClosePoints
+import app.sendfpl.cxp.joinsAirway
 import app.sendfpl.cxp.normaliseCoordinates
 import app.sendfpl.cxp.normaliseUserWaypoints
 import app.sendfpl.cxp.parseLatLon
@@ -40,10 +42,35 @@ data class ParsedRoute(
             approach != null
 
     /**
-     * Whether the route holds a point of the pilot's own, which some navigators are sent as a bare
-     * position. Read by the UI to say so. See [app.sendfpl.cxp.Profile.bareUserWaypoints].
+     * Whether [device] is sent a point of this route as a bare position, which it keeps as a user
+     * waypoint: a [UserWaypoint] away from an airway's entry or exit on a model with
+     * [Profile.bareUserWaypoints], and a [Coordinate] on one whose [Profile.namesPositions] is
+     * false. Read by the UI to say what the navigator makes of it.
      */
-    val carriesUserWaypoints: Boolean get() = enroute.any { it is UserWaypoint }
+    fun sendsBarePositions(device: Profile): Boolean = enroute.withIndex().any { (i, it) ->
+        (it is UserWaypoint && device.bareUserWaypoints && !joinsAirway(enroute, i)) ||
+            (it is Coordinate && !device.namesPositions)
+    }
+
+    /**
+     * Whether [device] is sent a point of this route under a name this encoder makes, as
+     * [Profile.namesPositions] has it, once [foldClosePoints] has left out what it would refuse.
+     * Read by the UI to say so.
+     */
+    fun sendsNamedPositions(device: Profile): Boolean = device.namesPositions &&
+        foldClosePoints(device, departure, enroute, arrival).enroute.any { it is Coordinate }
+
+    /**
+     * The route box's [identifiers] of the points [foldClosePoints] leaves out for [device]. Read
+     * by the UI to say what was left out.
+     */
+    fun folded(device: Profile): List<String> {
+        val dropped = foldClosePoints(device, departure, enroute, arrival).dropped
+        if (dropped.isEmpty()) return emptyList()
+        val ids = identifiers
+        val offset = if (departure != null) 1 else 0
+        return dropped.map { ids[it + offset] }
+    }
 
     /**
      * The positions a file gave its aerodromes and [Waypoint]s, by identifier, in route order and

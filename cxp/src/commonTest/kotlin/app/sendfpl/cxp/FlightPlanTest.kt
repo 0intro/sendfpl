@@ -142,7 +142,7 @@ class FlightPlanTest {
         assertEquals(":F:N48492E002372", Coordinate(48.82, 2.62).render())
         assertEquals(
             ROUTE_PREFIX + ":F:KSFO:F:SAC:F:N48492E002372.V334.KLAS",
-            buildRoute(Profiles.GPS175, departure = Departure("KSFO"),
+            buildRoute(Profiles.GTN, departure = Departure("KSFO"),
                 enroute = listOf(Waypoint("SAC"), Coordinate(48.82, 2.62), Airway("V334")),
                 arrival = Arrival("KLAS"),
                 capabilities = full,
@@ -150,6 +150,22 @@ class FlightPlanTest {
         )
         assertEquals(
             ROUTE_PREFIX + ":F:SAEZ:F:S34493W058321:F:SCEL",
+            buildRoute(Profiles.GTN, Departure("SAEZ"), listOf(Coordinate(-34.8222, -58.5358)), Arrival("SCEL")),
+        )
+    }
+
+    @Test
+    fun `a GPS 175 is sent a coordinate under a name of its own`() {
+        assertEquals(
+            ROUTE_PREFIX + ":F:KSFO:F:SAC:F:WPT1,N48492E002372.V334.KLAS",
+            buildRoute(Profiles.GPS175, departure = Departure("KSFO"),
+                enroute = listOf(Waypoint("SAC"), Coordinate(48.82, 2.62), Airway("V334")),
+                arrival = Arrival("KLAS"),
+                capabilities = full,
+            ),
+        )
+        assertEquals(
+            ROUTE_PREFIX + ":F:SAEZ:F:WPT1,S34493W058321:F:SCEL",
             buildRoute(Profiles.GPS175, Departure("SAEZ"), listOf(Coordinate(-34.8222, -58.5358)), Arrival("SCEL")),
         )
     }
@@ -551,7 +567,7 @@ class FlightPlanTest {
             "GTN, the GPS 175's measured capabilities")
         assertEquals(
             "FPN/RI:F:LFPL,N48493E002374:F:LOBEL,N48475E002522:F:PMN,N48416E002432" +
-                ":F:MLN,N48273E002488:F:N48300E002300:F:LFPK,N48502E003009",
+                ":F:MLN,N48273E002488:F:WPT1,N48300E002300:F:LFPK,N48502E003009",
             buildRoute(Profiles.GPS175, lognes, everything, coulommiers, capabilities = measured),
             "GPS 175, the same route",
         )
@@ -614,5 +630,229 @@ class FlightPlanTest {
                 "\"$name\" was encoded for a GTN",
             )
         }
+    }
+
+    @Test
+    fun `a GPS 175 names each unnamed position once`() {
+        val a = Coordinate(48.5, 2.5)
+        val b = Coordinate(48.6, 2.6)
+        assertEquals(
+            "FPN/RI:F:LFPL:F:WPT1,N48300E002300:F:WPT2,N48360E002360:F:WPT1,N48300E002300:F:LFPK",
+            buildRoute(Profiles.GPS175, Departure("LFPL"), listOf(a, b, a), Arrival("LFPK")),
+        )
+        // A name the route already sends is passed over.
+        assertEquals(
+            "FPN/RI:F:LFPL:F:WPT1,N48300E002300:F:WPT2,N48360E002360:F:LFPK",
+            buildRoute(Profiles.GPS175, Departure("LFPL"), listOf(UserWaypoint("WPT1", 48.5, 2.5), b), Arrival("LFPK")),
+        )
+        // A position needs LAT_LON_USER.
+        val noLatLon = SupportedElements(elements = Element.WPT, maxTextLength = 512)
+        assertTrue(
+            runCatching { buildRoute(Profiles.GPS175, Departure("LFPL"), listOf(a), Arrival("LFPK"), capabilities = noLatLon) }
+                .exceptionOrNull() is FlightPlanException,
+        )
+    }
+
+    @Test
+    fun `the hundredth unnamed point is WPT0 and a hundred and first has no name`() {
+        val hundred = List(100) { Coordinate(48.0 + it / 600.0, 2.0) }
+        val route = buildRoute(Profiles.GPS175, enroute = hundred)
+        assertTrue(":F:WPT99,N48098E002000:F:WPT0,N48099E002000" in route, route)
+        // With the cap off, only the names run out.
+        val noCap = Profiles.GPS175.copy(maxWaypoints = 0)
+        val past = runCatching { buildRoute(noCap, enroute = hundred + Coordinate(47.0, 2.0)) }.exceptionOrNull()
+        assertTrue(past is FlightPlanException && past.problem == null, "$past")
+        // With it, the points are too many first.
+        val capped = runCatching { buildRoute(Profiles.GPS175, enroute = hundred + Coordinate(47.0, 2.0)) }.exceptionOrNull()
+        assertTrue((capped as FlightPlanException).problem is Problem.TooManyWaypoints, "$capped")
+        // A name longer than the model reads is refused rather than sent.
+        val short = Profiles.GPS175.copy(waypointNameLen = 4)
+        val long = runCatching { buildRoute(short, enroute = hundred.take(10)) }.exceptionOrNull()
+        assertTrue(long is FlightPlanException && "WPT10" in long.message.orEmpty(), "$long")
+    }
+
+    /** LFPA, which the trainers' database places 0.48 m from a wire position, and points by it. */
+    private val lfpa = Coordinate(49.165, 2.31166)
+    private val onLfpa = Coordinate(49.165, 2.311667)
+    private val northOfLfpa = Coordinate(49.181667, 2.311667)
+
+    @Test
+    fun `a point a GPS 175 would refuse before the arrival is left out`() {
+        val lognes = Departure("LFPL", at = Coordinate(48.821944, 2.622778))
+        val persan = Arrival("LFPA", at = lfpa)
+        // A point on the aerodrome, then the aerodrome: a GPS 175 refuses the plan.
+        assertEquals(
+            "FPN/RI:F:LFPL,N48493E002374:F:LFPA,N49099E002187",
+            buildRoute(Profiles.GPS175, lognes, listOf(UserWaypoint("OVHD", onLfpa.lat, onLfpa.lon)), persan),
+        )
+        assertEquals(
+            "FPN/RI:F:LFPL,N48493E002374:F:LFPA,N49099E002187",
+            buildRoute(Profiles.GPS175, lognes, listOf(onLfpa), persan),
+        )
+        // A GTN takes both.
+        assertEquals(
+            "FPN/RI:F:LFPL,N48493E002374:F:N49099E002187:F:LFPA,N49099E002187",
+            buildRoute(Profiles.GTN, lognes, listOf(onLfpa), persan),
+        )
+        // A minute away, both stay.
+        assertEquals(
+            "FPN/RI:F:LFPL,N48493E002374:F:OVHD,N49109E002187:F:LFPA,N49099E002187",
+            buildRoute(Profiles.GPS175, lognes, listOf(UserWaypoint("OVHD", northOfLfpa.lat, northOfLfpa.lon)), persan),
+        )
+    }
+
+    @Test
+    fun `of two close points the one that says the most stays`() {
+        // Between two aerodromes far off, unless a case says otherwise.
+        val lognes = Departure("LFPL", at = Coordinate(48.821944, 2.622778))
+        val coulommiers = Arrival("LFPK", at = Coordinate(48.8375, 3.014444))
+        fun dropped(vararg enroute: RouteElement, departure: Departure? = lognes, arrival: Arrival? = coulommiers) =
+            foldClosePoints(Profiles.GPS175, departure, enroute.toList(), arrival).dropped
+        val user = UserWaypoint("OVHD", onLfpa.lat, onLfpa.lon)
+        val other = UserWaypoint("FIELD", onLfpa.lat, onLfpa.lon)
+        val db = Waypoint("LFPA", lfpa)
+        assertEquals(listOf(1), dropped(db, user), "a user waypoint after a database point")
+        assertEquals(listOf(0), dropped(user, db), "a user waypoint before a database point")
+        assertEquals(listOf(1), dropped(user, other), "a tie keeps the first")
+        assertEquals(listOf(0), dropped(onLfpa, db), "a position before a database point")
+        assertEquals(emptyList(), dropped(db, onLfpa), "a position second, taken from its record")
+        assertEquals(listOf(0), dropped(user, departure = Departure("LFPA", at = lfpa)), "after the departure")
+        assertEquals(listOf(0), dropped(user, arrival = Arrival("LFPA", at = lfpa)), "before the arrival")
+        // Each point is compared with the last kept: the position stays beside the user waypoint,
+        // then the database point outranks both.
+        assertEquals(listOf(0, 1), dropped(user, onLfpa, db), "the last kept")
+        // Boundaries: an airway, a point by its name alone.
+        assertEquals(emptyList(), dropped(user, Airway("UN1"), db), "an airway")
+        assertEquals(emptyList(), dropped(user, Waypoint("PMN"), db), "a point by its name alone")
+        // A runway or a procedure keeps the departure and the arrival in the comparison.
+        assertEquals(listOf(0), dropped(user, departure = Departure("LFPA", runway = "05", at = lfpa)), "a runway")
+        assertEquals(listOf(0), dropped(user, arrival = Arrival("LFPA", procedure = "MOU9W", at = lfpa)), "a procedure")
+        // A point left out beside one that the arrival then outranks stands again: BBB lies
+        // 40 m from AAA and 80 m from the arrival, and AAA 40 m from both.
+        assertEquals(
+            listOf(0),
+            dropped(
+                Waypoint("AAA", Coordinate(48.0, 2.000538)),
+                UserWaypoint("BBB", 48.0, 2.0),
+                arrival = Arrival("LFXX", at = Coordinate(48.0, 2.001075)),
+            ),
+            "a point left out stands again",
+        )
+        // An airway's entry and exit stay: the other point goes, or both stay.
+        val far = Waypoint("AAA", Coordinate(48.0, 2.0))
+        assertEquals(listOf(0), dropped(user, db, Airway("UN1"), far), "before an entry")
+        assertEquals(listOf(3), dropped(far, Airway("UN1"), db, user), "after an exit")
+        assertEquals(
+            emptyList(),
+            dropped(far, Airway("UN1"), db, Waypoint("PAX", onLfpa), Airway("UN2"), far),
+            "an exit and an entry",
+        )
+        // The route's first and last points stay when they are enroute points.
+        assertEquals(listOf(1), dropped(user, db, departure = null), "the first point")
+        assertEquals(listOf(0), dropped(db, user, arrival = null), "the last point")
+        assertEquals(emptyList(), dropped(user, db, departure = null, arrival = null), "a route of two")
+        // A GTN takes any point anywhere.
+        assertEquals(emptyList(), foldClosePoints(Profiles.GTN, lognes, listOf(user, db), coulommiers).dropped)
+        // A model that folds and is sent positions bare inserts a position by its id.
+        val bare = Profiles.GTN.copy(minPointSpacing = 25)
+        assertEquals(listOf(1), foldClosePoints(bare, lognes, listOf(db, onLfpa), coulommiers).dropped)
+    }
+
+    /**
+     * The trainers' plans by KSEA as the encoder sends them: a user waypoint 14.5 m from it, which
+     * a GPS 175 refused beside the SEA8 departure, runway 16R alone and the OLM2 arrival, is left
+     * out.
+     */
+    @Test
+    fun `a procedure keeps its aerodrome in the fold`() {
+        val ksea = Coordinate(47.44989, -122.31177)
+        val portland = Departure("KPDX", at = Coordinate(45.5887, -122.59686))
+        val near = listOf(UserWaypoint("OVHD", 47.45, -122.311667))
+        assertEquals(
+            "FPN/RI:DA:KSEA:D:SEA8:R:16R:F:KSEA,N47270W122187:F:KPDX,N45353W122358",
+            buildRoute(
+                Profiles.GPS175,
+                Departure("KSEA", procedure = "SEA8", runway = "16R", at = ksea),
+                near,
+                Arrival("KPDX", at = Coordinate(45.5887, -122.59686)),
+            ),
+        )
+        assertEquals(
+            "FPN/RI:DA:KSEA:R:16R:F:KSEA,N47270W122187:F:KPDX,N45353W122358",
+            buildRoute(
+                Profiles.GPS175,
+                Departure("KSEA", runway = "16R", at = ksea),
+                near,
+                Arrival("KPDX", at = Coordinate(45.5887, -122.59686)),
+            ),
+        )
+        assertEquals(
+            "FPN/RI:F:KPDX,N45353W122358:F:KSEA,N47270W122187:AA:KSEA:A:OLM2.UBG(16R)",
+            buildRoute(
+                Profiles.GPS175,
+                portland,
+                near,
+                Arrival("KSEA", procedure = "OLM2", transition = "UBG", runway = "16R", at = ksea),
+            ),
+        )
+    }
+
+    @Test
+    fun `a route's ends stay`() {
+        // A route of two close points keeps both, and the navigator answers for them.
+        assertEquals(
+            "FPN/RI:F:OVHD,N49099E002187:F:LFPA,N49099E002187",
+            buildRoute(Profiles.GPS175, enroute = listOf(UserWaypoint("OVHD", onLfpa.lat, onLfpa.lon), Waypoint("LFPA", lfpa))),
+        )
+        // A route that ends at an enroute point keeps that point.
+        assertEquals(
+            "FPN/RI:F:LFPL:F:WPT1,N48300E002300:F:LFPA,N49099E002187",
+            buildRoute(
+                Profiles.GPS175,
+                Departure("LFPL"),
+                listOf(
+                    Coordinate(48.5, 2.5),
+                    UserWaypoint("OVHD", onLfpa.lat, onLfpa.lon),
+                    UserWaypoint("LFPA", onLfpa.lat, onLfpa.lon),
+                ),
+            ),
+        )
+    }
+
+    /**
+     * A model that folds and sends its user waypoints bare still names one at an airway's entry,
+     * which the fold must keep at the right place in the list it renders.
+     */
+    @Test
+    fun `a fold keeps track of an airway's entry`() {
+        val folding = Profiles.GTN.copy(minPointSpacing = 25)
+        assertEquals(
+            "FPN/RI:F:N48000E002000:F:N49099E002187:F:MANAK,N46128W000565.UT183.TIRAV,N46359W001234",
+            buildRoute(
+                folding,
+                enroute = listOf(
+                    UserWaypoint("AAA", 48.0, 2.0),
+                    UserWaypoint("BBB", onLfpa.lat, onLfpa.lon),
+                    UserWaypoint("CCC", onLfpa.lat, onLfpa.lon),
+                    UserWaypoint("MANAK", 46.21332, -0.94194),
+                    Airway("UT183"),
+                    Waypoint("TIRAV", Coordinate(46.59889, -1.39083)),
+                ),
+            ),
+        )
+    }
+
+    /**
+     * The distances the fold measures, which a reference implementation pins too: a haversine on
+     * 6371008.8 m.
+     */
+    @Test
+    fun `the distance between two points`() {
+        assertEquals(Coordinate(49.165, 2.3116666666666665), wirePosition(lfpa.lat, lfpa.lon))
+        assertEquals(0.4847237465030744, metresBetween(lfpa, wirePosition(lfpa.lat, lfpa.lon)), 1e-9)
+        assertEquals(1853.251337225443, metresBetween(Coordinate(48.0, 2.0), Coordinate(48.0 + 1 / 60.0, 2.0)), 1e-9)
+        // Tenths that round up to 600 carry, as on the wire.
+        assertEquals(Coordinate(49.0, 3.0), wirePosition(48.99999, 2.99999))
+        assertEquals(Coordinate(-49.0, -3.0), wirePosition(-48.99999, -2.99999))
     }
 }

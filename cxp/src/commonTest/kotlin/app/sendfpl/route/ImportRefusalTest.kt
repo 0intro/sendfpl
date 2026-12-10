@@ -157,10 +157,11 @@ class ImportRefusalTest {
 
     @Test
     fun `a gfp position is the wire form only`() {
+        // Rendered for a GTN, which is sent a position bare.
         val route = Gfp.parse("FPN/RI:F:LFPL:F:N48492E002372:F:LFPK")
-        assertTrue(route.render(Profiles.GPS175).contains(":F:N48492E002372"))
+        assertTrue(route.render(Profiles.GTN).contains(":F:N48492E002372"))
         assertFalse(
-            runCatching { Gfp.parse("FPN/RI:F:LFPL:F:48492N002372E:F:LFPK").render(Profiles.GPS175) }
+            runCatching { Gfp.parse("FPN/RI:F:LFPL:F:48492N002372E:F:LFPK").render(Profiles.GTN) }
                 .getOrNull().orEmpty().contains(":F:N48492E002372"),
             "a position in another order is not read as one",
         )

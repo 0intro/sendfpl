@@ -1,7 +1,13 @@
 package app.sendfpl.cxp
 
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.asin
+import kotlin.math.cos
 import kotlin.math.floor
+import kotlin.math.min
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 /**
  * Flight plan transfer over CXP, recovered from FltPlan Go's Connext message layer and
@@ -107,7 +113,8 @@ sealed interface RouteElement { fun render(): String }
  *
  * [at] is the position a file gave the point, a tie breaker between two points of one name: the
  * navigator takes its own point of that name within 0.01 degree of it. Further off, a GPS 175
- * makes a user waypoint of it at the file's position and a GTN locks it. See [statedFix].
+ * keeps the name at the file's position as a waypoint of the plan alone, which its panel labels
+ * FMS RTE WPT, and a GTN locks it. See [statedFix].
  */
 data class Waypoint(val ident: String, val at: Coordinate? = null) : RouteElement {
     override fun render() = ":F:" + statedFix(ident, at, null)
@@ -123,8 +130,11 @@ data class Airway(val ident: String) : RouteElement {
     override fun render() = ident
 }
 
-/** One entry in the run of `:F:` elements from the departure airport to the arrival airport. */
-private data class Fix(val text: String, val isAirway: Boolean = false)
+/**
+ * One entry in the run of `:F:` elements from the departure airport to the arrival airport. An
+ * [unnamed] entry holds a bare position until [nameUnnamed] puts a name before it.
+ */
+private class Fix(var text: String, val isAirway: Boolean = false, val unnamed: Boolean = false)
 
 /**
  * Renders the run of `:F:` elements, folding each airway into the element of the point that joins
@@ -515,14 +525,17 @@ data class Approach(val procedure: String, val transition: String? = null) {
  * Waypoint with at, aerodrome   NAME,POSN                            NAME
  * UserWaypoint, GPS 175         NAME,POSN                            NAME
  * UserWaypoint, GTN or GTN Xi   POSN, or NAME,POSN (1)               NAME
- * Coordinate                    POSN                                 error
+ * Coordinate, GPS 175           WPT1,POSN (2)                        error
+ * Coordinate, GTN or GTN Xi     POSN                                 error
  *
  * (1) at an airway's entry or exit
+ * (2) see [nameUnnamed]
  * ```
  *
- * A user waypoint's name is checked against the model's cap even where it is not sent, so that a
- * route is valid on every model. A point named with a hyphen is refused for the GTN Xi, which reads
- * the hyphen as the start of another point: see [Profile.hyphenSplitsPoint].
+ * A user waypoint's name is checked against the model's cap even where it is not sent, and every
+ * check runs on the route as given, before [foldClosePoints] leaves out what the model would
+ * refuse, so that a route is valid on every model. A point named with a hyphen is refused for the
+ * GTN Xi, which reads the hyphen as the start of another point: see [Profile.hyphenSplitsPoint].
  *
  * The departure and arrival airports go out as `:F:` elements, as Garmin Pilot sends them, because
  * only `:F:` elements become waypoints. `:DA:` and `:AA:` add no leg: a GPS 175 imports
@@ -568,60 +581,18 @@ fun buildRoute(
         }
     }
 
-    departure?.let { d ->
-        val eff = (if (capabilities != null && !capabilities.supports(Element.DEPARTURE)) {
+    // The departure as it is sent, after the downgrade.
+    val dep = departure?.let { d ->
+        (if (capabilities != null && !capabilities.supports(Element.DEPARTURE)) {
             d.copy(procedure = null, transition = null)
         } else d).let { it.copy(runway = normaliseRunway(it.runway)) }
-        // After the downgrade: a procedure that is not sent cannot desynchronise the parser.
-        device.checkProcedure(eff.procedure, eff.transition)
-        // `:DA:` only carries a procedure or a runway. The airport is its `:F:` fix.
-        if (!eff.procedure.isNullOrEmpty() || eff.runway != null) parts += eff.render()
-        run += Fix(statedFix(eff.airport, eff.at, capabilities))
     }
+    // After the downgrade: a procedure that is not sent cannot desynchronise the parser.
+    dep?.let { device.checkProcedure(it.procedure, it.transition) }
 
+    // Every point is checked as given, then the points the model would refuse are left out.
     val noLatLon = capabilities != null && !capabilities.supportsWaypointType(WaypointType.LAT_LON_USER)
-    for ((i, item) in enroute.withIndex()) {
-        run += when (item) {
-            // The aerodrome's rule, which render() cannot apply without the capabilities.
-            is Waypoint -> {
-                device.checkIdent(Problem.ElementIdentTooLong.Kind.WAYPOINT, item.ident, device.waypointNameLen)
-                device.checkPointName(item.ident)
-                Fix(statedFix(item.ident, item.at, capabilities))
-            }
-
-            is Airway -> {
-                device.checkIdent(Problem.ElementIdentTooLong.Kind.AIRWAY, item.ident, device.airwayNameLen)
-                if (capabilities != null && !capabilities.supports(Element.AIRWAY_DOT_NOTATION)) {
-                    throw FlightPlanException(
-                        "navigator does not support airway dot notation, cannot encode ${item.ident}"
-                    )
-                }
-                Fix(item.render(), isAirway = true)
-            }
-
-            is Coordinate -> {
-                if (noLatLon) {
-                    throw FlightPlanException(
-                        "navigator does not support lat/lon user waypoints, cannot encode ${item.ident}"
-                    )
-                }
-                Fix(item.render().removePrefix(":F:"))
-            }
-
-            // Unlike a coordinate, a named point degrades to its name, which the navigator can
-            // still look up.
-            is UserWaypoint -> {
-                item.checkName(device.waypointNameLen)
-                when {
-                    noLatLon -> Fix(item.ident)
-                    // Not at an airway's entry or exit: an airway is joined at a database fix,
-                    // and a bare position there would cost the airway on every model.
-                    device.bareUserWaypoints && !joinsAirway(enroute, i) -> Fix(formatLatLon(item.lat, item.lon))
-                    else -> Fix(item.render().removePrefix(":F:"))
-                }
-            }
-        }
-    }
+    enroute.forEachIndexed { i, item -> fixOf(device, item, i, enroute, noLatLon, capabilities) }
 
     // The arrival as it is sent, after the downgrade.
     val arrived = arrival?.let { a ->
@@ -629,17 +600,18 @@ fun buildRoute(
             a.copy(procedure = null, transition = null)
         } else a).let { it.copy(runway = normaliseRunway(it.runway)) }
     }
-    if (arrived != null) {
-        device.checkProcedure(arrived.procedure, arrived.transition)
-        // The arrival airport closes the run, and an airway may end at it.
-        run += Fix(statedFix(arrived.airport, arrived.at, capabilities))
-    }
-    if (run.isNotEmpty()) parts += chainFixes(run)
+    arrived?.let { device.checkProcedure(it.procedure, it.transition) }
 
-    // `:AA:` only with a procedure, which carries the runway (see [Arrival]). Without one, an
-    // approach names the aerodrome below.
-    val arrivalNamed = arrived != null && !arrived.procedure.isNullOrEmpty()
-    if (arrivalNamed) parts += arrived.render()
+    val kept = foldClosePoints(device, dep, enroute, arrived).enroute
+
+    dep?.let {
+        // `:DA:` only carries a procedure or a runway. The airport is its `:F:` fix.
+        if (!it.procedure.isNullOrEmpty() || it.runway != null) parts += it.render()
+        run += Fix(statedFix(it.airport, it.at, capabilities))
+    }
+    kept.forEachIndexed { i, item -> run += fixOf(device, item, i, kept, noLatLon, capabilities) }
+    // The arrival airport closes the run, and an airway may end at it.
+    arrived?.let { run += Fix(statedFix(it.airport, it.at, capabilities)) }
 
     // See [Profile.maxWaypoints] for why this count is a lower bound.
     val points = run.count { !it.isAirway }
@@ -650,6 +622,21 @@ fun buildRoute(
             Problem.TooManyWaypoints(points, device.maxWaypoints, device.name),
         )
     }
+
+    val sent = buildSet {
+        listOfNotNull(dep?.airport, arrived?.airport).forEach { add(it) }
+        kept.forEach {
+            if (it is Waypoint) add(it.ident)
+            if (it is UserWaypoint) add(it.ident)
+        }
+    }
+    nameUnnamed(device, run, sent)
+    if (run.isNotEmpty()) parts += chainFixes(run)
+
+    // `:AA:` only with a procedure, which carries the runway (see [Arrival]). Without one, an
+    // approach names the aerodrome below.
+    val arrivalNamed = arrived != null && !arrived.procedure.isNullOrEmpty()
+    if (arrivalNamed) parts += arrived.render()
 
     approach?.let {
         // An approach needs its aerodrome in an `:AA:`, as Garmin's guideline says: a GPS 175
@@ -686,8 +673,240 @@ private fun statedFix(ident: String, at: Coordinate?, capabilities: SupportedEle
 }
 
 /** Whether the enroute element at [i] is an airway's entry or exit. */
-private fun joinsAirway(enroute: List<RouteElement>, i: Int): Boolean =
+internal fun joinsAirway(enroute: List<RouteElement>, i: Int): Boolean =
     enroute.getOrNull(i - 1) is Airway || enroute.getOrNull(i + 1) is Airway
+
+/** The `:F:` entry of the enroute element [item], at [i] in [enroute], once it passes its checks. */
+private fun fixOf(
+    device: Profile,
+    item: RouteElement,
+    i: Int,
+    enroute: List<RouteElement>,
+    noLatLon: Boolean,
+    capabilities: SupportedElements?,
+): Fix = when (item) {
+    // The aerodrome's rule, which render() cannot apply without the capabilities.
+    is Waypoint -> {
+        device.checkIdent(Problem.ElementIdentTooLong.Kind.WAYPOINT, item.ident, device.waypointNameLen)
+        device.checkPointName(item.ident)
+        Fix(statedFix(item.ident, item.at, capabilities))
+    }
+
+    is Airway -> {
+        device.checkIdent(Problem.ElementIdentTooLong.Kind.AIRWAY, item.ident, device.airwayNameLen)
+        if (capabilities != null && !capabilities.supports(Element.AIRWAY_DOT_NOTATION)) {
+            throw FlightPlanException(
+                "navigator does not support airway dot notation, cannot encode ${item.ident}"
+            )
+        }
+        Fix(item.render(), isAirway = true)
+    }
+
+    is Coordinate -> {
+        if (noLatLon) {
+            throw FlightPlanException(
+                "navigator does not support lat/lon user waypoints, cannot encode ${item.ident}"
+            )
+        }
+        Fix(item.render().removePrefix(":F:"), unnamed = device.namesPositions)
+    }
+
+    // Unlike a coordinate, a named point degrades to its name, which the navigator can still look
+    // up.
+    is UserWaypoint -> {
+        item.checkName(device.waypointNameLen)
+        when {
+            noLatLon -> Fix(item.ident)
+            // Not at an airway's entry or exit: an airway is joined at a database fix, and a bare
+            // position there would cost the airway on every model.
+            device.bareUserWaypoints && !joinsAirway(enroute, i) -> Fix(formatLatLon(item.lat, item.lon))
+            else -> Fix(item.render().removePrefix(":F:"))
+        }
+    }
+}
+
+/**
+ * A name this encoder gives a position, `WPT0` to `WPT99` with the digits as [nameUnnamed] writes
+ * them. A file holding one, such as a `.gfp` written for a GPS 175, reads back as the bare position
+ * it stands for.
+ */
+internal val UNNAMED_POINT_NAME = Regex("^WPT(0|[1-9][0-9]?)$")
+
+/**
+ * Names the entries of [run] that hold a bare position, for a model with
+ * [Profile.namesPositions]: `WPT1` to `WPT99` in route order, then `WPT0`, one name a wire
+ * position, so that a point the route passes twice keeps its name, skipping every name in [sent].
+ * The names are the encoder's own: the nearest in Jeppesen's worldwide database, the trainers'
+ * 2409, are 37 of `WP` and three digits, in Taiwan, Indonesia and New Zealand, and the parser's
+ * ARINC 424 grid test, `FUN_e652ee4c`, reads a `WPT` name as an identifier. A hundred names cover
+ * a plan of [Profile.maxWaypoints], where each name skipped belongs to a point of the plan.
+ */
+private fun nameUnnamed(device: Profile, run: List<Fix>, sent: Set<String>) {
+    val names = HashMap<String, String>()
+    var n = 0
+    for (fix in run) {
+        if (!fix.unnamed) continue
+        val name = names.getOrPut(fix.text) {
+            var candidate: String
+            do {
+                n++
+                candidate = unnamedPointName(n) ?: throw FlightPlanException(
+                    "the route has more unnamed points than names for them"
+                )
+            } while (candidate in sent)
+            if (device.waypointNameLen > 0 && candidate.length > device.waypointNameLen) {
+                throw FlightPlanException(
+                    "\"$candidate\" is ${candidate.length} characters, ${device.name} reads " +
+                        "${device.waypointNameLen}"
+                )
+            }
+            candidate
+        }
+        fix.text = "$name,${fix.text}"
+    }
+}
+
+/** The name of the [n]th position named, `WPT1` to `WPT99` then `WPT0`, or null past them. */
+private fun unnamedPointName(n: Int): String? = when (n) {
+    in 1..99 -> "WPT$n"
+    100 -> "WPT0"
+    else -> null
+}
+
+/** What [foldClosePoints] keeps of a route's enroute elements, and the indices it leaves out. */
+internal data class Folded(val enroute: List<RouteElement>, val dropped: List<Int>)
+
+/**
+ * Leaves out the points [device] would refuse beside the point before them. A model with
+ * [Profile.minPointSpacing] refuses the whole import when a point it inserts by its database id
+ * lies closer than that to the previous point of its plan. A GPS 175 inserts a named point that
+ * way whenever its database places the name, so a pair folds when its second point is a
+ * [Waypoint], a [UserWaypoint] or the arrival. It takes a [Coordinate], sent under a name of this
+ * encoder's own, from its record, skipping the check, so a position folds only as the first point
+ * of a pair there, and as either point on a model that is sent it bare.
+ *
+ * Distances are measured as the navigator measures them: from the wire position for a point it
+ * reads one of, and from the file's position for a database point, whose own the navigator uses
+ * and which planners give within about 11 m. So a pair folds below [Profile.minPointSpacing] plus
+ * [FOLD_MARGIN_METRES]. Of a pair, the route's ends stay, the departure and the arrival or the
+ * enroute points that start and end the route, and so does an airway's entry or exit, both when
+ * the pair is two of these, so a fold leaves the two ends at least. Otherwise a [Waypoint] stays
+ * before a [UserWaypoint] before a [Coordinate], and the first on a tie. Each point is compared
+ * with the last one kept, as the navigator compares it with the last point of its plan, and a
+ * point left out beside one that a later point then outranks stands again. The departure and the
+ * arrival are compared whatever procedure or runway they carry: the navigator loads a departure
+ * procedure before the route's `:F:` fixes and an arrival procedure after them (`FUN_e6528110`).
+ * An airway, whose fixes the navigator flies between its entry and exit, and a point given by its
+ * name alone, whose position only the navigator's database holds, are boundaries.
+ */
+internal fun foldClosePoints(
+    device: Profile,
+    departure: Departure?,
+    enroute: List<RouteElement>,
+    arrival: Arrival?,
+): Folded {
+    if (device.minPointSpacing <= 0) return Folded(enroute, emptyList())
+    val limit = device.minPointSpacing + FOLD_MARGIN_METRES
+
+    // [byId]: whether the navigator may insert the point by its database id, and so refuse it.
+    class Point(
+        val index: Int,
+        val at: Coordinate,
+        val rank: Int,
+        val fixed: Boolean,
+        val byId: Boolean,
+    ) {
+        /** The points left out because this one stayed, which stand again if it goes. */
+        val shadowed = ArrayList<Point>()
+    }
+
+    val kept = ArrayList<Point>()
+    val dropped = mutableSetOf<Int>()
+
+    fun place(p: Point) {
+        while (true) {
+            val last = kept.lastOrNull()
+            if (last == null || !p.byId || metresBetween(last.at, p.at) >= limit) break
+            when {
+                last.fixed && p.fixed -> break
+                last.fixed || (!p.fixed && p.rank <= last.rank) -> {
+                    dropped += p.index
+                    last.shadowed += p
+                    return
+                }
+                else -> {
+                    kept.removeAt(kept.lastIndex)
+                    dropped += last.index
+                    // They come before [p] in the route, so they are placed before it.
+                    for (q in last.shadowed) {
+                        dropped -= q.index
+                        place(q)
+                    }
+                }
+            }
+        }
+        kept += p
+    }
+
+    departure?.at?.let { kept += Point(-1, it, RANK_END, fixed = true, byId = true) }
+    val first = if (departure == null) enroute.indexOfFirst { it !is Airway } else -1
+    val last = if (arrival == null) enroute.indexOfLast { it !is Airway } else -1
+    for ((i, item) in enroute.withIndex()) {
+        val at = when (item) {
+            is Waypoint -> item.at
+            is UserWaypoint -> wirePosition(item.lat, item.lon)
+            is Coordinate -> wirePosition(item.lat, item.lon)
+            is Airway -> null
+        }
+        if (at == null) {
+            kept.clear()
+            continue
+        }
+        val rank = when (item) {
+            is Waypoint -> RANK_WAYPOINT
+            is UserWaypoint -> RANK_USER_WAYPOINT
+            else -> RANK_COORDINATE
+        }
+        val fixed = i == first || i == last || joinsAirway(enroute, i)
+        place(Point(i, at, rank, fixed, byId = item !is Coordinate || !device.namesPositions))
+    }
+    arrival?.at?.let { place(Point(enroute.size, it, RANK_END, fixed = true, byId = true)) }
+    return Folded(enroute.filterIndexed { i, _ -> i !in dropped }, dropped.sorted())
+}
+
+/**
+ * What a planner's position for a database point may differ from the navigator's own, about 11 m
+ * at the 0.0001 degree measured, for each of a pair: see [foldClosePoints].
+ */
+const val FOLD_MARGIN_METRES = 25
+
+private const val RANK_COORDINATE = 1
+private const val RANK_USER_WAYPOINT = 2
+private const val RANK_WAYPOINT = 3
+private const val RANK_END = 4
+
+/** The position [formatLatLon] writes, read back: whole tenths of a minute, carried. */
+internal fun wirePosition(lat: Double, lon: Double): Coordinate =
+    Coordinate(wireDegrees(lat), wireDegrees(lon))
+
+private fun wireDegrees(value: Double): Double {
+    val (degrees, tenths) = carryTenths(splitDegrees(value))
+    val magnitude = degrees + tenths / 600.0
+    return if (value < 0) -magnitude else magnitude
+}
+
+/** Earth's mean radius, in metres. */
+private const val EARTH_RADIUS_METRES = 6371008.8
+
+/** The great-circle distance in metres between [a] and [b], on a sphere of Earth's mean radius. */
+internal fun metresBetween(a: Coordinate, b: Coordinate): Double {
+    val lat1 = a.lat * PI / 180
+    val lat2 = b.lat * PI / 180
+    val dLat = (b.lat - a.lat) * PI / 180
+    val dLon = (b.lon - a.lon) * PI / 180
+    val h = sin(dLat / 2) * sin(dLat / 2) + cos(lat1) * cos(lat2) * sin(dLon / 2) * sin(dLon / 2)
+    return 2 * EARTH_RADIUS_METRES * asin(min(1.0, sqrt(h)))
+}
 
 /**
  * Refuses an identifier this navigator's parser cannot read whole: see [UnknownDeviceException]

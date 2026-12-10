@@ -8,6 +8,7 @@ import app.sendfpl.cxp.Departure
 import app.sendfpl.cxp.FlightPlanException
 import app.sendfpl.cxp.Problem
 import app.sendfpl.cxp.RouteElement
+import app.sendfpl.cxp.UNNAMED_POINT_NAME
 import app.sendfpl.cxp.Waypoint
 import app.sendfpl.cxp.normaliseRunway
 import app.sendfpl.cxp.parseLatLon
@@ -200,7 +201,9 @@ object Gfp {
     /**
      * A point: an identifier, a bare position, or an identifier carrying one, which in Garmin's
      * document is a database [Waypoint] whose position settles a duplicated identifier. It is
-     * never a [app.sendfpl.cxp.UserWaypoint], whose name a GTN locks.
+     * never a [app.sendfpl.cxp.UserWaypoint], whose name a GTN locks. A name this encoder gave a
+     * position, [UNNAMED_POINT_NAME], reads back as the bare position, so a file written for
+     * a GPS 175 sends a GTN the position, as it would have been sent.
      */
     private fun point(text: String): RouteElement {
         if (text.isEmpty()) throw RouteParseException("an empty point in a :F: element")
@@ -210,6 +213,7 @@ object Gfp {
         val where = text.substring(comma + 1)
         val at = position(where)
             ?: throw RouteParseException("\"$where\" is not a $POSITION_LEN character position")
+        if (UNNAMED_POINT_NAME.matches(name)) return at
         return Waypoint(name, at)
     }
 

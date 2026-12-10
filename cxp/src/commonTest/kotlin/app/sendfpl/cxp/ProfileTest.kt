@@ -13,14 +13,15 @@ import kotlin.test.fail
 class ProfileTest {
     /**
      * The `Profiles` map, transcribed independently. Order: name, waypoint, airport, airway,
-     * procedure, transition, route, waypoint count, bare user waypoints, hyphen splits a point.
-     * Waypoint count and bare user waypoints are not parser caps: see [Profile.maxWaypoints] and
-     * [Profile.bareUserWaypoints].
+     * procedure, transition, route, waypoint count, bare user waypoints, hyphen splits a point,
+     * names positions, point spacing. Waypoint count, bare user waypoints, names positions and
+     * point spacing describe the plan after the parser: see [Profile.maxWaypoints],
+     * [Profile.bareUserWaypoints], [Profile.namesPositions] and [Profile.minPointSpacing].
      */
     private val expected = mapOf(
-        2800L to listOf("GNX 375/GPS 175/GNC 355", 5, 4, 5, 10, 5, 0xdc0, 100, false, false),
-        1026L to listOf("GTN 6xx/7xx", 5, 4, 5, 10, 5, 0xdc0, 99, true, false),
-        3188L to listOf("GTN Xi", 5, 4, 5, 10, 5, 0xdc0, 99, true, true),
+        2800L to listOf("GNX 375/GPS 175/GNC 355", 5, 4, 5, 10, 5, 0xdc0, 100, false, false, true, 25),
+        1026L to listOf("GTN 6xx/7xx", 5, 4, 5, 10, 5, 0xdc0, 99, true, false, false, 0),
+        3188L to listOf("GTN Xi", 5, 4, 5, 10, 5, 0xdc0, 99, true, true, false, 0),
     )
 
     @Test
@@ -42,6 +43,8 @@ class ProfileTest {
             assertEquals(want[7], p.maxWaypoints, "waypoint count for $id")
             assertEquals(want[8], p.bareUserWaypoints, "bare user waypoints for $id")
             assertEquals(want[9], p.hyphenSplitsPoint, "hyphen splits a point for $id")
+            assertEquals(want[10], p.namesPositions, "names positions for $id")
+            assertEquals(want[11], p.minPointSpacing, "point spacing for $id")
             assertEquals(id, p.productId, "product id for $id")
         }
     }

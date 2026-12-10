@@ -40,6 +40,7 @@ import app.sendfpl.Step
 import app.sendfpl.Wording
 import app.sendfpl.bt.Indicator
 import app.sendfpl.cancellable
+import app.sendfpl.cxp.FOLD_MARGIN_METRES
 import app.sendfpl.cxp.Profile
 import app.sendfpl.cxp.Profiles
 import app.sendfpl.route.ParsedRoute
@@ -170,11 +171,12 @@ fun HomeScreen(
             )
 
             if (state.parsed?.carriesProcedures == true) ProcedureWarning()
-            if (state.device.bareUserWaypoints && state.parsed?.carriesUserWaypoints == true) {
-                UserWaypointsNote()
-            }
+            if (state.parsed?.sendsBarePositions(state.device) == true) UserWaypointsNote()
 
-            state.preview?.let { RoutePreview(it) }
+            state.preview?.let { preview ->
+                state.parsed?.let { RouteChanges(it, state.device) }
+                RoutePreview(preview)
+            }
 
             Row(
                 Modifier.fillMaxWidth(),
@@ -253,8 +255,9 @@ private fun ProcedureWarning() {
 }
 
 /**
- * Why the preview sends a user waypoint as a bare position while the box keeps its name, which
- * would otherwise look like a mistake. See `Profile.bareUserWaypoints`.
+ * What a GTN makes of a point sent as a bare position, and why the preview sends a user waypoint
+ * so while the box keeps its name, which would otherwise look like a mistake. See
+ * `Profile.bareUserWaypoints`.
  */
 @Composable
 private fun UserWaypointsNote() {
@@ -263,6 +266,35 @@ private fun UserWaypointsNote() {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+}
+
+/**
+ * What a GPS 175 is sent in place of what the box says, which the preview shows: a name for each
+ * point given by its position, and the points left out beside a close neighbour. See
+ * `Profile.namesPositions` and `foldClosePoints`.
+ */
+@Composable
+private fun RouteChanges(route: ParsedRoute, device: Profile) {
+    if (route.sendsNamedPositions(device)) {
+        Text(
+            stringResource(Res.string.route_named_positions),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    val folded = route.folded(device)
+    if (folded.isNotEmpty()) {
+        Text(
+            pluralStringResource(
+                Res.plurals.route_points_folded,
+                folded.size,
+                folded.joinToString(" "),
+                device.minPointSpacing + FOLD_MARGIN_METRES,
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 /**

@@ -107,7 +107,7 @@ class RouteParserTest {
         val coordinate = RouteParser.parse("LFPT =N48.82/E2.62 LFPN")
         assertTrue(coordinate.enroute[0] is Coordinate)
         assertEquals(
-            ROUTE_PREFIX + ":F:LFPT:F:N48492E002372:F:LFPN",
+            ROUTE_PREFIX + ":F:LFPT:F:WPT1,N48492E002372:F:LFPN",
             coordinate.render(Profiles.GPS175),
         )
 
@@ -204,7 +204,7 @@ class RouteParserTest {
         val r = RouteParser.parse("KSFO N48,8200/E2,62000 KLAS")
         assertEquals(1, r.enroute.size)
         assertEquals(Coordinate(48.82, 2.62), r.enroute[0])
-        assertEquals(ROUTE_PREFIX + ":F:KSFO:F:N48492E002372:F:KLAS", r.render(Profiles.GPS175))
+        assertEquals(ROUTE_PREFIX + ":F:KSFO:F:WPT1,N48492E002372:F:KLAS", r.render(Profiles.GPS175))
     }
 
     @Test
@@ -216,7 +216,7 @@ class RouteParserTest {
             "KSFO N48492E002372 KLAS",
             "KSFO N48.82 E2.62 KLAS",
         ).forEach {
-            assertEquals(ROUTE_PREFIX + ":F:KSFO:F:N48492E002372:F:KLAS", RouteParser.parse(it).render(Profiles.GPS175), it)
+            assertEquals(ROUTE_PREFIX + ":F:KSFO:F:WPT1,N48492E002372:F:KLAS", RouteParser.parse(it).render(Profiles.GPS175), it)
         }
     }
 
@@ -235,13 +235,69 @@ class RouteParserTest {
         assertTrue(r.enroute[0] is Waypoint)
         assertTrue(r.enroute[1] is Coordinate)
         assertTrue(r.enroute[2] is Airway)
-        assertEquals(ROUTE_PREFIX + ":F:KSFO:F:SAC:F:N48492E002372.V334.KLAS", r.render(Profiles.GPS175))
+        assertEquals(ROUTE_PREFIX + ":F:KSFO:F:SAC:F:WPT1,N48492E002372.V334.KLAS", r.render(Profiles.GPS175))
     }
 
     @Test
     fun `a malformed coordinate is reported rather than sent as a waypoint`() {
         val e = runCatching { RouteParser.parse("KSFO N4849200E002372 KLAS") }.exceptionOrNull()
         assertTrue(e is RouteParseException)
+    }
+
+    /** What the notes under the route box read: each model's treatment of positions and close points. */
+    @Test
+    fun `a route says what each model is sent of its positions`() {
+        val typed = RouteParser.parse("LFPL N48.82/E2.62 LFPK")
+        assertFalse(typed.sendsBarePositions(Profiles.GPS175))
+        assertTrue(typed.sendsBarePositions(Profiles.GTN))
+        assertTrue(typed.sendsBarePositions(Profiles.GTN_XI))
+        assertTrue(typed.sendsNamedPositions(Profiles.GPS175))
+        assertFalse(typed.sendsNamedPositions(Profiles.GTN))
+
+        val named = ParsedRoute(Departure("LFPL"), listOf(UserWaypoint("OVHD", 48.5, 2.5)), Arrival("LFPK"))
+        assertFalse(named.sendsBarePositions(Profiles.GPS175))
+        assertTrue(named.sendsBarePositions(Profiles.GTN))
+        assertFalse(named.sendsNamedPositions(Profiles.GPS175))
+
+        // A user waypoint at an airway's entry goes out named on every model.
+        val joining = RouteParser.parse("LFPL LOBEL,N48475E002522 UT183 TIRAV LFPK")
+        assertTrue(joining.enroute[1] is Airway)
+        assertFalse(joining.sendsBarePositions(Profiles.GTN))
+
+        val database = RouteParser.parse("LFPL PMN LFPK")
+        for (p in listOf(Profiles.GPS175, Profiles.GTN)) {
+            assertFalse(database.sendsBarePositions(p), p.name)
+            assertFalse(database.sendsNamedPositions(p), p.name)
+            assertEquals(emptyList(), database.folded(p), p.name)
+        }
+    }
+
+    @Test
+    fun `a route names the points a GPS 175 is spared`() {
+        val lfpa = Coordinate(49.165, 2.31166)
+        val overhead = UserWaypoint("OVHD", 49.165, 2.311667)
+        val route = ParsedRoute(
+            Departure("LFPL", at = Coordinate(48.821944, 2.622778)),
+            listOf(Waypoint("PMN", Coordinate(48.69416, 2.72049)), overhead),
+            Arrival("LFPA", at = lfpa),
+        )
+        assertEquals(listOf("OVHD,N49099E002187"), route.folded(Profiles.GPS175))
+        assertEquals(emptyList(), route.folded(Profiles.GTN))
+        // With the departure removed, the indices shift by one.
+        assertEquals(listOf("OVHD,N49099E002187"), route.copy(departure = null).folded(Profiles.GPS175))
+        // A position goes too, since the navigator checks the arrival after it, and with it goes
+        // the one point to name.
+        val coordinate = route.copy(enroute = listOf(Coordinate(49.165, 2.311667)))
+        assertEquals(listOf("N49099E002187"), coordinate.folded(Profiles.GPS175))
+        assertFalse(coordinate.sendsNamedPositions(Profiles.GPS175))
+    }
+
+    /** A typed route ends where its last point is, aerodrome or not. */
+    @Test
+    fun `a typed route keeps its last point`() {
+        val r = RouteParser.parse("LFPL N48.5/E2.5 OVHD,N49099E002187 LFPA,N49099E002187")
+        assertEquals(listOf("OVHD,N49099E002187"), r.folded(Profiles.GPS175))
+        assertEquals(ROUTE_PREFIX + ":F:LFPL:F:WPT1,N48300E002300:F:LFPA,N49099E002187", r.render(Profiles.GPS175))
     }
 }
 
@@ -365,9 +421,9 @@ class RouteImporterTest {
         // The box shows the names, and the positions go out with them.
         assertEquals(
             ROUTE_PREFIX + ":F:EDFC," + formatLatLon(49.938862, 9.062555) +
-                ":F:" + formatLatLon(49.976944, 9.052222) +
+                ":F:WPT1," + formatLatLon(49.976944, 9.052222) +
                 ":F:MTR," + formatLatLon(50.276279, 8.848625) +
-                ":F:" + formatLatLon(50.635563, 8.819371) +
+                ":F:WPT2," + formatLatLon(50.635563, 8.819371) +
                 ":F:EDDW," + formatLatLon(53.047401, 8.786750),
             r.render(Profiles.GPS175),
         )
@@ -541,7 +597,7 @@ class RouteImporterTest {
         assertEquals(1, r.enroute.size)
         assertEquals(Coordinate(48.82, 2.62), r.enroute[0])
         assertEquals(
-            ROUTE_PREFIX + ":F:KSFO,N37371W122225:F:N48492E002372:F:KLAS,N36048W115091",
+            ROUTE_PREFIX + ":F:KSFO,N37371W122225:F:WPT1,N48492E002372:F:KLAS,N36048W115091",
             r.render(Profiles.GPS175),
         )
     }
@@ -1070,7 +1126,7 @@ class RouteImporterTest {
     fun `a database point at an end is not cut down into an aerodrome`() {
         // An intersection is five letters, and the rule that recovers SD-VFR's decorated
         // aerodromes reads four of them: cut down, MANAK would be an aerodrome MANA, which no
-        // database holds, and with its position the navigator would make a user waypoint of it.
+        // database holds, and with its position the navigator would keep a point of that name.
         val fpl = fplThrough("E9", "INT", position = true)
             .replace("<identifier>LFPT</identifier><type>AIRPORT</type>",
                 "<identifier>MANAK</identifier><type>INT</type><lat>46.213333</lat><lon>-0.941667</lon>")

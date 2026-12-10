@@ -39,6 +39,13 @@ position works as `N48.84/E3.01`, `N4851/E00301` or `N48507E003008`, and a
 user waypoint is a name and a position: `LOBEL,N48475E002522`. Write `!V334`
 to force an airway and `=E9` to force a waypoint.
 
+A GPS 175, GNC 355 or GNX 375 is sent each position under a name, `WPT1` and
+up, which it keeps in the flight plan alone. It refuses a whole flight plan in
+which a point it finds in its database lies less than 25 m from the point
+before, so where the route gives both positions SendFPL leaves one of the two
+out, and says which. A GTN is sent the position itself, and stores it as a
+user waypoint.
+
 Open a file with the folder icon in the route box, or send it to SendFPL from
 another app. SendFPL reads six formats:
 

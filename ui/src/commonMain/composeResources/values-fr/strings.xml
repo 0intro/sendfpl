@@ -40,7 +40,13 @@
     <string name="route_help">Des identifiants séparés par des espaces. Préfixez un identifiant par ! pour forcer une voie aérienne, ou par = pour forcer un point de cheminement. Les coordonnées sont acceptées&#160;: N48.82/E2.62 ou N48,8200/E2,62000.</string>
     <string name="route_open_file">Ouvrir un fichier de route</string>
     <string name="route_procedures_warning">Cette route comporte aussi une procédure ou une approche, que le champ ci-dessus ne peut pas afficher. Modifier le texte la supprimerait. C'est l'aperçu ci-dessous qui sera envoyé.</string>
-    <string name="route_user_waypoints_positions">Ce navigateur nomme lui-même les points de cheminement utilisateur importés&#160;: USR suivi d'un numéro, ou le nom d'un point utilisateur qu'il détient déjà à cet endroit. Chacun est envoyé par sa position, comme le montre l'aperçu ci-dessous. Pour conserver un nom, enregistrez d'abord le point dans le navigateur.</string>
+    <string name="route_user_waypoints_positions">Ce navigateur enregistre chaque point qu'il reçoit par sa position comme point utilisateur, nommé USR suivi d'un numéro, et le garde jusqu'à ce que vous le supprimiez. Un point situé à moins d'environ 1&#160;km d'un point utilisateur qu'il détient déjà devient ce point et en prend la position. L'aperçu ci-dessous montre les points envoyés par leur position. Pour conserver un nom, enregistrez d'abord le point dans le navigateur.</string>
+    <string name="route_named_positions">Chaque point donné par sa seule position est envoyé sous le nom WPT suivi d'un numéro, comme le montre l'aperçu ci-dessous. Le navigateur le garde dans ce plan de vol seulement, et non parmi ses points utilisateur.</string>
+    <plurals name="route_points_folded">
+        <item quantity="one">Point retiré du plan de vol&#160;: %1$s. Il se trouve à moins de %2$d&#160;m d'un point voisin conservé, assez près pour que ce navigateur puisse refuser tout le plan de vol.</item>
+        <item quantity="many">Points retirés du plan de vol&#160;: %1$s. Chacun se trouve à moins de %2$d&#160;m d'un point voisin conservé, assez près pour que ce navigateur puisse refuser tout le plan de vol.</item>
+        <item quantity="other">Points retirés du plan de vol&#160;: %1$s. Chacun se trouve à moins de %2$d&#160;m d'un point voisin conservé, assez près pour que ce navigateur puisse refuser tout le plan de vol.</item>
+    </plurals>
     <string name="route_preview_title">ARINC 702A</string>
     <plurals name="route_preview_size">
         <item quantity="one">%1$d octet</item>

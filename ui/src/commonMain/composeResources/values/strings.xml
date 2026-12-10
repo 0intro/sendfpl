@@ -32,7 +32,12 @@
     <string name="route_help">Identifiers separated by spaces. Prefix a token with ! to force an airway, or with = to force a waypoint. Coordinates work too: N48.82/E2.62 or N48,8200/E2,62000.</string>
     <string name="route_open_file">Open a route file</string>
     <string name="route_procedures_warning">This route also carries a procedure or an approach, which the box above cannot show. Editing the text would drop it. The preview below is what will be sent.</string>
-    <string name="route_user_waypoints_positions">This navigator names imported user waypoints itself: USR and a number, or the name of a user waypoint it already holds at that place. Each goes out as its position, as the preview below shows. To keep a name, store the waypoint on the navigator first.</string>
+    <string name="route_user_waypoints_positions">This navigator stores each point it is sent as a position as a user waypoint named USR and a number, which stays on it until you delete it there. A point within about 1&#160;km of a user waypoint it already holds becomes that waypoint and takes its position. The preview below shows which points go out as positions. To keep a name, store the waypoint on the navigator first.</string>
+    <string name="route_named_positions">Each point given only by its position goes out named WPT and a number, as the preview below shows. The navigator keeps it in this flight plan alone, not among its user waypoints.</string>
+    <plurals name="route_points_folded">
+        <item quantity="one">Left out of the flight plan: %1$s. It lies within %2$d&#160;m of a neighbouring point that stays, close enough that this navigator may refuse the whole flight plan.</item>
+        <item quantity="other">Left out of the flight plan: %1$s. Each lies within %2$d&#160;m of a neighbouring point that stays, close enough that this navigator may refuse the whole flight plan.</item>
+    </plurals>
     <string name="route_preview_title">ARINC 702A</string>
     <plurals name="route_preview_size">
         <item quantity="one">%1$d byte</item>
