@@ -2,6 +2,7 @@ package app.sendfpl.route
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 /** Which files of several shared at once are read, best first, and the route they make. */
@@ -84,6 +85,31 @@ class ShareTest {
         assertEquals(4, RouteImporter.importShare(listOf("p.fpl" to fpl)).identifiers.size)
         val unmarked = listOf("p.fpl" to fpl, "p.gfp" to gfp)
         assertEquals(4, RouteImporter.importShare(unmarked).identifiers.size)
+    }
+
+    /**
+     * Only a route SkyDemon's own `.flightplan` gave is marked: read alone, or after the share's
+     * better files failed.
+     */
+    @Test
+    fun `a route from SkyDemon's flightplan is marked`() {
+        val native = routeFile("skydemon.flightplan")
+        val fpl = routeFile("skydemon.fpl")
+        val broken = "<flight-plan><route></route></flight-plan>".encodeToByteArray()
+        val gpx = "<gpx><rte><rtept lat=\"48.82\" lon=\"2.62\" />" +
+            "<rtept lat=\"48.84\" lon=\"3.01\" /></rte></gpx>"
+        val cases = listOf(
+            listOf("p.flightplan" to native) to true,
+            listOf(null to native) to true,
+            listOf("p.flightplan" to native, "p.fpl" to fpl) to false,
+            listOf("p.flightplan" to native, "p.fpl" to broken) to true,
+            listOf("p.gpx" to gpx.encodeToByteArray()) to false,
+        )
+        for ((share, want) in cases) {
+            val route = RouteImporter.importShare(share)
+            assertEquals(want, route.fromSkyDemonFlightplan, "${share.map { it.first }}")
+        }
+        assertFalse(RouteParser.parse("N48493E002374 N48502E003009").fromSkyDemonFlightplan)
     }
 
     /** A share reads on past a file that fails, and refuses with the best file's reason. */

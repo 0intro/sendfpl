@@ -21,12 +21,22 @@ import app.sendfpl.cxp.normaliseCoordinates
 import app.sendfpl.cxp.normaliseUserWaypoints
 import app.sendfpl.cxp.parseLatLon
 
-/** A route in the shape [buildRoute] wants, however it was obtained. */
+/**
+ * A route in the shape [buildRoute] wants, however it was obtained, and whether it came from
+ * SkyDemon's own `.flightplan`.
+ */
 data class ParsedRoute(
     val departure: Departure? = null,
     val enroute: List<RouteElement> = emptyList(),
     val arrival: Arrival? = null,
     val approach: Approach? = null,
+    /**
+     * Whether SkyDemon's own `.flightplan` gave this route: positions alone, where the `.fpl`
+     * SkyDemon exports for the same route names each point. Only [RouteImporter] sets it, so a
+     * route read from the route box's text, typed, edited, shared or restored, comes without it.
+     * Read by the UI to send the pilot to the `.fpl`.
+     */
+    val fromSkyDemonFlightplan: Boolean = false,
 ) {
     fun render(device: Profile, capabilities: SupportedElements? = null): String =
         buildRoute(device, departure, enroute, arrival, approach, capabilities)

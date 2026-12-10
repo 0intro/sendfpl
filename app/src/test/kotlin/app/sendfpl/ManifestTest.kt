@@ -8,11 +8,12 @@ import org.junit.Test
 import org.w3c.dom.Element
 
 private const val MANIFEST = "src/main/AndroidManifest.xml"
+private const val INFO_PLIST = "../ios/SendFPL/Info.plist"
 private const val ANDROID_NS = "http://schemas.android.com/apk/res/android"
 private const val SEND = "android.intent.action.SEND"
 private const val SEND_MULTIPLE = "android.intent.action.SEND_MULTIPLE"
 
-/** Which shares offer the app, read off the manifest. */
+/** Which shares offer the app, read off the manifest and the iPhone app's Info.plist. */
 class ManifestTest {
 
     private val filters: List<Element> = run {
@@ -53,5 +54,16 @@ class ManifestTest {
     @Test
     fun `a share of several files takes no text type`() {
         for (type in types(SEND_MULTIPLE)) assertFalse(type, type.startsWith("text/"))
+    }
+
+    /**
+     * The iPhone app leaves SkyDemon's `.flightplan` to the file icon. SkyDemon's share offers ten
+     * files and hands the app one of them, and the `.flightplan`, the first, gives positions alone
+     * where the `.fpl` names each point.
+     */
+    @Test
+    fun `the iPhone app leaves SkyDemon's flightplan to the file icon`() {
+        val plist = File(INFO_PLIST).readText()
+        assertFalse("$INFO_PLIST names SkyDemon's .flightplan", "flightplan" in plist)
     }
 }

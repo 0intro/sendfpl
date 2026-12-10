@@ -170,6 +170,7 @@ fun HomeScreen(
                 enabled = !state.busy,
             )
 
+            if (state.parsed?.fromSkyDemonFlightplan == true) SkyDemonNote()
             if (state.parsed?.carriesProcedures == true) ProcedureWarning()
             if (state.parsed?.sendsBarePositions(state.device) == true) UserWaypointsNote()
 
@@ -237,6 +238,19 @@ private fun Disclaimer() {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = 8.dp),
+    )
+}
+
+/**
+ * Why a route from SkyDemon's own `.flightplan` is positions alone, and which file names its
+ * points: the `.fpl` SkyDemon exports for the same route. See `ParsedRoute.fromSkyDemonFlightplan`.
+ */
+@Composable
+private fun SkyDemonNote() {
+    Text(
+        stringResource(Res.string.route_skydemon_positions),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 

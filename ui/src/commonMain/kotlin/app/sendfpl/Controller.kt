@@ -284,9 +284,9 @@ class Controller(
     /**
      * Route files shared at once, as SkyDemon shares a plan in five formats: [read] returns those
      * that hold a route, as [importFile]'s read does one, and [RouteImporter.importShare] makes
-     * one route of them.
+     * one route of them. [read] may wait, as for the rest of a share still arriving.
      */
-    fun importFiles(read: () -> List<Pair<String?, ByteArray>>) {
+    fun importFiles(read: suspend () -> List<Pair<String?, ByteArray>>) {
         launchImport {
             val result = withContext(io) { runCatching { read() } }
             result.onSuccess { files -> adopt(files) }

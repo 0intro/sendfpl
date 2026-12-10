@@ -535,7 +535,7 @@ object RouteImporter {
                 "this SkyDemon route has fewer than two points", Problem.TooFewPoints
             )
         }
-        return fromPoints(imported, device)
+        return fromPoints(imported, device).copy(fromSkyDemonFlightplan = true)
     }
 
     /**

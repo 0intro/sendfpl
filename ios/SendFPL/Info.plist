@@ -81,18 +81,6 @@
 		</dict>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>SkyDemon flight plan</string>
-			<key>CFBundleTypeRole</key>
-			<string>Viewer</string>
-			<key>LSHandlerRank</key>
-			<string>Alternate</string>
-			<key>LSItemContentTypes</key>
-			<array>
-				<string>app.sendfpl.flightplan</string>
-			</array>
-		</dict>
-		<dict>
-			<key>CFBundleTypeName</key>
 			<string>Garmin route string</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
@@ -207,23 +195,6 @@
 				<key>public.filename-extension</key>
 				<array>
 					<string>pln</string>
-				</array>
-			</dict>
-		</dict>
-		<dict>
-			<key>UTTypeIdentifier</key>
-			<string>app.sendfpl.flightplan</string>
-			<key>UTTypeDescription</key>
-			<string>SkyDemon flight plan</string>
-			<key>UTTypeConformsTo</key>
-			<array>
-				<string>public.xml</string>
-			</array>
-			<key>UTTypeTagSpecification</key>
-			<dict>
-				<key>public.filename-extension</key>
-				<array>
-					<string>flightplan</string>
 				</array>
 			</dict>
 		</dict>

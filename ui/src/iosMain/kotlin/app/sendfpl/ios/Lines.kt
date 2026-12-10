@@ -11,6 +11,7 @@ import app.sendfpl.cxp.CxpEvent
 import app.sendfpl.cxp.DemoNavigator
 import app.sendfpl.cxp.FrameStream
 import app.sendfpl.cxp.TOKEN_LEN
+import app.sendfpl.route.RouteImporter
 import kotlin.concurrent.Volatile
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.convert
@@ -140,13 +141,42 @@ internal fun readAtMost(url: NSURL, limit: Int): ByteArray {
 
 /**
  * The bytes of a file handed to the app, as [readAtMost] reads them, and then the copy made for
- * the app deleted: iOS copies a file another app opens in this one into Documents/Inbox, which
- * backups carry, and the picker copies a pick into the temporary directory.
+ * the app deleted, as [discard] deletes it.
  */
-@OptIn(ExperimentalForeignApi::class)
 internal fun takeAtMost(url: NSURL, limit: Int): ByteArray = try {
     readAtMost(url, limit)
 } finally {
+    discard(url)
+}
+
+/**
+ * The route files of a share another app handed over, each read as [readAtMost] reads it, and
+ * then every copy made for the app deleted, as [discard] deletes it, whichever were read. Only the
+ * files [RouteImporter.routeFiles] names are read, as the Android app reads a share, whatever the
+ * size of a pilot log or a briefing beside them. One that does not open is passed over, and a
+ * share of none that opens is a file the app cannot open.
+ */
+internal fun takeShare(urls: List<NSURL>, limit: Int): List<Pair<String?, ByteArray>> = try {
+    val names = urls.map { it.lastPathComponent }
+    val files = RouteImporter.routeFiles(names).mapNotNull { i ->
+        try {
+            names[i] to readAtMost(urls[i], limit)
+        } catch (e: UnopenableFileException) {
+            null
+        }
+    }
+    files.ifEmpty { throw UnopenableFileException() }
+} finally {
+    urls.forEach(::discard)
+}
+
+/**
+ * Delete [url] where it is a copy made for the app: iOS copies a file another app opens in this
+ * one into Documents/Inbox, which backups carry, and the picker copies a pick into the temporary
+ * directory.
+ */
+@OptIn(ExperimentalForeignApi::class)
+private fun discard(url: NSURL) {
     if (isCopyForTheApp(url)) NSFileManager.defaultManager.removeItemAtURL(url, null)
 }
 

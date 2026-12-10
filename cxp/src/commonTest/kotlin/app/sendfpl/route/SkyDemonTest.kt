@@ -57,6 +57,7 @@ class SkyDemonTest {
         val route = RouteImporter.import("x.flightplan", fixture("skydemon.flightplan"))
         assertEquals(nativePositions, route.identifiers)
         assertTrue(route.enroute.all { it is Coordinate })
+        assertTrue(route.fromSkyDemonFlightplan)
         // No aerodrome at either end, because the file names none. There is nothing to promote.
         assertNull(route.departure)
         assertNull(route.arrival)
@@ -226,6 +227,7 @@ class SkyDemonTest {
         // A share can lose the name, so the root element has to be enough.
         val route = RouteImporter.import(null, fixture("skydemon.flightplan"))
         assertEquals(nativePositions, route.identifiers)
+        assertTrue(route.fromSkyDemonFlightplan)
     }
 
     /** A point as SkyDemon writes it: its name, its identifier if it has one, its position. */

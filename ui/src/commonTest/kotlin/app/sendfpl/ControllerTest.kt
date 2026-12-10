@@ -246,6 +246,25 @@ class ControllerTest {
     }
 
     /**
+     * A route from SkyDemon's own `.flightplan` keeps its mark across a change of model, which
+     * imports the file again, and loses it on an edit, which makes the box the pilot's route.
+     */
+    @Test
+    fun `a route from SkyDemon's flightplan is marked until edited`() = runTest {
+        val c = controller()
+        val native = "<DivelementsFlightPlanner><PrimaryRoute Start=\"N484930.00 E0023740.00\">" +
+            "<RhumbLineRoute To=\"N485012.00 E0030054.00\" /></PrimaryRoute></DivelementsFlightPlanner>"
+        c.importFile { "p.flightplan" to native.encodeToByteArray() }
+        val imported = c.await { !it.importing && it.parsed != null }
+        assertEquals(true, imported.parsed?.fromSkyDemonFlightplan)
+        c.selectProfile("gtn")
+        val again = c.await { !it.importing && it.device == Profiles.GTN }
+        assertEquals(true, again.parsed?.fromSkyDemonFlightplan)
+        c.setRoute(again.routeText + " ")
+        assertEquals(false, c.state.value.parsed?.fromSkyDemonFlightplan)
+    }
+
+    /**
      * Send is off from the moment a file is asked for, and so through a choice among several
      * files shared at once, which is made while reading.
      */
@@ -260,6 +279,18 @@ class ControllerTest {
         }
         assertFalse(c.state.value.canSend)
         release.complete(Unit)
+        assertTrue(c.await { !it.importing && it.routeText == "LFPL PMN LFPK" }.canSend)
+    }
+
+    /** A read may wait for the rest of a share still arriving, and Send stays off meanwhile. */
+    @Test
+    fun `Send is off while a share is still arriving`() = runTest {
+        val c = controller()
+        c.setRoute(ROUTE)
+        val share = CompletableDeferred<List<Pair<String?, ByteArray>>>()
+        c.importFiles { share.await() }
+        assertFalse(c.state.value.canSend)
+        share.complete(listOf("route.gfp" to "FPN/RI:F:LFPL:F:PMN:F:LFPK".encodeToByteArray()))
         assertTrue(c.await { !it.importing && it.routeText == "LFPL PMN LFPK" }.canSend)
     }
 

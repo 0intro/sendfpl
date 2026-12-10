@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.ComposeUIViewController
+import app.sendfpl.Batcher
 import app.sendfpl.CREDENTIAL_FILE_LIMIT
 import app.sendfpl.Controller
 import app.sendfpl.ROUTE_FILE_LIMIT
@@ -44,14 +45,17 @@ import app.sendfpl.ios.NavigatorMemory
 import app.sendfpl.ios.NavigatorState
 import app.sendfpl.ios.Navigators
 import app.sendfpl.ios.takeAtMost
+import app.sendfpl.ios.takeShare
 import app.sendfpl.ui.resources.*
 import kotlin.experimental.ExperimentalNativeApi
 import kotlin.native.Platform
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
@@ -100,6 +104,22 @@ private object App {
     val picker = FilePicker()
 
     /**
+     * The files iOS opens in the app, gathered into the share they came in: iOS can hand over the
+     * files of one share a call each, as AirDrop does, back to back, so a share closes half a
+     * second after its last file. Its import starts at its first file, which turns Send off, or
+     * once a transfer in progress ends, rather than change the route under it. The files are read,
+     * and every copy made for the app deleted, in a coroutine of their own: another import or an
+     * edit can cancel the import before it reads them.
+     */
+    val opened = Batcher<NSURL>(scope, 500.milliseconds) { batch ->
+        val share = scope.async(Dispatchers.IO) { takeShare(batch.await(), ROUTE_FILE_LIMIT) }
+        scope.launch {
+            controller.state.first { !it.busy }
+            controller.importFiles { share.await() }
+        }
+    }
+
+    /**
      * In a debug build, a launch with `-pick NAME` answers each pick with a file of that name, of
      * the bytes the environment's SENDFPL_PICK holds in Base64, written where the system's picker
      * leaves its copies. The UI test picks that way: the file provider of CI's simulators has lost
@@ -142,16 +162,17 @@ fun MainViewController(): UIViewController {
 
 /**
  * A URL iOS hands the app: a route file opened in it from Files, Mail or AirDrop, or a `sendfpl:`
- * link whose `route` query item is a route as the box takes it. One arriving during a transfer
- * waits for it rather than change the route under it.
+ * link whose `route` query item is a route as the box takes it. Files that come a moment apart are
+ * read as one share ([App.opened]). One arriving during a transfer waits for it rather than change
+ * the route under it.
  */
 fun openUrl(url: NSURL) {
+    if (url.isFileURL()) {
+        App.opened.add(url)
+        return
+    }
     App.scope.launch {
         App.controller.state.first { !it.busy }
-        if (url.isFileURL()) {
-            App.controller.importFile { url.lastPathComponent to takeAtMost(url, ROUTE_FILE_LIMIT) }
-            return@launch
-        }
         if (url.scheme != "sendfpl") return@launch
         // A URL the parser refuses is a nil Kotlin/Native throws for.
         val items = runCatching { NSURLComponents(url, resolvingAgainstBaseURL = false).queryItems }
