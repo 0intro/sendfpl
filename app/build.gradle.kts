@@ -203,13 +203,16 @@ gradle.taskGraph.whenReady {
     }
 }
 
-// `StringsTest` reads the strings.xml files, the Play listing, README.md and the pages under www/ off
-// the disk, and `ManifestTest` the Android manifest and the iPhone app's Info.plist, so they are
-// declared as inputs: without this, editing one would leave the test task up to date and the check
-// would not run.
+// `StringsTest` reads the strings.xml files, the Kotlin sources that name each string, the Play
+// listing, README.md and the pages under www/ off the disk, and `ManifestTest` the Android manifest
+// and the iPhone app's Info.plist, so they are declared as inputs: without this, editing one would
+// leave the test task up to date and the check would not run.
 tasks.withType<Test>().configureEach {
     inputs.files(rootProject.fileTree("ui/src/commonMain/composeResources") { include("values*/strings.xml") })
         .withPropertyName("stringResources")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(rootProject.fileTree("ui/src") { include("*Main/kotlin/**/*.kt") }, fileTree("src/main/kotlin"))
+        .withPropertyName("stringUses")
         .withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.files(
         fileTree("src/main/play") { include("**/*.txt") },

@@ -24,3 +24,6 @@ internal expect val privacyBody: StringResource
 
 /** What the setup sheet says of a stored credential on this platform. */
 internal expect val storedCredentialNote: StringResource
+
+/** What a send says of a navigator it cannot reach, in this platform's word for pairing. */
+internal expect val unreachableMessage: StringResource

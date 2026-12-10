@@ -18,6 +18,14 @@ private const val FRENCH_HELP = "../www/aide.html"
 /** One value the app fills in: a `%1$s` or `%1$d` in a string, a `<var>` on a page. */
 private const val VALUE = "%s"
 
+/** The Kotlin sources that name strings, and the phones that show what each names. */
+private val SOURCES = listOf(
+    "../ui/src/commonMain/kotlin" to setOf("Android", "iOS"),
+    "../ui/src/androidMain/kotlin" to setOf("Android"),
+    "src/main/kotlin" to setOf("Android"),
+    "../ui/src/iosMain/kotlin" to setOf("iOS"),
+)
+
 /**
  * The translations, checked as data for what no compiler sees: a format specifier that differs
  * between two languages, which shows the raw specifier, or the wrong argument, in only one of them.
@@ -49,6 +57,17 @@ class StringsTest {
         Regex("""<b class="app">(.*?)</b>""", RegexOption.DOT_MATCHES_ALL).findAll(page)
             .map { plain(it.groupValues[1].replace(Regex("<var>.*?</var>"), VALUE)) }
             .toList()
+
+    /** The phones that show each string, from the sources that name it. */
+    private val platforms: Map<String, Set<String>> = buildMap<String, MutableSet<String>> {
+        for ((dir, phones) in SOURCES) {
+            for (file in File(dir).walk().filter { it.extension == "kt" }) {
+                for (use in Regex("""Res\.(?:string|plurals)\.(\w+)""").findAll(file.readText())) {
+                    getOrPut(use.groupValues[1]) { mutableSetOf() } += phones
+                }
+            }
+        }
+    }
 
     /** Every `%n$c` in a resource, as the set of position and conversion pairs it uses. */
     private fun specifiers(text: String): Set<String> =
@@ -126,11 +145,21 @@ class StringsTest {
     }
 
     /**
-     * Neither platform's French settings say appairer: Android's say associer, and iOS's
-     * jumeler.
+     * Each platform's own verb for pairing: associer in Android's French settings, jumeler in
+     * iOS's, and appairer in neither. A string both phones show says both verbs or neither.
      */
     @Test
-    fun `French never says appairer`() {
+    fun `French pairs as each platform does`() {
+        for ((name, texts) in french) {
+            val phones = platforms[name].orEmpty()
+            for (text in texts) {
+                val android = "associ" in text.lowercase()
+                val ios = "jumel" in text.lowercase()
+                if ("Android" !in phones) assertFalse("$name, shown on iOS alone: $text", android)
+                if ("iOS" !in phones) assertFalse("$name, shown on Android alone: $text", ios)
+                if (phones.size == 2) assertEquals("$name, shown on both: $text", android, ios)
+            }
+        }
         val texts = french.values.flatten() + read(FRENCH_LISTING) + plain(read(FRENCH_HELP))
         for (text in texts) assertFalse(text, "appair" in text.lowercase())
     }
@@ -153,16 +182,22 @@ class StringsTest {
     }
 
     /**
-     * French puts a no-break space before a colon, a semicolon and a question mark, and inside
-     * guillemets, so a line never starts with one. Left out: `!`, which route_help quotes as a
-     * character to type, and a colon opening a wire tag such as `:AA:`.
+     * French puts a no-break space before a colon, a semicolon and a question mark, and a narrow
+     * one inside guillemets, as the strings file's header says, so a line never starts with one.
+     * Left out: `!`, which route_help quotes as a character to type, and a colon opening a wire
+     * tag such as `:AA:`.
      */
     @Test
-    fun `French punctuation never follows a breaking space`() {
+    fun `French punctuation is spaced as French typography asks`() {
         val listing = listOf(FRENCH_LISTING, "src/main/play/listings/fr-FR/short-description.txt",
             "src/main/play/release-notes/fr-FR/default.txt").map(::read)
+        // A breaking space before the mark, a wider space inside guillemets, or none at all.
+        val wrong = Regex(
+            " [:;?](?=[\\s\\u00a0\\u202f]|$)|[ \\u00a0]»|«[ \\u00a0]|" +
+                "[\\p{L}\\p{N})\\]][:;?](?=\\s|$)",
+        )
         for (text in french.values.flatten() + listing + plain(read(FRENCH_HELP))) {
-            assertFalse(text, Regex(" [:;?](?=\\s|$)| »|« ").containsMatchIn(text))
+            assertFalse(text, wrong.containsMatchIn(text))
         }
     }
 

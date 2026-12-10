@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalContext
 import app.sendfpl.ui.resources.Res
 import app.sendfpl.ui.resources.about_privacy_body
 import app.sendfpl.ui.resources.credential_stored_note
+import app.sendfpl.ui.resources.transfer_unreachable
 import java.util.Locale
 import org.jetbrains.compose.resources.StringResource
 
@@ -33,3 +34,5 @@ internal actual fun decimal(value: Double, places: Int): String =
 internal actual val privacyBody: StringResource get() = Res.string.about_privacy_body
 
 internal actual val storedCredentialNote: StringResource get() = Res.string.credential_stored_note
+
+internal actual val unreachableMessage: StringResource get() = Res.string.transfer_unreachable

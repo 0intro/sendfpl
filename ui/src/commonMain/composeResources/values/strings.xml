@@ -70,6 +70,7 @@
     <string name="outcome_stopped_at">Stopped at: %1$s</string>
     <string name="outcome_see_log">See the protocol log</string>
     <string name="transfer_unreachable">Could not reach the navigator. Is it on, paired with this phone, and in range?</string>
+    <string name="transfer_unreachable_ios">Could not reach the navigator. Is it on, paired with this phone, and in range?</string>
     <string name="transfer_link_lost">The link to the navigator was lost.</string>
     <string name="transfer_no_reply">The navigator stopped answering.</string>
     <!-- The menu path is the same on every model, and on a GTN the setting is its Flight Stream's. -->

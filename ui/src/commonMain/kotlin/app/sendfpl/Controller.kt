@@ -12,6 +12,7 @@ import app.sendfpl.route.ParsedRoute
 import app.sendfpl.route.RouteImporter
 import app.sendfpl.route.RouteParser
 import app.sendfpl.ui.resources.*
+import app.sendfpl.ui.unreachableMessage
 import kotlin.concurrent.Volatile
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -414,7 +415,7 @@ class Controller(
             SessionException.Reason.NO_REPLY -> say(Res.string.transfer_no_reply)
             null -> english(e, Res.string.transfer_failed)
         }
-        isLinkFailure(e) && step == Step.CONNECTING -> say(Res.string.transfer_unreachable)
+        isLinkFailure(e) && step == Step.CONNECTING -> say(unreachableMessage)
         isLinkFailure(e) -> say(Res.string.transfer_link_lost)
         else -> english(e, Res.string.transfer_failed)
     }

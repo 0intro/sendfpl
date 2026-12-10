@@ -74,6 +74,7 @@
     <string name="outcome_stopped_at">Arrêté à&#160;: %1$s</string>
     <string name="outcome_see_log">Voir le journal du protocole</string>
     <string name="transfer_unreachable">Impossible de joindre le navigateur. Est-il allumé, associé à ce téléphone et à portée&#160;?</string>
+    <string name="transfer_unreachable_ios">Impossible de joindre le navigateur. Est-il allumé, jumelé à ce téléphone et à portée&#160;?</string>
     <string name="transfer_link_lost">La liaison avec le navigateur a été perdue.</string>
     <string name="transfer_no_reply">Le navigateur a cessé de répondre.</string>
     <string name="transfer_refused">Le navigateur a refusé le plan de vol. Activez Flight Plan Import dans son menu Connext Setup&#160;: Home → System → Connext Setup.</string>
@@ -101,7 +102,7 @@
     <string name="devices_title">Appareils associés</string>
     <string name="devices_empty">Aucun navigateur n'est associé. Sur le navigateur, ouvrez Home → System → Connext Setup puis sa page des appareils associés, qui permet à un téléphone de s'associer. Associez-le ensuite dans les paramètres Bluetooth d'Android et confirmez sur les deux écrans.</string>
     <string name="devices_title_ios">Navigateurs</string>
-    <string name="devices_empty_ios">Aucun navigateur n'est connecté. Sur le navigateur, ouvrez Home → System → Connext Setup puis sa page des appareils associés, qui permet à un téléphone de se jumeler. Jumelez-le ensuite dans Réglages → Bluetooth, ou appuyez sur Jumeler un navigateur, et confirmez sur les deux écrans.</string>
+    <string name="devices_empty_ios">Aucun navigateur n'est connecté. Sur le navigateur, ouvrez Home → System → Connext Setup puis sa page Paired Devices, qui permet à un téléphone de se jumeler. Jumelez-le ensuite dans Réglages → Bluetooth, ou appuyez sur Jumeler un navigateur, et confirmez sur les deux écrans.</string>
     <string name="action_pair">Jumeler un navigateur</string>
     <string name="device_connext_badge">Connext</string>
     <!-- See the English file. -->
