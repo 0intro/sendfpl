@@ -1,1 +1,5 @@
-L'application ne se ferme plus quand la route raccourcit pendant un appui long dans le champ de route.
+Sur un GPS 175, un point donné par sa seule position part désormais sous le nom WPT suivi d'un numéro, que le navigateur garde dans ce seul plan de vol et non parmi ses points utilisateur. Un point à moins de 50 m du précédent est laissé de côté, sans quoi le navigateur refuserait tout le plan, et une note le nomme.
+
+Une route issue du .flightplan de SkyDemon, qui ne donne que des positions, invite à ouvrir son .fpl.
+
+À propos mène à la nouvelle page d'aide, en français et en anglais.

@@ -1,1 +1,5 @@
-SendFPL stays open when the route gets shorter during a long press in the route box, which could close it.
+On a GPS 175, each point given only by its position now goes out named WPT and a number, which the navigator keeps in that flight plan alone, not among its user waypoints. A point within 50 m of the one before is left out, since the navigator would refuse the whole plan, and a note under the route box names it.
+
+A route from SkyDemon's .flightplan, which gives positions alone, now says to open its .fpl.
+
+About links to the new help page, in English and French.
