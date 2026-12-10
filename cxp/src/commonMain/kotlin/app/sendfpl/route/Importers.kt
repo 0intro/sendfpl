@@ -125,11 +125,11 @@ object RouteImporter {
             head.contains("<SimBase.Document") || head.contains("<FlightPlan.FlightPlan") ->
                 importPln(bytes, device)
             head.contains("<DivelementsFlightPlanner") -> importSkyDemon(bytes, device)
-            // A KMZ, a zipped KML, is a second format and not read here. It is named rather than
-            // left to an XML error about a byte that is not a tag.
+            // A zip, a KMZ or an export of several files, is a format of its own and not read here.
+            // It is named rather than left to an XML error about a byte that is not a tag.
             bytes.size > 1 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte() ->
                 throw RouteParseException(
-                    "this looks like a zip. A KMZ has to be unzipped to the KML inside it",
+                    "this looks like a zip. Unzip it first, or export the route as one file",
                     Problem.ZipNotRoute,
                 )
             else -> throw RouteParseException(

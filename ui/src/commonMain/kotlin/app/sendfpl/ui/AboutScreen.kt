@@ -29,8 +29,9 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * What the store listing has to say, readable in the app, with the repository and the issue
- * tracker as links a browser opens. Keep the privacy paragraph in step with `www/privacy.html`.
+ * What the store listing has to say, readable in the app, with the help page, the repository and
+ * the issue tracker as links a browser opens. Keep the privacy paragraph in step with
+ * `www/privacy.html`.
  * The responsibility paragraph's other copies are listed beside it in strings.xml.
  *
  * A page of its own rather than a sheet, since it is read through rather than acted on. The
@@ -92,6 +93,16 @@ private fun AboutContent(
         )
 
         HorizontalDivider()
+        Text(stringResource(Res.string.about_help_title), style = MaterialTheme.typography.titleSmall)
+        Text(
+            stringResource(Res.string.about_help_body),
+            style = MaterialTheme.typography.bodySmall,
+            color = muted,
+        )
+        // A string of each language's, so the page opens in the language About is read in.
+        Link(stringResource(Res.string.about_help_address), onOpenLink)
+
+        HorizontalDivider()
         Text(
             stringResource(Res.string.about_responsibility_title),
             style = MaterialTheme.typography.titleSmall,
@@ -118,7 +129,8 @@ private fun AboutContent(
             stringResource(Res.string.about_privacy_title),
             style = MaterialTheme.typography.titleSmall,
         )
-        // The route is not listed: it is held in memory only and never written anywhere.
+        // The route is left out: the app holds it in memory, and while the app is in the
+        // background Android keeps a copy in the screen's saved state, as www/privacy.html says.
         Text(
             stringResource(privacyBody),
             style = MaterialTheme.typography.bodySmall,

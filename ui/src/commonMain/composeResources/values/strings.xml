@@ -104,7 +104,7 @@
     <string name="devices_empty">No navigator is paired. On the navigator, open Home → System → Connext Setup and its paired devices page, which lets a phone pair. Then pair it in Android's Bluetooth settings and confirm on both screens.</string>
     <!-- On an iPhone or an iPad, the navigators the External Accessory framework has connected. -->
     <string name="devices_title_ios">Navigators</string>
-    <string name="devices_empty_ios">No navigator is connected. On the navigator, open Home → System → Connext Setup and its paired devices page, which lets a phone pair. Then tap Pair a navigator, or pair it in Settings → Bluetooth, and confirm on both screens.</string>
+    <string name="devices_empty_ios">No navigator is connected. On the navigator, open Home → System → Connext Setup and its paired devices page, which lets a phone pair. Then pair it in Settings → Bluetooth, or tap Pair a navigator, and confirm on both screens.</string>
     <string name="action_pair">Pair a navigator</string>
     <string name="device_connext_badge">Connext</string>
     <!--
@@ -215,10 +215,15 @@
     <!-- The About page. -->
     <string name="about_version">SendFPL %1$s</string>
     <string name="about_tagline">Sends flight plans from your phone to a panel navigator over Bluetooth.</string>
+    <string name="about_help_title">Help</string>
+    <string name="about_help_body">The help page takes each step in turn, from setting up the navigator to accepting the plan on it.</string>
+    <!-- The help page in this file's language, on the site www/ is published to. StringsTest checks both. -->
+    <string name="about_help_address">sendfpl.net/help.html</string>
     <string name="about_responsibility_title">Pilot responsibility</string>
     <!--
-        The canonical safety wording, repeated verbatim in README.md, www/index.html and the SAFETY
-        section of the Play listing. Changing one means changing all four, as StringsTest checks.
+        The canonical safety wording, repeated verbatim in README.md, www/index.html, www/help.html
+        and the SAFETY section of the Play listing. Changing one means changing all five, as
+        StringsTest checks.
     -->
     <string name="about_responsibility_body">SendFPL is not certified avionics. The navigator holds an imported plan for preview. Check every waypoint there before you accept it. The pilot in command is responsible for the plan flown.</string>
     <string name="about_trademark_title">Not affiliated with Garmin</string>
@@ -283,7 +288,7 @@
     <string name="problem_unrecognised_file">This is not a route file this reads. It takes a Garmin .fpl or .gfp, a GPX, a KML, a SkyDemon .flightplan, or a flight simulator .pln.</string>
     <string name="problem_not_xml">This file is not readable. A route has to be the file the planner exported, not a screenshot of it or a copy pasted into a document.</string>
     <string name="problem_unreadable_encoding">This file is written in %1$s, an encoding this does not read. It has to be saved as UTF-8 first.</string>
-    <string name="problem_zip_not_route">This is a zip. A KMZ has to be unzipped to the KML inside it first.</string>
+    <string name="problem_zip_not_route">This is a zip. Unzip it first, or export the route as one file, a Garmin .fpl for example.</string>
     <string name="problem_waypoint_library">This is a SkyDemon waypoint library, not a route: a set of places with no order to fly them in. Open a route instead, or plan one through these points and export that.</string>
     <string name="problem_too_few_points">This file holds fewer than two points, so there is no route in it.</string>
     <string name="problem_all_points_same">Every point in this route is at the same place, so there is nothing to fly.</string>

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SendFPL help</title>
+<meta name="description" content="Pair your phone with the navigator and send it a flight plan with SendFPL, step by step.">
+<link rel="stylesheet" href="style.css">
+<link rel="alternate" hreflang="en" href="https://sendfpl.net/help.html">
+<link rel="alternate" hreflang="fr" href="https://sendfpl.net/aide.html">
+</head>
+<body>
+
+<header>
+  <svg viewBox="18 18 72 72" width="40" height="40" role="img" aria-label="SendFPL">
+    <rect x="18" y="18" width="72" height="72" rx="16" fill="#0b3d5c"/>
+    <path fill="#ffffff" d="M54,30 62,54 54,49 46,54Z"/>
+    <path stroke="#ffffff" stroke-width="2.5" fill="none" d="M54,52 V78"/>
+    <circle cx="54" cy="74" r="4" fill="#7fd1ff"/>
+  </svg>
+  <div class="name"><a href="./">SendFPL</a></div>
+  <a class="lang" href="aide.html" hreflang="fr" lang="fr">Français</a>
+</header>
+
+<h1>Using SendFPL</h1>
+<p class="updated">From the navigator's settings to a flight plan on its screen, on Android and
+on iPhone or iPad.</p>
+
+<nav aria-label="Contents">
+<ol>
+  <li><a href="#navigator">Set up the navigator</a></li>
+  <li><a href="#pair">Pair the phone</a></li>
+  <li><a href="#open">Open SendFPL</a></li>
+  <li><a href="#route">Enter the route</a></li>
+  <li><a href="#send">Send it, then accept it on the navigator</a></li>
+</ol>
+<ul>
+  <li><a href="#sd-vfr">Example: SDVFR Next</a></li>
+  <li><a href="#skydemon">Example: SkyDemon</a></li>
+  <li><a href="#trouble">When something goes wrong</a></li>
+</ul>
+</nav>
+
+<h2 id="need">What you need</h2>
+<ul>
+  <li>A GPS 175, GNC 355 or GNX 375, or a GTN 6xx/7xx or GTN Xi with its Flight Stream 210 or 510.
+      The steps below are a GPS 175's, and a GNC 355 or GNX 375 has the same pages.</li>
+  <li>An Android phone with Android 8.0 or newer and SendFPL from
+      <a href="https://play.google.com/store/apps/details?id=app.sendfpl">Google Play</a>, or an
+      iPhone or iPad with iOS 16 or newer.</li>
+</ul>
+
+<h2 id="navigator">1. Set up the navigator, once</h2>
+<ol>
+  <li>Open <b>Home</b> → <b>System</b> → <b>Connext Setup</b>.</li>
+  <li>Turn on <b>Bluetooth Enabled</b> and <b>Flight Plan Import</b>. A green bar under each key
+      shows it is on.</li>
+</ol>
+<p>A GTN has its own Connext Setup, at the same place, for its Flight Stream: turn on <b>Flight Plan
+Import</b> among its features. Its Bluetooth keys read <b>Bluetooth Name</b> and <b>Manage Paired
+Devices</b>.</p>
+
+<h2 id="pair">2. Pair the phone, once</h2>
+<ol>
+  <li>On the navigator, in Connext Setup, tap <b>Paired Devices</b>. Opening this page starts
+      pairing, so keep it open.</li>
+  <li>On an Android phone, open the Bluetooth settings and pair a new device: on a Pixel,
+      <b>Settings</b> → <b>Connected devices</b> → <b>Pair new device</b>. Tap the navigator, listed
+      under the <b>Device Name</b> its Connext Setup shows, such as GPS175 8665.</li>
+  <li>On an iPhone or iPad, open <b>Settings</b> → <b>Bluetooth</b> and tap the navigator under
+      <b>Other Devices</b>. Or, in SendFPL, tap the chip above the route box, then
+      <b class="app">Pair a navigator</b>, which opens iOS's list of accessories nearby.</li>
+  <li>The phone and the navigator show the same six-digit code. Tap <b>Pair</b> on the phone, and
+      <b>Yes</b> on the navigator's <b>Pair Device</b> prompt, which names your phone.</li>
+  <li>The navigator's Devices page lists the phone with a green check.</li>
+</ol>
+<p>To pair again, remove the pairing on both ends first: in the phone's Bluetooth settings, and with
+<b>Remove</b> on the navigator's Devices page. A GPS 175 holds up to 13 paired devices.</p>
+
+<h2 id="open">3. Open SendFPL</h2>
+<p>The chip above the <b class="app">Route</b> box names the navigator SendFPL sends to, which it
+picks among the paired ones. A tick means the navigator answered. <b class="app"><var>GPS175</var>
+(no answer)</b> means it stayed silent: switch it on, or come closer. <b class="app">No device
+selected</b> means none is paired yet or, on an iPhone or iPad, none is connected: switch the
+navigator on and come closer. Tap the chip to choose another navigator.</p>
+<ul>
+  <li>On Android 12 and newer, SendFPL asks for the <b>Nearby devices</b> permission at its first
+      launch: tap <b>Allow</b>. If you refuse, it says <b class="app">Bluetooth permission is needed
+      to reach the navigator.</b> Tap <b class="app">Grant permission</b>. After two refusals
+      Android stops asking: tap <b class="app">Open settings</b> and allow it there. With Bluetooth
+      off, it says <b class="app">Bluetooth is off.</b> Tap <b class="app">Turn on
+      Bluetooth</b>.</li>
+  <li>On Android, the chip opens <b class="app">Paired devices</b>, where a navigator carries the
+      <b class="app">Connext</b> badge. <b class="app">Refresh</b> calls each navigator again, and
+      <b class="app">Show all</b> lists the phone's other devices too. The phone's Bluetooth
+      settings show the navigator idle between sends, since SendFPL opens the link at each
+      send.</li>
+  <li>On an iPhone or iPad, SendFPL lists a navigator once iOS has connected it. On the navigator's
+      Devices page, turn on <b>Auto Reconnect</b> for the phone, so that the navigator connects to
+      it at power up. The chip opens <b class="app">Navigators</b>, where the navigator, GPS175 for
+      a GPS 175, shows its serial number and <b class="app">connected</b>. To rehearse a send away
+      from the aircraft, tap <b class="app">About</b>, then <b class="app">Try the demo
+      navigator</b>.</li>
+</ul>
+<p>The model SendFPL builds the route for is the one the navigator names when it answers. Before
+that, it is the one chosen under <b class="app">Navigator model</b>, below the list the chip
+opens.</p>
+
+<h2 id="route">4. Enter the route</h2>
+<ul>
+  <li>Type it in the <b class="app">Route</b> box, identifiers separated by spaces:
+      <code>LFPL CLM LFFZ LFQB</code>. An airway goes between the points where you join and leave
+      it: <code>LFLL MANAK UT183 TIRAV LFRB</code>. <code>!</code> before a name forces an airway,
+      and <code>=</code> a waypoint. A position works too, as <code>N48.84/E3.01</code>,
+      <code>N4851/E00301</code> or <code>N48507E003008</code>, and a named point is a name and a
+      position: <code>LOBEL,N48475E002522</code>.</li>
+  <li>Open a file with the file icon at the right of the box, <b class="app">Open a route
+      file</b>: a Garmin <code>.fpl</code> or <code>.gfp</code>, a GPX, a KML, a SkyDemon
+      <code>.flightplan</code> or a flight simulator <code>.pln</code>.</li>
+  <li>Send it from another app: on Android, Share, then SendFPL, or Open with from a file manager.
+      On an iPhone or iPad, the share sheet, then SendFPL.</li>
+</ul>
+<p>The <b class="app">ARINC 702A</b> card under the box is the exact string the navigator receives,
+with its size. What SendFPL cannot send is explained in red under the box. Names from a file are cut
+to the five characters a GPS 175 reads, each kept distinct.</p>
+<p>A GPS 175 is sent a point given only by its position under the name WPT1 and up, which it keeps
+in that flight plan alone. It refuses a whole flight plan with a point too close to the one before,
+so SendFPL leaves out a point within 50 m of a neighbour. A GTN is sent the position, and stores it
+as a user waypoint named USR and a number. A note under the box says when any of this applies.</p>
+
+<h2 id="send">5. Send it, then accept it on the navigator</h2>
+<ol>
+  <li>Tap <b class="app">Send to navigator</b>. The button names each step, a few seconds in all,
+      and <b class="app">Cancel</b> stops the transfer any time before the route has gone.</li>
+  <li>The card reads <b class="app">Sent</b>. On the GPS 175, <b>MSG</b> flashes. Tap it: the
+      message reads "1 new imported flight plan available for preview." Tap <b>Preview</b>.</li>
+  <li><b>RTE Preview</b> lists the route and draws it on the map. Check every waypoint, then tap
+      <b>Store</b> to keep the plan in the catalog, or <b>ACTV</b> to make it the active flight
+      plan.</li>
+</ol>
+<p>A plan not yet previewed waits in Flight Plan → Menu → Catalog. On a GTN, tap <b>MSG</b>, then
+<b>New FPL</b>, and check the plan the same way.</p>
+<p>When the card reads <b class="app">Failed</b>, it says where the transfer stopped and why, and
+<b class="app">See the protocol log</b> shows the exchange.</p>
+
+<h2 id="sd-vfr">Example: SDVFR Next</h2>
+<p>SDVFR Next exports the navigation on its screen. Its server converts it, so the phone needs a
+connection for this.</p>
+<ol>
+  <li>Tap the second icon of the top bar, Navigation, which opens the navigation on its <b>Log</b>
+      tab.</li>
+  <li>Tap the gear: a round button at the bottom right on Android, beside the navigation's title on
+      an iPhone or iPad. The panel opens on <b>Options</b>: tap <b>Export</b>.</li>
+  <li>Under <b>Export navigation</b>, choose <b>FPL</b>, then <b>OK</b> on Android. <b>All</b>,
+      selected by default on Android, makes a zip, which SendFPL refuses.</li>
+  <li>On Android, <b>Choice</b> asks "What would you like to do?": tap <b>Share</b>, then SendFPL.
+      On an iPhone or iPad, the share sheet opens as soon as you choose FPL: tap SendFPL.</li>
+</ol>
+<p>Export sends the navigation on screen: to send a saved one, load it first under <b>Load</b>, the
+folder icon of the same panel.</p>
+<p>A navigation from Lognes to Troyes via Coulommiers and Sézanne fills the route box with
+<code>LFPL LFPKC,N48502E003009 LFFZS,N48426E003458 LFQB</code>, 92 bytes. SD-VFR writes every point
+as a user waypoint named after its label, so SendFPL makes the two ends their aerodromes and sends
+the others under a name of five characters with their position, <code>LFPKC</code> for Coulommiers,
+which the navigator keeps under that name in the plan. To fly Coulommiers as the navigator's own
+aerodrome, type <code>LFPK</code> in place of <code>LFPKC,N48502E003009</code>.</p>
+
+<h2 id="skydemon">Example: SkyDemon</h2>
+<ol>
+  <li>With the route planned, tap <b>Route</b> in the toolbar, then <b>Share</b>. In flight, tap the
+      round menu button, then <b>Route</b>, then <b>Share</b>.</li>
+  <li>On Android, choose SendFPL among the apps Android offers.</li>
+  <li>On an iPhone or iPad, tap <b>Save to Files</b> and choose a folder. Then, in SendFPL, tap the
+      file icon of the route box and open the <code>.fpl</code> SkyDemon saved there.</li>
+</ol>
+<p>SkyDemon shares the route in five formats, with its pilot log and briefings. On Android, SendFPL
+reads the route from its Garmin <code>.fpl</code>. On an iPhone, the share sheet hands SendFPL
+SkyDemon's own <code>.flightplan</code>, which gives positions alone, hence the <code>.fpl</code>
+from Files, which keeps the identifiers. Either way, SendFPL leaves out the alternate SkyDemon adds
+after the destination. For a trip with a landing on the way, tap the magenta line of the part to
+send first: SkyDemon's files carry that part alone.</p>
+<p>From Lognes via the MLN VOR to a strip near Ozoir-la-Ferrière with no ICAO code, with LFPM as
+the alternate, the route box reads <code>LFPL MLN MISC1,N48458E002403</code>, 69 bytes for a GPS
+175: the aerodrome by its ICAO code, the VOR by its identifier, the strip by SkyDemon's name and its
+position.</p>
+<p>Use Share: <b>Send to Garmin Pilot</b> hands the route to Garmin's own app, and <b>Save As</b>
+keeps it inside SkyDemon.</p>
+
+<h2 id="trouble">When something goes wrong</h2>
+<dl>
+  <dt>The list the chip opens shows no navigator</dt>
+  <dd>Pair the phone with the navigator, as in step 2. On an iPhone or iPad, the list shows the
+      navigators iOS has connected: switch the navigator on and come closer.</dd>
+
+  <dt><b class="app"><var>GPS175</var> (no answer)</b></dt>
+  <dt><b class="app">Could not reach the navigator. Is it on, paired with this phone, and in
+      range?</b></dt>
+  <dd>Switch the navigator on, check <b>Bluetooth Enabled</b> in its Connext Setup, come within a
+      few metres, and send again. On Android, <b class="app">Retry</b>, on the navigator's row in
+      <b class="app">Paired devices</b>, calls it again.</dd>
+
+  <dt><b class="app">Another app may be holding the link</b></dt>
+  <dd>Close Garmin Pilot, or any other app connected to the navigator, and send again.</dd>
+
+  <dt><b class="app">The navigator refused the flight plan. Turn on Flight Plan Import in its
+      Connext Setup: Home → System → Connext Setup.</b></dt>
+  <dd>Turn on <b>Flight Plan Import</b> there, and send again.</dd>
+
+  <dt>The navigator reads "Flight plan import failed. Catalog is full."</dt>
+  <dd>Its catalog holds 99 flight plans. Delete the plans you no longer need: Flight Plan → Menu →
+      Catalog, select a plan, <b>Delete</b>. <b>Delete All</b>, in the catalog's menu, empties it,
+      and <b>Delete Pending</b> removes the plans waiting for preview.</dd>
+
+  <dt>The navigator reads "Flight plan contains unknown waypoints"</dt>
+  <dd>A name of the route did not resolve: its database lacks it, or holds it twice, as MLN names a
+      VOR near Paris and another in Greece. The rest of the plan loads. Check it on <b>RTE
+      Preview</b>, and give that point a position in the route box.</dd>
+
+  <dt><b class="app">The link to the navigator was lost.</b></dt>
+  <dt><b class="app">The navigator stopped answering.</b></dt>
+  <dd>Send again. If it happens again, tap <b class="app">Log</b>, then <b class="app">Copy</b>,
+      and paste the log into a report on the
+      <a href="https://github.com/0intro/sendfpl/issues">issue tracker</a>.</dd>
+
+  <dt><b class="app">This is a zip. Unzip it first, or export the route as one file, a Garmin .fpl
+      for example.</b></dt>
+  <dd>SDVFR Next's <b>All</b> makes a zip: export <b>FPL</b> instead.</dd>
+</dl>
+
+<h2 id="safety">Before you fly</h2>
+<p>SendFPL is not certified avionics. The navigator holds an imported plan for preview. Check every
+waypoint there before you accept it. The pilot in command is responsible for the plan flown.</p>
+
+<p class="small muted">SendFPL is an independent project by David du Colombier, not affiliated with
+or endorsed by Garmin Ltd. Garmin, Connext, Flight Stream, GPS 175, GNC 355, GNX 375 and GTN are
+trademarks of Garmin Ltd. SkyDemon is a trademark of Divelements Limited. SD-VFR is a trademark of
+SkyDreamSoft. Google Play is a trademark of Google LLC. Product names appear only to state
+compatibility.</p>
+
+<footer>
+  <p class="links"><a href="./">SendFPL</a>
+     <a href="privacy.html">Privacy policy</a>
+     <a href="https://github.com/0intro/sendfpl">Source on GitHub</a>
+     <a href="https://github.com/0intro/sendfpl/issues">Report an issue</a></p>
+</footer>
+
+</body>
+</html>

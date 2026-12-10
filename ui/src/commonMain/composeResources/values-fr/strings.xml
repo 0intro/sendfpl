@@ -67,8 +67,8 @@
     <string name="outcome_sent">Envoyé</string>
     <string name="outcome_failed">Échec</string>
     <!-- The quoted message and the key names are the unit's own English. See the file header. -->
-    <string name="outcome_sent_detail">Le navigateur devrait maintenant afficher «&#8239;1 new imported flight plan available for preview&#8239;». Touchez Preview sur ce message, ou retrouvez le plan dans le catalogue des plans de vol, et vérifiez chaque point de cheminement avant de l'enregistrer ou de l'activer.</string>
-    <string name="outcome_sent_detail_gtn">La touche MSG du navigateur devrait maintenant clignoter. Touchez MSG, puis New FPL, et vérifiez chaque point de cheminement avant d'enregistrer ou d'activer le plan.</string>
+    <string name="outcome_sent_detail">Le navigateur devrait maintenant afficher «&#8239;1 new imported flight plan available for preview&#8239;». Appuyez sur Preview dans ce message, ou retrouvez le plan dans le catalogue des plans de vol, et vérifiez chaque point de cheminement avant de l'enregistrer ou de l'activer.</string>
+    <string name="outcome_sent_detail_gtn">La touche MSG du navigateur devrait maintenant clignoter. Appuyez sur MSG, puis sur New FPL, et vérifiez chaque point de cheminement avant d'enregistrer ou d'activer le plan.</string>
     <string name="outcome_sent_picker_model">Le navigateur n'a annoncé aucun modèle dont SendFPL connaît les limites&#160;: celles du modèle choisi dans l'application, %1$s, ont été utilisées.</string>
     <string name="outcome_stopped_at">Arrêté à&#160;: %1$s</string>
     <string name="outcome_see_log">Voir le journal du protocole</string>
@@ -96,11 +96,11 @@
     <string name="device_none_selected">Aucun appareil sélectionné</string>
     <string name="device_chip_no_answer">%1$s (sans réponse)</string>
     <string name="device_chip_checking">%1$s (vérification…)</string>
-    <string name="device_another_answers">Un autre navigateur répond. Touchez pour choisir.</string>
+    <string name="device_another_answers">Un autre navigateur répond. Appuyez pour choisir.</string>
     <string name="devices_title">Appareils associés</string>
     <string name="devices_empty">Aucun navigateur n'est associé. Sur le navigateur, ouvrez Home → System → Connext Setup puis sa page des appareils associés, qui permet à un téléphone de s'associer. Associez-le ensuite dans les paramètres Bluetooth d'Android et confirmez sur les deux écrans.</string>
     <string name="devices_title_ios">Navigateurs</string>
-    <string name="devices_empty_ios">Aucun navigateur n'est connecté. Sur le navigateur, ouvrez Home → System → Connext Setup puis sa page des appareils associés, qui permet à un téléphone de se jumeler. Touchez ensuite Jumeler un navigateur, ou jumelez-le dans Réglages → Bluetooth, et confirmez sur les deux écrans.</string>
+    <string name="devices_empty_ios">Aucun navigateur n'est connecté. Sur le navigateur, ouvrez Home → System → Connext Setup puis sa page des appareils associés, qui permet à un téléphone de se jumeler. Jumelez-le ensuite dans Réglages → Bluetooth, ou appuyez sur Jumeler un navigateur, et confirmez sur les deux écrans.</string>
     <string name="action_pair">Jumeler un navigateur</string>
     <string name="device_connext_badge">Connext</string>
     <!-- See the English file. -->
@@ -212,9 +212,13 @@
     <!-- The About page. -->
     <string name="about_version">SendFPL %1$s</string>
     <string name="about_tagline">Envoie des plans de vol de votre téléphone vers un navigateur de bord par Bluetooth.</string>
+    <string name="about_help_title">Aide</string>
+    <string name="about_help_body">La page d'aide détaille chaque étape, de la configuration du navigateur à l'acceptation du plan sur son écran.</string>
+    <!-- See the English file. -->
+    <string name="about_help_address">sendfpl.net/aide.html</string>
     <string name="about_responsibility_title">Responsabilité du commandant de bord</string>
-    <!-- The canonical safety wording, repeated verbatim in the SÉCURITÉ section of the fr-FR Play
-         listing. See the English file. -->
+    <!-- The canonical safety wording, repeated verbatim in www/aide.html and the SÉCURITÉ section
+         of the fr-FR Play listing. See the English file. -->
     <string name="about_responsibility_body">SendFPL n'est pas un équipement avionique certifié. Le navigateur garde le plan importé en prévisualisation. Vérifiez-y chaque point de cheminement avant de l'accepter. Le commandant de bord est responsable du plan suivi.</string>
     <string name="about_trademark_title">Sans lien avec Garmin</string>
     <string name="about_trademark_body">SendFPL est un projet indépendant de %1$s, sans lien avec Garmin Ltd. ni approuvé par cette société. Garmin, Connext, GTN, GNX et GNC sont ses marques, citées ici uniquement pour désigner les équipements auxquels cette application s'adresse.</string>
@@ -268,7 +272,7 @@
     <string name="problem_unrecognised_file">Ce fichier n'est pas une route lisible ici. Les formats acceptés sont Garmin .fpl et .gfp, GPX, KML, SkyDemon .flightplan et le .pln des simulateurs.</string>
     <string name="problem_not_xml">Ce fichier est illisible. Une route doit être le fichier exporté par le logiciel de préparation, et non une capture d'écran ou un copier-coller dans un document.</string>
     <string name="problem_unreadable_encoding">Ce fichier est écrit en %1$s, un encodage illisible ici. Il doit d'abord être enregistré en UTF-8.</string>
-    <string name="problem_zip_not_route">Ceci est une archive zip. Un KMZ doit d'abord être décompressé pour en extraire le KML.</string>
+    <string name="problem_zip_not_route">Ceci est une archive zip. Décompressez-la d'abord, ou exportez la route dans un seul fichier, un .fpl Garmin par exemple.</string>
     <string name="problem_waypoint_library">Ceci est une bibliothèque de points SkyDemon, pas une route&#160;: un ensemble de lieux sans ordre de parcours. Ouvrez une route, ou préparez-en une passant par ces points et exportez-la.</string>
     <string name="problem_too_few_points">Ce fichier comporte moins de deux points&#160;: il ne contient pas de route.</string>
     <string name="problem_all_points_same">Tous les points de cette route sont au même endroit&#160;: il n'y a rien à parcourir.</string>

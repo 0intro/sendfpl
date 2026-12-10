@@ -1,6 +1,6 @@
 /*
- * One stylesheet for the two pages under www/. No web fonts, no scripts, no external requests of
- * any kind: these pages exist to say that the app talks to nothing.
+ * One stylesheet for the pages under www/. No web fonts, no scripts, no external requests of any
+ * kind: these pages exist to say that the app talks to nothing.
  *
  * Navy and Sky are the app's own colours, from ui/Theme.kt and res/values/colors.xml.
  */
@@ -63,6 +63,11 @@ header .name a {
   text-decoration: none;
 }
 
+header .lang {
+  margin-left: auto;
+  font-size: 0.9rem;
+}
+
 h1 {
   margin: 2rem 0 0.35rem;
   font-size: 1.6rem;
@@ -77,16 +82,33 @@ h2 {
 }
 
 p,
-ul {
+ul,
+ol,
+dl {
   margin: 0.85rem 0;
 }
 
-ul {
+ul,
+ol {
   padding-left: 1.25rem;
 }
 
 li {
   margin: 0.4rem 0;
+}
+
+dt {
+  margin-top: 1rem;
+  font-weight: 600;
+}
+
+/* Terms that share one answer stay together. */
+dt + dt {
+  margin-top: 0.25rem;
+}
+
+dd {
+  margin: 0.25rem 0 0;
 }
 
 a {
@@ -125,10 +147,8 @@ footer a {
 }
 
 /*
- * The footer links, spaced rather than punctuated. They used to be separated by a middle dot
- * written into the markup, which put a character between them that a screen reader announces and
- * that has to be typed correctly in two files. A flex gap does the same job in the stylesheet,
- * and wrapping means a narrow screen stacks them instead of running them off the edge.
+ * The footer links, spaced by a flex gap rather than by a separator in each page's markup, which a
+ * screen reader would read out. They wrap, so a narrow screen stacks them.
  */
 .links {
   display: flex;

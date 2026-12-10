@@ -203,9 +203,9 @@ gradle.taskGraph.whenReady {
     }
 }
 
-// `StringsTest` reads the strings.xml files, the Play listing, README.md and the home page off the
-// disk, so they are declared as inputs: without this, editing one would leave the test task up to
-// date and the check would not run.
+// `StringsTest` reads the strings.xml files, the Play listing, README.md and the pages under www/ off
+// the disk, so they are declared as inputs: without this, editing one would leave the test task up
+// to date and the check would not run.
 tasks.withType<Test>().configureEach {
     inputs.files(rootProject.fileTree("ui/src/commonMain/composeResources") { include("values*/strings.xml") })
         .withPropertyName("stringResources")
@@ -213,7 +213,7 @@ tasks.withType<Test>().configureEach {
     inputs.files(
         fileTree("src/main/play") { include("**/*.txt") },
         rootProject.file("README.md"),
-        rootProject.file("www/index.html"),
+        rootProject.fileTree("www") { include("*.html") },
     )
         .withPropertyName("publishedText")
         .withPathSensitivity(PathSensitivity.RELATIVE)

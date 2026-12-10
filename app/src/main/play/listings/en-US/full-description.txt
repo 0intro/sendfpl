@@ -15,7 +15,7 @@ WHAT IT DOES
 - See the exact route string before it is sent, and its size.
 - Follow the protocol exchange packet by packet, on screen.
 
-A file arrives however is convenient: "Open with" from any file manager, a share from the application holding it, a mail attachment, or the folder icon in the route box. A route pasted or shared as plain text is accepted too.
+A file arrives however is convenient: "Open with" from any file manager, a share from the application holding it, a mail attachment, or the file icon in the route box. A route pasted or shared as plain text is accepted too.
 
 TESTED WITH
 
@@ -52,6 +52,6 @@ SendFPL is not certified avionics. The navigator holds an imported plan for prev
 SendFPL is free and open source under the MIT licence.
 
 Source: https://github.com/0intro/sendfpl
-Privacy policy: https://0intro.github.io/sendfpl/privacy.html
+Privacy policy: https://sendfpl.net/privacy.html
 
 Not affiliated with, endorsed by or sponsored by Garmin Ltd. or its subsidiaries. Garmin, GNC 355, GNX 375, GPS 175 and GTN are trademarks of Garmin Ltd. SkyDemon is a trademark of Divelements Limited. SD-VFR is a trademark of SkyDreamSoft. Product names appear only to state compatibility.

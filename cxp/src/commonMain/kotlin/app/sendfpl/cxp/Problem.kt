@@ -117,7 +117,7 @@ sealed interface Problem {
     /** XML in an encoding neither the reader nor the platform decodes, named as the file declares it. */
     data class UnreadableEncoding(val encoding: String) : Problem
 
-    /** A KMZ, which is a zip holding a KML. */
+    /** A zip: a KMZ, which holds a KML, or an export of several files, such as SDVFR Next's. */
     data object ZipNotRoute : Problem
 
     /** A SkyDemon waypoint library: a set of places with no order to fly them in. */

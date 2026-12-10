@@ -161,12 +161,7 @@ final class SendFPLUITests: XCTestCase {
         let app = launch(w, pick: notACredential)
         app.buttons[w.about].tap()
         let manage = app.buttons["Manage credential"]
-        XCTAssertTrue(manage.waitForExistence(timeout: 10), "no Manage credential on About")
-        var swipes = 0
-        while !manage.isHittable && swipes < 6 {
-            app.swipeUp()
-            swipes += 1
-        }
+        XCTAssertTrue(reveal(app, manage, timeout: 15), "no Manage credential on About")
         manage.tap()
         XCTAssertTrue(app.staticTexts["Connext credential"].waitForExistence(timeout: 10), "no setup sheet")
         shot(app, "\(w.language)-setup")

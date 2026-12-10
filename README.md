@@ -11,15 +11,17 @@ Android 8.0 and newer and on iOS 16 and newer, in English and French.
 The Android app is on
 [Google Play](https://play.google.com/store/apps/details?id=app.sendfpl).
 
-<img src="images/home.png" alt="The route screen" width="320">
+<img src="app/src/main/play/listings/en-US/graphics/phone-screenshots/1-route.png" alt="The route screen" width="320">
 
 SendFPL is not certified avionics. The navigator holds an imported plan for
 preview. Check every waypoint there before you accept it. The pilot in command
 is responsible for the plan flown.
 
-The [home page](https://0intro.github.io/sendfpl/) describes the app, and the
-[privacy policy](https://0intro.github.io/sendfpl/privacy.html) lists what it
-keeps.
+The [home page](https://sendfpl.net/) describes the app, and the
+[privacy policy](https://sendfpl.net/privacy.html) lists what it keeps. The
+[help page](https://sendfpl.net/help.html), also
+[in French](https://sendfpl.net/aide.html), takes a pilot from the navigator's
+settings to the plan on its screen.
 
 ## Navigators
 
@@ -46,7 +48,7 @@ before, so where the route gives both positions SendFPL leaves one of the two
 out, and says which. A GTN is sent the position itself, and stores it as a
 user waypoint.
 
-Open a file with the folder icon in the route box, or send it to SendFPL from
+Open a file with the file icon in the route box, or send it to SendFPL from
 another app. SendFPL reads six formats:
 
 | Format | Written by, among others |
@@ -95,7 +97,8 @@ simulator runs a whole transfer.
   credential store, and the store listing in `src/main/play`.
 - `ios/`: the iPhone app's Xcode project for XcodeGen, its Swift entry point
   and its UI test.
-- `www/`: the home page and the privacy policy.
+- `www/`: the home page, the privacy policy, and the help page in English and
+  French.
 
 The first eight commits add these a layer at a time, so `git log --reverse`
 reads as a tour of the code.

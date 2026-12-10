@@ -12,6 +12,11 @@ private const val DEFAULT_STRINGS = "../ui/src/commonMain/composeResources/value
 private const val FRENCH_STRINGS = "../ui/src/commonMain/composeResources/values-fr/strings.xml"
 private const val ENGLISH_LISTING = "src/main/play/listings/en-US/full-description.txt"
 private const val FRENCH_LISTING = "src/main/play/listings/fr-FR/full-description.txt"
+private const val ENGLISH_HELP = "../www/help.html"
+private const val FRENCH_HELP = "../www/aide.html"
+
+/** One value the app fills in: a `%1$s` or `%1$d` in a string, a `<var>` on a page. */
+private const val VALUE = "%s"
 
 /**
  * The translations, checked as data for what no compiler sees: a format specifier that differs
@@ -24,9 +29,26 @@ class StringsTest {
 
     private fun read(path: String) = File(path).readText()
 
-    /** Prose with its markup gone and its line breaks folded, as a reader sees it. */
+    /** [text] with its character references read: decimal ones, and `&lt;`, `&gt;` and `&amp;`. */
+    private fun decode(text: String) =
+        text.replace(Regex("&#(\\d+);")) { Char(it.groupValues[1].toInt()).toString() }
+            .replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
+
+    /**
+     * Prose with its markup gone, its references read and its line breaks folded, as a reader
+     * sees it.
+     */
     private fun plain(text: String) =
-        text.replace(Regex("<[^>]+>|\\*\\*"), "").replace(Regex("\\s+"), " ")
+        decode(text.replace(Regex("<[^>]+>|\\*\\*"), "")).replace(Regex("\\s+"), " ")
+
+    /** [text] as a page quotes it, with [VALUE] for each value the app fills in. */
+    private fun shown(text: String) = text.replace(Regex("""%\d+\$[sd]"""), VALUE)
+
+    /** The app's words [page] quotes, each a `<b class="app">`, with [VALUE] for each `<var>`. */
+    private fun quoted(page: String): List<String> =
+        Regex("""<b class="app">(.*?)</b>""", RegexOption.DOT_MATCHES_ALL).findAll(page)
+            .map { plain(it.groupValues[1].replace(Regex("<var>.*?</var>"), VALUE)) }
+            .toList()
 
     /** Every `%n$c` in a resource, as the set of position and conversion pairs it uses. */
     private fun specifiers(text: String): Set<String> =
@@ -103,25 +125,31 @@ class StringsTest {
         }
     }
 
-    /** One verb for pairing, Android's own: its French settings say associer. */
+    /**
+     * Neither platform's French settings say appairer: Android's say associer, and iOS's
+     * jumeler.
+     */
     @Test
-    fun `French pairs as Android does`() {
-        val texts = french.values.flatten() + read(FRENCH_LISTING)
+    fun `French never says appairer`() {
+        val texts = french.values.flatten() + read(FRENCH_LISTING) + plain(read(FRENCH_HELP))
         for (text in texts) assertFalse(text, "appair" in text.lowercase())
     }
 
     /**
      * The safety statement says the same wherever a pilot reads it: the About page, README.md,
-     * the home page and the store listing in English, the About page and the listing in French.
+     * the home page, the help page and the store listing in English, the About page, the help
+     * page and the listing in French.
      */
     @Test
     fun `the safety statement is the same everywhere`() {
         val english = defaults.getValue("about_responsibility_body").single()
-        for (path in listOf("../README.md", "../www/index.html", ENGLISH_LISTING)) {
+        for (path in listOf("../README.md", "../www/index.html", ENGLISH_HELP, ENGLISH_LISTING)) {
             assertTrue(path, english in plain(read(path)))
         }
         val inFrench = french.getValue("about_responsibility_body").single()
-        assertTrue(FRENCH_LISTING, inFrench in plain(read(FRENCH_LISTING)))
+        for (path in listOf(FRENCH_HELP, FRENCH_LISTING)) {
+            assertTrue(path, inFrench in plain(read(path)))
+        }
     }
 
     /**
@@ -133,7 +161,7 @@ class StringsTest {
     fun `French punctuation never follows a breaking space`() {
         val listing = listOf(FRENCH_LISTING, "src/main/play/listings/fr-FR/short-description.txt",
             "src/main/play/release-notes/fr-FR/default.txt").map(::read)
-        for (text in french.values.flatten() + listing) {
+        for (text in french.values.flatten() + listing + plain(read(FRENCH_HELP))) {
             assertFalse(text, Regex(" [:;?](?=\\s|$)| »|« ").containsMatchIn(text))
         }
     }
@@ -175,8 +203,10 @@ class StringsTest {
     }
 
     /**
-     * No em dash and no en dash in either language, since these files are the only prose the
-     * application ships. Written as escapes, so that this file does not match a grep for them.
+     * No em dash and no en dash in either language, in the strings the application ships or in
+     * the pages of its site. Written as escapes, so that this file does not match a grep for them.
+     * A page names `&lt;`, `&gt;` and `&amp;` alone, the references decode reads, so every dash
+     * shows.
      */
     @Test
     fun `no dash but the plain hyphen`() {
@@ -189,6 +219,46 @@ class StringsTest {
                         text.none { it in forbidden },
                     )
                 }
+            }
+        }
+        val pages = File("../www").listFiles { f -> f.extension == "html" }.orEmpty()
+        assertTrue("no page under ../www", pages.isNotEmpty())
+        for (page in pages) {
+            val html = page.readText()
+            assertFalse("$page writes a reference decode does not read",
+                Regex("&(?!#\\d+;|lt;|gt;|amp;)").containsMatchIn(html))
+            assertTrue("$page holds an em or en dash", decode(html).none { it in forbidden })
+        }
+    }
+
+    /**
+     * About links to the help page in its own language: each strings.xml names a page under www/,
+     * on the site the store listing gives as the app's website, written in that language.
+     */
+    @Test
+    fun `About links each language to its own help page`() {
+        val site = read("src/main/play/contact-website.txt").trim().removePrefix("https://")
+        for ((lang, table) in listOf("en" to defaults, "fr" to french)) {
+            val address = table.getValue("about_help_address").single()
+            assertTrue("$address is off $site", address.startsWith(site))
+            val page = read("../www/" + address.removePrefix(site))
+            assertTrue("$address is no page in $lang", "<html lang=\"$lang\">" in page)
+        }
+    }
+
+    /**
+     * Every label of the app a help page quotes, marked `<b class="app">`, is a string of the app
+     * in the page's language, so a reworded button is caught here rather than by a pilot looking
+     * for it. A `<var>` stands for a value the app fills in.
+     */
+    @Test
+    fun `the help pages quote the app's own words`() {
+        for ((path, table) in listOf(ENGLISH_HELP to defaults, FRENCH_HELP to french)) {
+            val strings = table.values.flatten().map(::shown).toSet()
+            val labels = quoted(read(path))
+            assertTrue("$path marks none of the app's words", labels.isNotEmpty())
+            for (label in labels) {
+                assertTrue("$path quotes \"$label\", no string of the app", label in strings)
             }
         }
     }

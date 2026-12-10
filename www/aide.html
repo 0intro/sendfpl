@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aide de SendFPL</title>
+<meta name="description" content="Associez ou jumelez votre téléphone et le navigateur, et envoyez-lui un plan de vol avec SendFPL, pas à pas.">
+<link rel="stylesheet" href="style.css">
+<link rel="alternate" hreflang="en" href="https://sendfpl.net/help.html">
+<link rel="alternate" hreflang="fr" href="https://sendfpl.net/aide.html">
+</head>
+<body>
+
+<header>
+  <svg viewBox="18 18 72 72" width="40" height="40" role="img" aria-label="SendFPL">
+    <rect x="18" y="18" width="72" height="72" rx="16" fill="#0b3d5c"/>
+    <path fill="#ffffff" d="M54,30 62,54 54,49 46,54Z"/>
+    <path stroke="#ffffff" stroke-width="2.5" fill="none" d="M54,52 V78"/>
+    <circle cx="54" cy="74" r="4" fill="#7fd1ff"/>
+  </svg>
+  <div class="name"><a href="./">SendFPL</a></div>
+  <a class="lang" href="help.html" hreflang="en" lang="en">English</a>
+</header>
+
+<h1>Utiliser SendFPL</h1>
+<p class="updated">Des réglages du navigateur jusqu'au plan de vol sur son écran, sur Android comme
+sur iPhone ou iPad.</p>
+
+<nav aria-label="Sommaire">
+<ol>
+  <li><a href="#navigator">Configurer le navigateur</a></li>
+  <li><a href="#pair">Associer ou jumeler le téléphone</a></li>
+  <li><a href="#open">Ouvrir SendFPL</a></li>
+  <li><a href="#route">Saisir la route</a></li>
+  <li><a href="#send">Envoyer, puis accepter sur le navigateur</a></li>
+</ol>
+<ul>
+  <li><a href="#sd-vfr">Exemple&#160;: SDVFR Next</a></li>
+  <li><a href="#skydemon">Exemple&#160;: SkyDemon</a></li>
+  <li><a href="#trouble">En cas de problème</a></li>
+</ul>
+</nav>
+
+<h2 id="need">Ce qu'il faut</h2>
+<ul>
+  <li>Un GPS 175, GNC 355 ou GNX 375, ou un GTN 6xx/7xx ou GTN Xi avec son Flight Stream 210 ou 510.
+      Les étapes ci-dessous sont celles du GPS 175, dont le GNC 355 et le GNX 375 ont les mêmes
+      pages.</li>
+  <li>Un téléphone sous Android 8.0 ou plus récent, avec SendFPL installé depuis
+      <a href="https://play.google.com/store/apps/details?id=app.sendfpl">Google Play</a>, ou un
+      iPhone ou un iPad sous iOS 16 ou plus récent.</li>
+</ul>
+
+<h2 id="navigator">1. Configurer le navigateur, une fois</h2>
+<ol>
+  <li>Ouvrez <b>Home</b> → <b>System</b> → <b>Connext Setup</b>.</li>
+  <li>Activez <b>Bluetooth Enabled</b> et <b>Flight Plan Import</b>. Une barre verte sous chaque
+      touche indique qu'elle est active.</li>
+</ol>
+<p>Un GTN a son propre Connext Setup, au même endroit, pour son Flight Stream&#160;: activez
+<b>Flight Plan Import</b> parmi ses fonctions. Ses touches Bluetooth s'appellent <b>Bluetooth
+Name</b> et <b>Manage Paired Devices</b>.</p>
+
+<h2 id="pair">2. Associer ou jumeler le téléphone, une fois</h2>
+<ol>
+  <li>Sur le navigateur, dans Connext Setup, appuyez sur <b>Paired Devices</b>. L'ouverture de cette
+      page permet au téléphone de s'y associer ou de s'y jumeler&#160;: laissez-la ouverte.</li>
+  <li>Sur un téléphone Android, ouvrez les paramètres Bluetooth et associez un nouvel
+      appareil&#160;: sur un Pixel, <b>Paramètres</b> → <b>Appareils connectés</b> → <b>Associer un
+      nouvel appareil</b>. Appuyez sur le navigateur, qui apparaît sous le nom que son Connext Setup
+      indique en <b>Device Name</b>, par exemple GPS175 8665.</li>
+  <li>Sur un iPhone ou un iPad, ouvrez <b>Réglages</b> → <b>Bluetooth</b> et appuyez sur le
+      navigateur sous <b>Autres appareils</b>. Ou bien, dans SendFPL, appuyez sur la pastille
+      au-dessus du champ de route, puis sur <b class="app">Jumeler un navigateur</b>, qui ouvre la
+      liste des accessoires à proximité que propose iOS.</li>
+  <li>Le téléphone et le navigateur affichent le même code à six chiffres. Validez-le sur le
+      téléphone, avec <b>Associer</b> sur Android ou <b>Jumeler</b> sur iPhone, puis sur le
+      navigateur, avec <b>Yes</b> dans la fenêtre <b>Pair Device</b> qui nomme votre téléphone.</li>
+  <li>La page Devices du navigateur affiche alors le téléphone avec une coche verte.</li>
+</ol>
+<p>Pour associer ou jumeler de nouveau, supprimez d'abord le lien des deux côtés&#160;: dans les
+paramètres Bluetooth du téléphone, et avec <b>Remove</b> sur la page Devices du navigateur. Un GPS
+175 accepte jusqu'à 13 appareils.</p>
+
+<h2 id="open">3. Ouvrir SendFPL</h2>
+<p>La pastille au-dessus du champ <b class="app">Route</b> indique le navigateur auquel SendFPL
+envoie, choisi parmi ceux qui sont associés ou jumelés. Une coche signifie que le navigateur a
+répondu. <b class="app"><var>GPS175</var> (sans réponse)</b> signifie qu'il est resté muet&#160;:
+allumez-le, ou rapprochez-vous. <b class="app">Aucun appareil sélectionné</b> signifie qu'aucun
+navigateur n'est encore associé ou, sur un iPhone ou un iPad, qu'aucun n'est connecté&#160;: allumez
+le navigateur et rapprochez-vous. Appuyez sur la pastille pour en choisir un autre.</p>
+<ul>
+  <li>À partir d'Android 12, SendFPL demande l'autorisation <b>Appareils à proximité</b> à
+      son premier lancement&#160;: appuyez sur <b>Autoriser</b>. Si elle est refusée, l'écran
+      indique <b class="app">L'autorisation Bluetooth est nécessaire pour joindre le navigateur.</b>
+      Appuyez sur <b class="app">Autoriser</b>. Après deux refus, Android ne pose plus la
+      question&#160;: appuyez sur <b class="app">Ouvrir les paramètres</b> et accordez-la sur la
+      page qui s'ouvre. Si le Bluetooth est coupé, l'écran indique <b class="app">Le Bluetooth est
+      désactivé.</b> Appuyez sur <b class="app">Activer le Bluetooth</b>.</li>
+  <li>Sur Android, la pastille ouvre <b class="app">Appareils associés</b>, où un navigateur porte
+      le badge <b class="app">Connext</b>. <b class="app">Actualiser</b> interroge de nouveau chaque
+      navigateur, et <b class="app">Tout afficher</b> montre aussi les autres appareils du
+      téléphone. Entre deux envois, les paramètres Bluetooth du téléphone montrent le navigateur
+      inactif&#160;: SendFPL ouvre la liaison à chaque envoi.</li>
+  <li>Sur un iPhone ou un iPad, SendFPL affiche un navigateur dès qu'iOS l'a connecté. Sur la page
+      Devices du navigateur, activez <b>Auto Reconnect</b> pour le téléphone, afin que le navigateur
+      s'y connecte à chaque mise sous tension. La pastille ouvre <b class="app">Navigateurs</b>, où
+      le navigateur, GPS175 pour un GPS 175, affiche son numéro de série et
+      <b class="app">connecté</b>. Pour vous exercer à un envoi loin de l'avion, appuyez sur
+      <b class="app">À propos</b>, puis sur <b class="app">Essayer le navigateur de
+      démonstration</b>.</li>
+</ul>
+<p>SendFPL construit la route pour le modèle que le navigateur annonce en répondant. D'ici là,
+SendFPL prend celui choisi sous <b class="app">Modèle de navigateur</b>, en dessous de la liste
+qu'ouvre la pastille.</p>
+
+<h2 id="route">4. Saisir la route</h2>
+<ul>
+  <li>Tapez-la dans le champ <b class="app">Route</b>, les identifiants séparés par des
+      espaces&#160;: <code>LFPL CLM LFFZ LFQB</code>. Une voie aérienne s'écrit entre les points où
+      vous la rejoignez et la quittez&#160;: <code>LFLL MANAK UT183 TIRAV LFRB</code>.
+      <code>!</code> devant un nom force une voie aérienne, et <code>=</code> un point de
+      cheminement. Une position est acceptée aussi, sous la forme <code>N48.84/E3.01</code>,
+      <code>N4851/E00301</code> ou <code>N48507E003008</code>, et un point nommé s'écrit avec son
+      nom et sa position&#160;: <code>LOBEL,N48475E002522</code>.</li>
+  <li>Ouvrez un fichier avec l'icône de fichier à droite du champ, <b class="app">Ouvrir un fichier
+      de route</b>&#160;: un <code>.fpl</code> ou un <code>.gfp</code> Garmin, un GPX, un KML, un
+      <code>.flightplan</code> de SkyDemon ou un <code>.pln</code> de simulateur de vol.</li>
+  <li>Envoyez-la depuis une autre application&#160;: sur Android, Partager, puis SendFPL, ou Ouvrir
+      avec depuis un gestionnaire de fichiers. Sur un iPhone ou un iPad, la feuille de partage, puis
+      SendFPL.</li>
+</ul>
+<p>La carte <b class="app">ARINC 702A</b> sous le champ montre la chaîne exacte que reçoit le
+navigateur, avec sa taille. Ce que SendFPL ne peut pas envoyer est expliqué en rouge sous le champ.
+Les noms tirés d'un fichier sont ramenés aux cinq caractères que lit un GPS 175, chacun restant
+distinct.</p>
+<p>Un GPS 175 reçoit un point donné par sa seule position sous le nom WPT1, WPT2 et ainsi de suite,
+qu'il garde dans ce seul plan de vol. Il refuse tout un plan de vol dont un point est trop proche du
+précédent&#160;: SendFPL retire donc un point situé à moins de 50&#160;m d'un voisin. Un GTN reçoit
+la position, et l'enregistre comme point utilisateur nommé USR suivi d'un numéro. Une note sous le
+champ le signale chaque fois.</p>
+
+<h2 id="send">5. Envoyer, puis accepter sur le navigateur</h2>
+<ol>
+  <li>Appuyez sur <b class="app">Envoyer au navigateur</b>. Le bouton affiche chaque étape, quelques
+      secondes en tout, et <b class="app">Annuler</b> arrête le transfert tant que la route n'est
+      pas partie.</li>
+  <li>La carte affiche <b class="app">Envoyé</b>. Sur le GPS 175, la touche <b>MSG</b> clignote.
+      Appuyez dessus&#160;: le message indique «&#8239;<span lang="en">1 new imported flight plan
+      available for preview.</span>&#8239;» Appuyez sur <b>Preview</b>.</li>
+  <li><b>RTE Preview</b> liste la route et la trace sur la carte. Vérifiez chaque point de
+      cheminement, puis appuyez sur <b>Store</b> pour garder le plan dans le catalogue, ou sur
+      <b>ACTV</b> pour en faire le plan de vol actif.</li>
+</ol>
+<p>Un plan pas encore prévisualisé attend dans Flight Plan → Menu → Catalog. Sur un GTN, appuyez
+sur <b>MSG</b>, puis sur <b>New FPL</b>, et vérifiez le plan de la même façon.</p>
+<p>Quand la carte affiche <b class="app">Échec</b>, elle indique où le transfert s'est arrêté et
+pourquoi, et <b class="app">Voir le journal du protocole</b> montre l'échange.</p>
+
+<h2 id="sd-vfr">Exemple&#160;: SDVFR Next</h2>
+<p>SDVFR Next exporte la navigation affichée. Son serveur la convertit&#160;: le téléphone doit donc
+être connecté à Internet pour cette étape.</p>
+<ol>
+  <li>Appuyez sur la deuxième icône de la barre du haut, la navigation, qui s'ouvre sur l'onglet
+      <b>Log</b>.</li>
+  <li>Appuyez sur l'engrenage&#160;: un bouton rond en bas à droite sur Android, à côté du titre de
+      la navigation sur iPhone ou iPad. Le panneau s'ouvre sur <b>Options</b>&#160;: appuyez sur
+      <b>Exporter</b>.</li>
+  <li>Dans <b>Exporter la navigation</b>, choisissez <b>FPL</b>, puis <b>OK</b> sur Android.
+      <b>Tous</b>, présélectionné sur Android, produit une archive zip, que SendFPL refuse.</li>
+  <li>Sur Android, <b>Choix</b> demande «&#8239;Que souhaitez-vous faire&#160;?&#8239;»&#160;:
+      appuyez sur <b>Partager</b>, puis sur SendFPL. Sur iPhone ou iPad, la feuille de partage
+      s'ouvre dès que vous choisissez FPL&#160;: appuyez sur SendFPL.</li>
+</ol>
+<p>Exporter envoie la navigation affichée&#160;: pour en envoyer une autre, chargez-la d'abord sous
+<b>Charger</b>, l'icône de dossier du même panneau.</p>
+<p>Une navigation de Lognes à Troyes via Coulommiers et Sézanne donne dans le champ de route
+<code>LFPL LFPKC,N48502E003009 LFFZS,N48426E003458 LFQB</code>, soit 92 octets. SD-VFR enregistre
+chaque point comme point utilisateur nommé d'après son libellé&#160;: SendFPL fait donc des deux
+extrémités leurs aérodromes, et envoie les autres points sous un nom de cinq caractères avec leur
+position, <code>LFPKC</code> pour Coulommiers, que le navigateur garde sous ce nom dans le plan.
+Pour que le navigateur prenne Coulommiers dans sa base de données, tapez <code>LFPK</code> à la
+place de <code>LFPKC,N48502E003009</code>.</p>
+
+<h2 id="skydemon">Exemple&#160;: SkyDemon</h2>
+<ol>
+  <li>La route préparée, appuyez sur <b>Route</b> dans la barre d'outils, puis sur
+      <b>Partager</b>. En vol, appuyez sur le bouton de menu rond, puis sur <b>Route</b> et sur
+      <b>Partager</b>.</li>
+  <li>Sur Android, choisissez SendFPL parmi les applications que propose Android.</li>
+  <li>Sur un iPhone ou un iPad, appuyez sur <b>Enregistrer dans Fichiers</b> et choisissez un
+      dossier. Puis, dans SendFPL, appuyez sur l'icône de fichier du champ de route et ouvrez le
+      <code>.fpl</code> que SkyDemon y a enregistré.</li>
+</ol>
+<p>SkyDemon partage la route en cinq formats, avec le log de nav et les briefings. Sur Android,
+SendFPL lit la route dans son <code>.fpl</code> Garmin. Sur iPhone, la feuille de partage remet à
+SendFPL le <code>.flightplan</code> propre à SkyDemon, qui ne donne que des positions&#160;: d'où le
+<code>.fpl</code> ouvert depuis Fichiers, qui garde les identifiants. Dans les deux cas, SendFPL
+laisse de côté le terrain de dégagement que SkyDemon ajoute après la destination. Pour un voyage
+avec escale, appuyez d'abord sur la ligne magenta de l'étape à envoyer&#160;: les fichiers de
+SkyDemon ne portent que cette étape.</p>
+<p>De Lognes à un terrain sans code OACI près d'Ozoir-la-Ferrière, via le VOR MLN, avec LFPM en
+dégagement, le champ de route affiche <code>LFPL MLN MISC1,N48458E002403</code>, soit 69 octets pour
+un GPS 175&#160;: l'aérodrome par son code OACI, le VOR par son identifiant, et le terrain par le
+nom que lui donne SkyDemon, avec sa position.</p>
+<p>Passez par Partager&#160;: <b>Send to Garmin Pilot</b> transmet la route à l'application de
+Garmin, et <b>Enregistrer sous</b> la garde dans SkyDemon.</p>
+
+<h2 id="trouble">En cas de problème</h2>
+<dl>
+  <dt>La liste qu'ouvre la pastille n'affiche aucun navigateur</dt>
+  <dd>Associez ou jumelez le téléphone et le navigateur, comme à l'étape 2. Sur un iPhone ou un
+      iPad, la liste montre les navigateurs qu'iOS a connectés&#160;: allumez le navigateur et
+      rapprochez-vous.</dd>
+
+  <dt><b class="app"><var>GPS175</var> (sans réponse)</b></dt>
+  <dt><b class="app">Impossible de joindre le navigateur. Est-il allumé, associé à ce téléphone et
+      à portée&#160;?</b></dt>
+  <dd>Allumez le navigateur, vérifiez <b>Bluetooth Enabled</b> dans son Connext Setup,
+      approchez-vous à quelques mètres, et envoyez de nouveau. Sur Android,
+      <b class="app">Réessayer</b>, sur la ligne du navigateur dans <b class="app">Appareils
+      associés</b>, l'interroge de nouveau.</dd>
+
+  <dt><b class="app">Une autre application occupe peut-être la liaison</b></dt>
+  <dd>Fermez Garmin Pilot, ou toute autre application connectée au navigateur, et envoyez de
+      nouveau.</dd>
+
+  <dt><b class="app">Le navigateur a refusé le plan de vol. Activez Flight Plan Import dans son
+      menu Connext Setup&#160;: Home → System → Connext Setup.</b></dt>
+  <dd>Activez <b>Flight Plan Import</b>, et envoyez de nouveau.</dd>
+
+  <dt>Le navigateur affiche «&#8239;<span lang="en">Flight plan import failed. Catalog is
+      full.</span>&#8239;»</dt>
+  <dd>Son catalogue contient 99 plans de vol. Supprimez ceux dont vous n'avez plus besoin&#160;:
+      Flight Plan → Menu → Catalog, choisissez un plan, <b>Delete</b>. <b>Delete All</b>, dans le
+      menu du catalogue, le vide, et <b>Delete Pending</b> supprime les plans en attente de
+      prévisualisation.</dd>
+
+  <dt>Le navigateur affiche «&#8239;<span lang="en">Flight plan contains unknown
+      waypoints</span>&#8239;»</dt>
+  <dd>Un nom de la route n'a pas pu être identifié&#160;: sa base de données ne le contient pas, ou
+      le contient deux fois, comme MLN, qui désigne un VOR près de Paris et un autre en Grèce. Le
+      reste du plan est chargé. Vérifiez-le sur <b>RTE Preview</b>, et donnez une position à ce
+      point dans le champ de route.</dd>
+
+  <dt><b class="app">La liaison avec le navigateur a été perdue.</b></dt>
+  <dt><b class="app">Le navigateur a cessé de répondre.</b></dt>
+  <dd>Envoyez de nouveau. Si cela se reproduit, appuyez sur <b class="app">Journal</b>, puis
+      sur <b class="app">Copier</b>, et collez le journal dans un signalement sur le
+      <a href="https://github.com/0intro/sendfpl/issues">suivi des tickets</a>.</dd>
+
+  <dt><b class="app">Ceci est une archive zip. Décompressez-la d'abord, ou exportez la route dans un
+      seul fichier, un .fpl Garmin par exemple.</b></dt>
+  <dd>Le choix <b>Tous</b> de SDVFR Next produit une archive zip&#160;: exportez plutôt en
+      <b>FPL</b>.</dd>
+</dl>
+
+<h2 id="safety">Avant de voler</h2>
+<p>SendFPL n'est pas un équipement avionique certifié. Le navigateur garde le plan importé en
+prévisualisation. Vérifiez-y chaque point de cheminement avant de l'accepter. Le commandant de bord
+est responsable du plan suivi.</p>
+
+<p class="small muted">SendFPL est un projet indépendant de David du Colombier, sans lien avec
+Garmin Ltd. ni approuvé par cette société. Garmin, Connext, Flight Stream, GPS 175, GNC 355, GNX 375
+et GTN sont des marques de Garmin Ltd. SkyDemon est une marque de Divelements Limited. SD-VFR est
+une marque de SkyDreamSoft. Google Play est une marque de Google LLC. Les noms de produits servent
+uniquement à indiquer la compatibilité.</p>
+
+<footer>
+  <p class="links"><a href="./">SendFPL</a>
+     <a href="privacy.html" hreflang="en">Politique de confidentialité</a>
+     <a href="https://github.com/0intro/sendfpl">Code source sur GitHub</a>
+     <a href="https://github.com/0intro/sendfpl/issues">Signaler un problème</a></p>
+</footer>
+
+</body>
+</html>

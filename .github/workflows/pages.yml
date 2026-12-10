@@ -1,10 +1,11 @@
-# Publishes www/ at https://0intro.github.io/sendfpl/, which is where the privacy policy the store
-# listing points at is served from. The published surface is exactly www/, enforced by the `path:`
-# below rather than by a convention about where files sit.
+# Publishes www/ at https://sendfpl.net/, which is where the privacy policy the store listing points
+# at is served from. The published surface is exactly www/, enforced by the `path:` below rather
+# than by a convention about where files sit.
 #
 # Setup, done once: Settings > Pages > Source must be "GitHub Actions", not "Deploy from a branch",
-# or actions/deploy-pages fails with "Pages site not found". Renaming this repository moves the
-# URL, which is written into the store listing.
+# or actions/deploy-pages fails with "Pages site not found". Settings > Pages > Custom domain holds
+# sendfpl.net, with Enforce HTTPS: an Actions deployment takes its domain from there, and
+# 0intro.github.io/sendfpl/ answers with a redirect to it.
 
 name: Pages
 

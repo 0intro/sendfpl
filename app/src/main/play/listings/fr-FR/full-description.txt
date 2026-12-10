@@ -15,7 +15,7 @@ FONCTIONNALITÉS
 - La chaîne de route exacte s'affiche avant l'envoi, avec sa taille.
 - Suivez à l'écran l'échange avec le navigateur, paquet par paquet.
 
-Ouvrez un fichier comme bon vous semble : « Ouvrir avec » depuis n'importe quel gestionnaire de fichiers, un partage depuis l'application qui le contient, une pièce jointe, ou l'icône de dossier du champ de route. Une route collée, ou partagée en texte brut, fonctionne aussi.
+Ouvrez un fichier comme bon vous semble : « Ouvrir avec » depuis n'importe quel gestionnaire de fichiers, un partage depuis l'application qui le contient, une pièce jointe, ou l'icône de fichier du champ de route. Une route collée, ou partagée en texte brut, fonctionne aussi.
 
 TESTÉ AVEC
 
@@ -52,6 +52,6 @@ SendFPL n'est pas un équipement avionique certifié. Le navigateur garde le pla
 SendFPL est libre et gratuit, sous licence MIT.
 
 Code source : https://github.com/0intro/sendfpl
-Politique de confidentialité : https://0intro.github.io/sendfpl/privacy.html
+Politique de confidentialité : https://sendfpl.net/privacy.html
 
 Projet indépendant, sans lien avec Garmin Ltd. ou ses filiales, qui ne l'ont ni approuvé ni parrainé. Garmin, GNC 355, GNX 375, GPS 175 et GTN sont des marques de Garmin Ltd. SkyDemon est une marque de Divelements Limited. SD-VFR est une marque de SkyDreamSoft. Les noms de produits servent uniquement à indiquer la compatibilité.
