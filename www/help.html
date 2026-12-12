@@ -171,17 +171,20 @@ aerodrome, type <code>LFPK</code> in place of <code>LFPKC,N48502E003009</code>.<
   <li>With the route planned, tap <b>Route</b> in the toolbar, then <b>Share</b>. In flight, tap the
       round menu button, then <b>Route</b>, then <b>Share</b>.</li>
   <li>On Android, choose SendFPL among the apps Android offers.</li>
-  <li>On an iPhone or iPad, tap <b>Save to Files</b> and choose a folder. Then, in SendFPL, tap the
-      file icon of the route box and open the <code>.fpl</code> SkyDemon saved there, or, from iOS
-      26, in Files, touch and hold the <code>.fpl</code>, then tap <b>Open With</b>, then
-      SendFPL.</li>
+  <li>On an iPhone or iPad, choose SendFPL among the apps iOS offers: SendFPL then gets each point's
+      position alone. For the identifiers, tap <b>Save to Files</b> instead and choose a folder.
+      Then, in SendFPL, tap the file icon of the route box and open the <code>.fpl</code> SkyDemon
+      saved there, or, from iOS 26, in Files, touch and hold the <code>.fpl</code>, then tap <b>Open
+      With</b>, then SendFPL.</li>
 </ol>
 <p>SkyDemon shares the route in five formats, with its pilot log and briefings. On Android, SendFPL
-reads the route from its Garmin <code>.fpl</code>. On an iPhone, the share sheet hands SendFPL one
-of these files at most, and SkyDemon's own <code>.flightplan</code> gives positions alone, hence the
-<code>.fpl</code> from Files, which keeps the identifiers. Either way, SendFPL leaves out the
-alternate SkyDemon adds after the destination. For a trip with a landing on the way, tap the magenta
-line of the part to send first: SkyDemon's files carry that part alone.</p>
+reads the route from its Garmin <code>.fpl</code>. On an iPhone, the share sheet hands an app the
+<code>.flightplan</code> alone, SkyDemon's own format, which gives positions without their
+identifiers: SendFPL says so under the box, a GPS 175 gets each point under the name WPT1 and up,
+and a GTN stores each as a user waypoint. The <code>.fpl</code> from Files keeps the identifiers.
+Either way, SendFPL leaves out the alternate SkyDemon adds after the destination. For a trip with a
+landing on the way, tap the magenta line of the part to send first: SkyDemon's files carry that part
+alone.</p>
 <p>From Lognes via the MLN VOR to a strip near Ozoir-la-Ferrière with no ICAO code, with LFPM as
 the alternate, the route box reads <code>LFPL MLN MISC1,N48458E002403</code>, 69 bytes for a GPS
 175: the aerodrome by its ICAO code, the VOR by its identifier, the strip by SkyDemon's name and its

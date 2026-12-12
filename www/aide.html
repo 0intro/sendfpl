@@ -189,18 +189,22 @@ place de <code>LFPKC,N48502E003009</code>.</p>
       <b>Partager</b>. En vol, appuyez sur le bouton de menu rond, puis sur <b>Route</b> et sur
       <b>Partager</b>.</li>
   <li>Sur Android, choisissez SendFPL parmi les applications que propose Android.</li>
-  <li>Sur un iPhone ou un iPad, appuyez sur <b>Enregistrer dans Fichiers</b> et choisissez un
-      dossier. Puis, dans SendFPL, appuyez sur l'icône de fichier du champ de route et ouvrez le
-      <code>.fpl</code> que SkyDemon y a enregistré, ou, à partir d'iOS 26, dans Fichiers, appuyez
-      longuement sur le <code>.fpl</code>, puis sur <b>Ouvrir avec</b> et sur SendFPL.</li>
+  <li>Sur un iPhone ou un iPad, choisissez SendFPL parmi les applications que propose iOS&#160;:
+      SendFPL ne reçoit alors que la position de chaque point. Pour avoir les identifiants, appuyez
+      plutôt sur <b>Enregistrer dans Fichiers</b> et choisissez un dossier. Puis, dans SendFPL,
+      appuyez sur l'icône de fichier du champ de route et ouvrez le <code>.fpl</code> que SkyDemon y
+      a enregistré, ou, à partir d'iOS 26, dans Fichiers, appuyez longuement sur le
+      <code>.fpl</code>, puis sur <b>Ouvrir avec</b> et sur SendFPL.</li>
 </ol>
 <p>SkyDemon partage la route en cinq formats, avec le log de nav et les briefings. Sur Android,
-SendFPL lit la route dans son <code>.fpl</code> Garmin. Sur iPhone, la feuille de partage remet au
-plus un de ces fichiers à SendFPL, et le <code>.flightplan</code> propre à SkyDemon ne donne que des
-positions&#160;: d'où le <code>.fpl</code> ouvert depuis Fichiers, qui garde les identifiants. Dans
-les deux cas, SendFPL laisse de côté le terrain de dégagement que SkyDemon ajoute après la
-destination. Pour un voyage avec escale, appuyez d'abord sur la ligne magenta de l'étape à
-envoyer&#160;: les fichiers de SkyDemon ne portent que cette étape.</p>
+SendFPL lit la route dans son <code>.fpl</code> Garmin. Sur iPhone, la feuille de partage ne remet à
+une application que le <code>.flightplan</code>, le format propre à SkyDemon, qui donne les
+positions sans leurs identifiants&#160;: SendFPL le signale sous le champ, un GPS 175 reçoit chaque
+point sous le nom WPT1, WPT2 et ainsi de suite, et un GTN enregistre chacun comme point utilisateur.
+Le <code>.fpl</code> ouvert depuis Fichiers garde les identifiants. Dans les deux cas, SendFPL
+laisse de côté le terrain de dégagement que SkyDemon ajoute après la destination. Pour un voyage
+avec escale, appuyez d'abord sur la ligne magenta de l'étape à envoyer&#160;: les fichiers de
+SkyDemon ne portent que cette étape.</p>
 <p>De Lognes à un terrain sans code OACI près d'Ozoir-la-Ferrière, via le VOR MLN, avec LFPM en
 dégagement, le champ de route affiche <code>LFPL MLN MISC1,N48458E002403</code>, soit 69 octets pour
 un GPS 175&#160;: l'aérodrome par son code OACI, le VOR par son identifiant, et le terrain par le

@@ -61,7 +61,9 @@ another app. SendFPL reads six formats:
 | `.gfp` | SkyDemon, Garmin's GTN trainers, Little Navmap |
 
 SkyDemon's `.flightplan` gives positions alone, and SendFPL says so under the
-route box. On an iPhone, open it with the file icon.
+route box. On an iPhone, SkyDemon's share hands SendFPL that file alone: for the
+identifiers, save the share to Files and open its `.fpl` with the file icon, or,
+from iOS 26, with Files' Open With.
 
 Another app hands SendFPL a route as a share on Android, and as a link on iOS:
 `sendfpl://send?route=LFPL%20CLM%20LFQB`.

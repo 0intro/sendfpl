@@ -57,17 +57,6 @@ class ManifestTest {
         for (type in types(SEND_MULTIPLE)) assertFalse(type, type.startsWith("text/"))
     }
 
-    /**
-     * The iPhone app leaves SkyDemon's `.flightplan` to the file icon. SkyDemon's share offers ten
-     * files and hands the app one of them, and the `.flightplan`, the first, gives positions alone
-     * where the `.fpl` names each point.
-     */
-    @Test
-    fun `the iPhone app leaves SkyDemon's flightplan to the file icon`() {
-        val plist = File(INFO_PLIST).readText()
-        assertFalse("$INFO_PLIST names SkyDemon's .flightplan", "flightplan" in plist)
-    }
-
     /** The iPhone app's Info.plist: its top dictionary's values by key. */
     private val plist: Map<String, Element> = run {
         val factory = DocumentBuilderFactory.newInstance().apply {
@@ -94,6 +83,10 @@ class ManifestTest {
                 strings(d["UTTypeTagSpecification"]?.let(::dict)?.get("public.filename-extension"))
         }
 
+    /** The types the iPhone app's document types open. */
+    private val opened: List<String> = plist["CFBundleDocumentTypes"]?.children().orEmpty()
+        .flatMap { strings(dict(it)["LSItemContentTypes"]) }
+
     /** Files' Open With lists only the apps that open a file where it lies. */
     @Test
     fun `the iPhone app opens files in place`() {
@@ -103,8 +96,6 @@ class ManifestTest {
     /** Each type the iPhone app opens is one it imports, so it resolves where no other app names it. */
     @Test
     fun `the iPhone app imports each type it opens`() {
-        val opened = plist["CFBundleDocumentTypes"]?.children().orEmpty()
-            .flatMap { strings(dict(it)["LSItemContentTypes"]) }
         assertTrue(opened.isNotEmpty())
         for (type in opened) assertTrue("$INFO_PLIST opens $type, which it does not import", type in imported)
     }
@@ -112,7 +103,9 @@ class ManifestTest {
     /**
      * iOS gives a file name extension one type, the same for every app. A type of the app's own for
      * `.gpx` would hide `.gpx` files from the apps that open `com.topografix.gpx`, SkyDemon among
-     * them, so for a format other apps open, the app imports the name they use.
+     * them, so for a format other apps open, the app opens and imports the name they use: for
+     * SkyDemon's `.flightplan`, the one SkyDemon exports, under which SkyDemon's share offers apps
+     * its route.
      */
     @Test
     fun `the iPhone app names a shared format as other apps do`() {
@@ -121,9 +114,11 @@ class ManifestTest {
             "gpx" to "com.topografix.gpx",
             "kml" to "com.google.earth.kml",
             "pln" to "com.microsoft.flightsimulator.pln",
+            "flightplan" to "aero.skydemon.flightplanfile",
         )
         for ((ext, type) in shared) {
             assertEquals("$INFO_PLIST's types for .$ext", setOf(type), imported.filterValues { ext in it }.keys)
+            assertTrue("$INFO_PLIST opens no $type", type in opened)
         }
     }
 }
