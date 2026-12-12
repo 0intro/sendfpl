@@ -38,7 +38,7 @@
 			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
-				<string>app.sendfpl.fpl</string>
+				<string>com.garmin.fpl</string>
 			</array>
 		</dict>
 		<dict>
@@ -51,7 +51,6 @@
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>com.topografix.gpx</string>
-				<string>app.sendfpl.gpx</string>
 			</array>
 		</dict>
 		<dict>
@@ -64,7 +63,6 @@
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>com.google.earth.kml</string>
-				<string>app.sendfpl.kml</string>
 			</array>
 		</dict>
 		<dict>
@@ -76,7 +74,7 @@
 			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
-				<string>app.sendfpl.pln</string>
+				<string>com.microsoft.flightsimulator.pln</string>
 			</array>
 		</dict>
 		<dict>
@@ -132,7 +130,7 @@
 	<array>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>app.sendfpl.fpl</string>
+			<string>com.garmin.fpl</string>
 			<key>UTTypeDescription</key>
 			<string>Garmin flight plan</string>
 			<key>UTTypeConformsTo</key>
@@ -149,9 +147,9 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>app.sendfpl.gpx</string>
+			<string>com.topografix.gpx</string>
 			<key>UTTypeDescription</key>
-			<string>GPX route</string>
+			<string>GPS Exchange Format (GPX)</string>
 			<key>UTTypeConformsTo</key>
 			<array>
 				<string>public.xml</string>
@@ -162,13 +160,17 @@
 				<array>
 					<string>gpx</string>
 				</array>
+				<key>public.mime-type</key>
+				<array>
+					<string>application/gpx+xml</string>
+				</array>
 			</dict>
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>app.sendfpl.kml</string>
+			<string>com.google.earth.kml</string>
 			<key>UTTypeDescription</key>
-			<string>KML route</string>
+			<string>Keyhole Markup Language (KML)</string>
 			<key>UTTypeConformsTo</key>
 			<array>
 				<string>public.xml</string>
@@ -179,11 +181,15 @@
 				<array>
 					<string>kml</string>
 				</array>
+				<key>public.mime-type</key>
+				<array>
+					<string>application/vnd.google-earth.kml+xml</string>
+				</array>
 			</dict>
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>app.sendfpl.pln</string>
+			<string>com.microsoft.flightsimulator.pln</string>
 			<key>UTTypeDescription</key>
 			<string>Flight simulator plan</string>
 			<key>UTTypeConformsTo</key>
