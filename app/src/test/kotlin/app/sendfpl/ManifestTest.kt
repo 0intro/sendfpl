@@ -94,6 +94,12 @@ class ManifestTest {
                 strings(d["UTTypeTagSpecification"]?.let(::dict)?.get("public.filename-extension"))
         }
 
+    /** Files' Open With lists only the apps that open a file where it lies. */
+    @Test
+    fun `the iPhone app opens files in place`() {
+        assertEquals("true", plist["LSSupportsOpeningDocumentsInPlace"]?.tagName)
+    }
+
     /** Each type the iPhone app opens is one it imports, so it resolves where no other app names it. */
     @Test
     fun `the iPhone app imports each type it opens`() {

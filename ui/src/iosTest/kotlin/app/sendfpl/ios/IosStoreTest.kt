@@ -10,11 +10,13 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
+import platform.Foundation.NSCachesDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSString
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSURL
 import platform.Foundation.NSUTF8StringEncoding
+import platform.Foundation.NSUserDomainMask
 import platform.Foundation.create
 import platform.Foundation.writeToURL
 
@@ -68,6 +70,27 @@ class IosStoreTest {
         val left = share.filter { NSFileManager.defaultManager.fileExistsAtPath(it.path!!) }
         assertTrue(left.isEmpty(), "copies left: $left")
         assertFailsWith<UnopenableFileException> { takeShare(share, 32) }
+    }
+
+    /** A file Files opens in place is read where it lies and left there. */
+    @Test
+    fun `a share leaves a file opened in place`() {
+        val fm = NSFileManager.defaultManager
+        val caches = fm.URLsForDirectory(NSCachesDirectory, NSUserDomainMask).first() as NSURL
+        fm.createDirectoryAtURL(
+            caches, withIntermediateDirectories = true, attributes = null, error = null,
+        )
+        val url = caches.URLByAppendingPathComponent("sendfpl-in-place.fpl")!!
+        val written = NSString.create(string = "FPN/RI:F:LFPL:F:LFPK")
+            .writeToURL(url, atomically = true, encoding = NSUTF8StringEncoding, error = null)
+        assertTrue(written, "could not write ${url.path}")
+        try {
+            val read = takeShare(listOf(url), 32)
+            assertEquals(listOf("sendfpl-in-place.fpl"), read.map { it.first })
+            assertTrue(fm.fileExistsAtPath(url.path!!), "the file opened in place is gone")
+        } finally {
+            fm.removeItemAtURL(url, null)
+        }
     }
 
     /** A route file that does not open is passed over for the next. */

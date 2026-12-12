@@ -118,9 +118,9 @@ class DemoStore : Store {
 }
 
 /**
- * At most [limit] bytes of the file at [url], which a picker or another app handed over. A longer
- * file is refused, as the Android app's readAtMost refuses it, rather than cut into half a
- * document.
+ * At most [limit] bytes of the file at [url], which a picker or another app handed over, or Files
+ * opened in place. A longer file is refused, as the Android app's readAtMost refuses it, rather
+ * than cut into half a document.
  */
 @OptIn(ExperimentalForeignApi::class)
 internal fun readAtMost(url: NSURL, limit: Int): ByteArray {
@@ -173,7 +173,7 @@ internal fun takeShare(urls: List<NSURL>, limit: Int): List<Pair<String?, ByteAr
 /**
  * Delete [url] where it is a copy made for the app: iOS copies a file another app opens in this
  * one into Documents/Inbox, which backups carry, and the picker copies a pick into the temporary
- * directory.
+ * directory. A file Files opens in place stays where it is.
  */
 @OptIn(ExperimentalForeignApi::class)
 private fun discard(url: NSURL) {
