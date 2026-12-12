@@ -243,12 +243,13 @@ private fun Disclaimer() {
 
 /**
  * Why a route from SkyDemon's own `.flightplan` is positions alone, and which file names its
- * points: the `.fpl` SkyDemon exports for the same route. See `ParsedRoute.fromSkyDemonFlightplan`.
+ * points: the `.fpl` SkyDemon exports for the same route, reached as this platform reaches it
+ * ([skyDemonNote]). See `ParsedRoute.fromSkyDemonFlightplan`.
  */
 @Composable
 private fun SkyDemonNote() {
     Text(
-        stringResource(Res.string.route_skydemon_positions),
+        stringResource(skyDemonNote),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

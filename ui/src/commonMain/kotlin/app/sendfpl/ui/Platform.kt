@@ -27,3 +27,9 @@ internal expect val storedCredentialNote: StringResource
 
 /** What a send says of a navigator it cannot reach, in this platform's word for pairing. */
 internal expect val unreachableMessage: StringResource
+
+/**
+ * What the route box says under a route of positions from SkyDemon's `.flightplan`: how this
+ * platform reaches the `.fpl` that names each point.
+ */
+internal expect val skyDemonNote: StringResource

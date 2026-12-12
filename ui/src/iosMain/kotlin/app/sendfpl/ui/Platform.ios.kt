@@ -7,6 +7,7 @@ import androidx.compose.ui.platform.ClipEntry
 import app.sendfpl.ui.resources.Res
 import app.sendfpl.ui.resources.about_privacy_body_ios
 import app.sendfpl.ui.resources.credential_stored_note_ios
+import app.sendfpl.ui.resources.route_skydemon_positions_ios
 import app.sendfpl.ui.resources.transfer_unreachable_ios
 import org.jetbrains.compose.resources.StringResource
 import platform.Foundation.NSLocale
@@ -44,3 +45,5 @@ internal actual val privacyBody: StringResource get() = Res.string.about_privacy
 internal actual val storedCredentialNote: StringResource get() = Res.string.credential_stored_note_ios
 
 internal actual val unreachableMessage: StringResource get() = Res.string.transfer_unreachable_ios
+
+internal actual val skyDemonNote: StringResource get() = Res.string.route_skydemon_positions_ios
