@@ -405,6 +405,7 @@ class MainViewModel(app: Application, saved: SavedStateHandle) : AndroidViewMode
     fun importRouteFiles(uris: List<Uri>) {
         controller.importFiles {
             val names = uris.map(::displayName)
+            controller.opened(names)
             val files = RouteImporter.routeFiles(names).mapNotNull { i ->
                 read(uris[i])?.let { names[i] to it }
             }

@@ -109,13 +109,15 @@ private object App {
      * second after its last file. Its import starts at its first file, which turns Send off, or
      * once a transfer in progress ends, rather than change the route under it. The files are read,
      * and every copy made for the app deleted, in a coroutine of their own: another import or an
-     * edit can cancel the import before it reads them.
+     * edit can cancel the import before it reads them. The log names them once the share closes,
+     * even after an edit has cancelled their import.
      */
     val opened = Batcher<NSURL>(scope, 500.milliseconds) { batch ->
         val share = scope.async(Dispatchers.IO) { takeShare(batch.await(), ROUTE_FILE_LIMIT) }
         scope.launch {
             controller.state.first { !it.busy }
             controller.importFiles { share.await() }
+            controller.opened(batch.await().map { it.lastPathComponent })
         }
     }
 
@@ -242,6 +244,7 @@ private fun pick(onPicked: (NSURL) -> Unit) {
 
 private fun pickRouteFile() {
     pick { url ->
+        App.controller.opened(listOf(url.lastPathComponent))
         App.controller.importFile { url.lastPathComponent to takeAtMost(url, ROUTE_FILE_LIMIT) }
     }
 }

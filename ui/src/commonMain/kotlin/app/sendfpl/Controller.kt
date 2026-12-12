@@ -297,6 +297,23 @@ class Controller(
         }
     }
 
+    /**
+     * Log the files a pick, an open or a share hands the app, before any is read. The log on screen
+     * names them. The platform's log gives their number and, for each, the route format its name
+     * ends in, or `?` for any other name, which can be a place: `St.Tropez`. A file without a name
+     * shows as `?` on screen too. A share of streams the app cannot read hands it none.
+     */
+    fun opened(names: List<String?>) {
+        if (names.isEmpty()) {
+            log("opened 0 files")
+            return
+        }
+        val count = if (names.size == 1) "1 file" else "${names.size} files"
+        val shown = names.joinToString(", ") { it ?: "?" }
+        val kinds = names.joinToString(" ") { RouteImporter.extension(it) ?: "?" }
+        log("opened $count: $shown", "opened $count: $kinds")
+    }
+
     /** Make [block] the import in flight, [RouteState.importing] set until the last one ends. */
     private fun launchImport(block: suspend () -> Unit) {
         importJob?.cancel()

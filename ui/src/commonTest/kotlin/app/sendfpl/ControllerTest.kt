@@ -203,6 +203,29 @@ class ControllerTest {
         assertEquals("cancelled", end.log.last())
     }
 
+    /** The log names the files a share brings, and the platform's log their extensions alone. */
+    @Test
+    fun `the log names the files a share brings`() = runTest {
+        val traced = mutableListOf<String>()
+        val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+        val c = Controller(scope, Dispatchers.Default, MemoryStore()) { traced += it }
+        c.opened(listOf("Lognes - Troyes.flightplan", "Lognes - Troyes.FPL", "Pilot Log", null))
+        assertEquals(
+            listOf("opened 4 files: Lognes - Troyes.flightplan, Lognes - Troyes.FPL, Pilot Log, ?"),
+            c.state.value.log,
+        )
+        assertEquals(listOf("opened 4 files: .flightplan .fpl ? ?"), traced)
+        c.opened(listOf("route.gfp"))
+        assertEquals("opened 1 file: route.gfp", c.state.value.log.last())
+        c.opened(emptyList())
+        assertEquals("opened 0 files", c.state.value.log.last())
+        assertEquals("opened 0 files", traced.last())
+        c.opened(listOf("Nice to St. Tropez", "Plan v1.2 final", "route.gfp"))
+        assertEquals("opened 3 files: ? ? .gfp", traced.last())
+        c.opened(listOf("St.Tropez", "LFPL.LFPK", "Pilot Log.html", "Lognes.GPX"))
+        assertEquals("opened 4 files: ? ? ? .gpx", traced.last())
+    }
+
     @Test
     fun `an imported file shows its identifiers and its preview`() = runTest {
         val c = controller()

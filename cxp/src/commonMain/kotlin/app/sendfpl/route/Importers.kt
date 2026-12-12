@@ -96,8 +96,8 @@ object RouteImporter {
         return if (i < 0) parsers.size else i
     }
 
-    /** [fileName]'s extension among [parsers]', or null for any other. */
-    private fun extension(fileName: String?): String? = parsers.getOrNull(order(fileName))?.first
+    /** [fileName]'s extension among the formats the importer reads, such as `.fpl`, or null. */
+    fun extension(fileName: String?): String? = parsers.getOrNull(order(fileName))?.first
 
     /**
      * The parser of each file name extension, in the order a share of several files prefers them.
