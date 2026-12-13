@@ -1,1 +1,3 @@
 The protocol log now names each file the app receives, picked with the file icon, opened from a file manager or shared from another app, and the Log button shows as soon as a file is opened.
+
+A sendfpl link now opens the app with its route, as on the iPhone.

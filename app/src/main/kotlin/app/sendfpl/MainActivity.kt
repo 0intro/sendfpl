@@ -191,7 +191,11 @@ private fun App(vm: MainViewModel, intent: Intent?, onIntentConsumed: () -> Unit
                 IntentCompat.getParcelableArrayListExtra(i, Intent.EXTRA_STREAM, Uri::class.java)
                     .orEmpty().filterIsInstance<Uri>().mapNotNull(::readable),
             )
-            Intent.ACTION_VIEW -> i.data?.let(::readable)?.let(vm::importRouteFile)
+            Intent.ACTION_VIEW -> {
+                val data = i.data
+                if (data?.scheme == "sendfpl") vm.controller.acceptLink(data.toString())
+                else data?.let(::readable)?.let(vm::importRouteFile)
+            }
         }
         // A route arriving is shown, not left behind the About page.
         when (i.action) {

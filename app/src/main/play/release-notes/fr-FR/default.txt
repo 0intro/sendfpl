@@ -1,1 +1,3 @@
 Le journal du protocole nomme désormais chaque fichier que reçoit l'application, qu'il soit choisi avec l'icône de fichier, ouvert depuis un gestionnaire de fichiers ou partagé depuis une autre application, et le bouton Journal apparaît dès qu'un fichier est ouvert.
+
+Un lien sendfpl ouvre désormais l'application avec sa route, comme sur iPhone.

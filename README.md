@@ -65,8 +65,8 @@ route box. On an iPhone, SkyDemon's share hands SendFPL that file alone: for the
 identifiers, save the share to Files and open its `.fpl` with the file icon, or,
 from iOS 26, with Files' Open With.
 
-Another app hands SendFPL a route as a share on Android, and as a link on iOS:
-`sendfpl://send?route=LFPL%20CLM%20LFQB`.
+Another app hands SendFPL a route as a link, on Android and iOS alike,
+`sendfpl://send?route=LFPL%20CLM%20LFQB`, and on Android as shared text too.
 
 ## Building
 

@@ -257,6 +257,14 @@ class Controller(
         setRoute(text.trim())
     }
 
+    /**
+     * A `sendfpl:` link, which both apps open: `sendfpl://send?route=LFPL%20CLM%20LFQB` puts the
+     * route [linkRoute] reads in the box, as shared text does, when the link has one.
+     */
+    fun acceptLink(link: String) {
+        linkRoute(link)?.let(::acceptSharedText)
+    }
+
     /** The route box and its file's positions, for a platform to save. */
     fun savedRoute() = SavedRoute(
         _state.value.routeText,

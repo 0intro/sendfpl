@@ -52,6 +52,15 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
 
+            <!-- A route as a link, which the iPhone app opens too:
+                 sendfpl://send?route=LFPL%20CLM%20LFQB. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="sendfpl" />
+            </intent-filter>
+
             <!-- A route shared as a file, as a mail app shares an attachment. The platform matches
                  a SEND on its type alone, never on the stream's URI. -->
             <intent-filter>

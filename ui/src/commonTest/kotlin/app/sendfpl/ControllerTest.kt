@@ -226,6 +226,16 @@ class ControllerTest {
         assertEquals("opened 4 files: ? ? ? .gpx", traced.last())
     }
 
+    /** A link puts its route in the box, and a bare link keeps the box as it was. */
+    @Test
+    fun `a link puts its route in the box`() = runTest {
+        val c = controller()
+        c.acceptLink("sendfpl://send?route=LFPL+CLM%20LFQB")
+        assertEquals("LFPL CLM LFQB", c.state.value.routeText)
+        c.acceptLink("sendfpl://send")
+        assertEquals("LFPL CLM LFQB", c.state.value.routeText)
+    }
+
     @Test
     fun `an imported file shows its identifiers and its preview`() = runTest {
         val c = controller()

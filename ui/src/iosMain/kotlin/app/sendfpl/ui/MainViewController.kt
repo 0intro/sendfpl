@@ -72,8 +72,6 @@ import platform.Foundation.NSLog
 import platform.Foundation.NSProcessInfo
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSURL
-import platform.Foundation.NSURLComponents
-import platform.Foundation.NSURLQueryItem
 import platform.Foundation.create
 import platform.Foundation.currentLocale
 import platform.Foundation.dateWithTimeIntervalSince1970
@@ -176,11 +174,7 @@ fun openUrl(url: NSURL) {
     App.scope.launch {
         App.controller.state.first { !it.busy }
         if (url.scheme != "sendfpl") return@launch
-        // A URL the parser refuses is a nil Kotlin/Native throws for.
-        val items = runCatching { NSURLComponents(url, resolvingAgainstBaseURL = false).queryItems }
-            .getOrNull()
-        val route = items?.filterIsInstance<NSURLQueryItem>()?.firstOrNull { it.name == "route" }?.value
-        route?.let(App.controller::acceptSharedText)
+        url.absoluteString?.let(App.controller::acceptLink)
     }
 }
 

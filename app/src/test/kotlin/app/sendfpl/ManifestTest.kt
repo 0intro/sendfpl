@@ -1,5 +1,6 @@
 package app.sendfpl
 
+import app.sendfpl.route.RouteImporter
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 import org.junit.Assert.assertEquals
@@ -13,6 +14,8 @@ private const val INFO_PLIST = "../ios/SendFPL/Info.plist"
 private const val ANDROID_NS = "http://schemas.android.com/apk/res/android"
 private const val SEND = "android.intent.action.SEND"
 private const val SEND_MULTIPLE = "android.intent.action.SEND_MULTIPLE"
+private const val VIEW = "android.intent.action.VIEW"
+private const val BROWSABLE = "android.intent.category.BROWSABLE"
 
 /** Which shares offer the app, read off the manifest and the iPhone app's Info.plist. */
 class ManifestTest {
@@ -86,6 +89,29 @@ class ManifestTest {
     /** The types the iPhone app's document types open. */
     private val opened: List<String> = plist["CFBundleDocumentTypes"]?.children().orEmpty()
         .flatMap { strings(dict(it)["LSItemContentTypes"]) }
+
+    /** A sendfpl: link opens either app, from another app or a web page. */
+    @Test
+    fun `both apps open a sendfpl link`() {
+        fun Element.names(tag: String) = elements(tag).map { it.getAttributeNS(ANDROID_NS, "name") }
+        val android = filters.filter { VIEW in it.names("action") && BROWSABLE in it.names("category") }
+            .flatMap { f -> f.elements("data").map { it.getAttributeNS(ANDROID_NS, "scheme") } }
+        assertTrue("$MANIFEST opens no sendfpl: link", "sendfpl" in android)
+        val ios = plist["CFBundleURLTypes"]?.children().orEmpty().flatMap { strings(dict(it)["CFBundleURLSchemes"]) }
+        assertTrue("$INFO_PLIST opens no sendfpl: link", "sendfpl" in ios)
+    }
+
+    /** Both apps open the same route files, each in a format the importer knows by its name. */
+    @Test
+    fun `both apps open the same route files`() {
+        val android = filters.flatMap { f -> f.elements("data").map { it.getAttributeNS(ANDROID_NS, "pathPattern") } }
+            .filter { it.isNotEmpty() }
+            .map { it.substringAfterLast('.').lowercase() }
+            .toSet()
+        val ios = opened.flatMap { imported[it].orEmpty() }.toSet()
+        assertEquals("the extensions of $MANIFEST and $INFO_PLIST", android, ios)
+        for (ext in android) assertEquals(".$ext", RouteImporter.extension("route.$ext"))
+    }
 
     /** Files' Open With lists only the apps that open a file where it lies. */
     @Test
