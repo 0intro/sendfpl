@@ -118,6 +118,24 @@ final class SendFPLUITests: XCTestCase {
         app.terminate()
     }
 
+    /// French on a phone set to French first, whatever its region, and English on any other, French
+    /// second included, as on Android.
+    func testFrenchOnlyOnAFrenchPhone() throws {
+        let phones: [(name: String, preferred: String, locale: String, words: Words)] = [
+            ("de-fr", "(de-DE, fr-FR)", "de_DE", languages[0]),
+            ("en-fr", "(en-FR, fr-FR)", "en_FR", languages[0]),
+            ("fr-ca", "(fr-CA, en-CA)", "fr_CA", languages[1]),
+        ]
+        for p in phones {
+            let app = launch(p.words, preferred: p.preferred, locale: p.locale)
+            XCTAssertTrue(app.buttons[p.words.send].waitForExistence(timeout: 10),
+                          "\(p.preferred): no \(p.words.send) button")
+            XCTAssertTrue(app.buttons[p.words.about].exists, "\(p.preferred): no \(p.words.about) button")
+            shot(app, "language-\(p.name)")
+            app.terminate()
+        }
+    }
+
     /// A launch as a pilot's or App Review's, without -demo: About's button lists the navigator in
     /// memory and aims Send at it. Send needs a credential, and CI's keychain starts empty, so the
     /// -demo tests do the sending.
@@ -212,11 +230,15 @@ final class SendFPLUITests: XCTestCase {
         return element.exists && element.isHittable
     }
 
-    /// The app in the language of `w`, with -demo unless `demo` is false, and with `pick` as what a
-    /// pick returns: the app writes it where the system's picker leaves its copies.
-    private func launch(_ w: Words, demo: Bool = true, pick: (name: String, data: Data)? = nil) -> XCUIApplication {
+    /// The app on a phone set to the language of `w`, or to the languages `preferred` lists as
+    /// -AppleLanguages takes them, in the region of `locale`, with -demo unless `demo` is false,
+    /// and with `pick` as what a pick returns: the app writes it where the system's picker leaves
+    /// its copies.
+    private func launch(_ w: Words, demo: Bool = true, pick: (name: String, data: Data)? = nil,
+                        preferred: String? = nil, locale: String? = nil) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = (demo ? ["-demo"] : []) + ["-AppleLanguages", "(\(w.language))", "-AppleLocale", w.locale]
+        app.launchArguments = (demo ? ["-demo"] : [])
+            + ["-AppleLanguages", preferred ?? "(\(w.language))", "-AppleLocale", locale ?? w.locale]
         if let pick = pick {
             app.launchArguments += ["-pick", pick.name]
             app.launchEnvironment["SENDFPL_PICK"] = pick.data.base64EncodedString()

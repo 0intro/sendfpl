@@ -1,5 +1,6 @@
 package app.sendfpl
 
+import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
@@ -7,6 +8,7 @@ import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
 import android.os.LocaleList
@@ -43,6 +45,8 @@ import app.sendfpl.ui.HomeScreen
 import app.sendfpl.ui.LogSheet
 import app.sendfpl.ui.SendFplTheme
 import app.sendfpl.ui.SetupSheet
+import app.sendfpl.ui.appLocale
+import java.util.Locale
 import kotlinx.coroutines.flow.first
 
 class MainActivity : ComponentActivity() {
@@ -72,6 +76,22 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * French on a phone set to French first and English on any other, as on the iPhone, from
+     * [appLocale] of the first of the phone's languages, which the default locale list holds in
+     * the phone's order. Compose's strings read that list, and LocalLocale the activity's
+     * configuration, whose list Android would start with the first language this APK has strings
+     * for: French on a phone set to Luxembourgish, then French. Play installs the resources of each
+     * of the phone's languages, and English is the base, so either locale has its resources.
+     */
+    @SuppressLint("AppBundleLocaleChanges")
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        val app = LocaleList(Locale.forLanguageTag(appLocale(LocaleList.getDefault()[0]?.toLanguageTag())))
+        LocaleList.setDefault(app)
+        applyOverrideConfiguration(Configuration().apply { setLocales(app) })
+    }
+
     @OptIn(ExperimentalFoundationApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         // Smart selection pairs the word a long press selected with the text as it stands when
@@ -80,10 +100,6 @@ class MainActivity : ComponentActivity() {
         ComposeFoundationFlags.isSmartSelectionEnabled = false
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        // Compose resources pick their strings by the first of the default locale list, which keeps
-        // the system's order, where Android puts first the language this APK has strings for:
-        // French for a phone set to Luxembourgish, then French. The list takes Android's order.
-        LocaleList.setDefault(resources.configuration.locales)
         val saved = savedInstanceState
             ?.let { BundleCompat.getParcelable(it, UNREAD, Intent::class.java) }
         current = unread(savedInstanceState != null, saved, intent, intent.flags)

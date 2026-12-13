@@ -67,13 +67,11 @@ import platform.Foundation.NSCalendarUnitYear
 import platform.Foundation.NSData
 import platform.Foundation.NSDate
 import platform.Foundation.NSDateFormatter
-import platform.Foundation.NSLocale
 import platform.Foundation.NSLog
 import platform.Foundation.NSProcessInfo
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSURL
 import platform.Foundation.create
-import platform.Foundation.currentLocale
 import platform.Foundation.dateWithTimeIntervalSince1970
 import platform.Foundation.writeToURL
 import platform.UIKit.UIApplication
@@ -415,8 +413,8 @@ private fun NavigatorRow(
 }
 
 /**
- * When the navigator last took a plan: today, yesterday, or a date in the pattern the locale gives
- * for day and abbreviated month, with the year only outside the current one, as on Android.
+ * When the navigator last took a plan: today, yesterday, or a date in the pattern the app's locale
+ * gives for day and abbreviated month, with the year only outside the current one, as on Android.
  */
 @Composable
 private fun lastUsedText(atMillis: Long): String {
@@ -428,7 +426,7 @@ private fun lastUsedText(atMillis: Long): String {
         else -> {
             val thisYear = calendar.component(NSCalendarUnitYear, NSDate()) == calendar.component(NSCalendarUnitYear, then)
             val f = NSDateFormatter()
-            f.locale = NSLocale.currentLocale
+            f.locale = appNSLocale()
             f.setLocalizedDateFormatFromTemplate(if (thisYear) "dMMM" else "dMMMyyyy")
             stringResource(Res.string.device_last_used_on, f.stringFromDate(then))
         }
