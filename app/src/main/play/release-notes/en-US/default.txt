@@ -1,5 +1,1 @@
-On a GPS 175, each point given only by its position now goes out named WPT and a number, which the navigator keeps in that flight plan alone, not among its user waypoints. A point within 50 m of the one before is left out, since the navigator would refuse the whole plan, and a note under the route box names it.
-
-A route from SkyDemon's .flightplan, which gives positions alone, now says to open its .fpl.
-
-About links to the new help page, in English and French.
+The protocol log now names each file the app receives, picked with the file icon, opened from a file manager or shared from another app, and the Log button shows as soon as a file is opened.

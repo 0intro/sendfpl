@@ -1,5 +1,1 @@
-Sur un GPS 175, un point donné par sa seule position part désormais sous le nom WPT suivi d'un numéro, que le navigateur garde dans ce seul plan de vol et non parmi ses points utilisateur. Un point à moins de 50 m du précédent est laissé de côté, sans quoi le navigateur refuserait tout le plan, et une note le nomme.
-
-Une route issue du .flightplan de SkyDemon, qui ne donne que des positions, invite à ouvrir son .fpl.
-
-À propos mène à la nouvelle page d'aide, en français et en anglais.
+Le journal du protocole nomme désormais chaque fichier que reçoit l'application, qu'il soit choisi avec l'icône de fichier, ouvert depuis un gestionnaire de fichiers ou partagé depuis une autre application, et le bouton Journal apparaît dès qu'un fichier est ouvert.
