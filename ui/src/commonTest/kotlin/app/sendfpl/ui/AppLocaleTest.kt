@@ -32,4 +32,13 @@ class AppLocaleTest {
     fun `French only on a phone set to French first`() {
         for ((first, want) in cases) assertEquals(want, appLocale(first), "appLocale($first)")
     }
+
+    /** The quantities that take the singular in each of the app's languages, from 0 to 101. */
+    @Test
+    fun `one alone takes the singular in English and zero and one in French`() {
+        val singulars = mapOf("en" to listOf(1), "fr" to listOf(0, 1))
+        for ((language, want) in singulars) {
+            assertEquals(want, (0..101).filter { singular(language, it) }, language)
+        }
+    }
 }

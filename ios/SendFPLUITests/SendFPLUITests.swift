@@ -119,18 +119,24 @@ final class SendFPLUITests: XCTestCase {
     }
 
     /// French on a phone set to French first, whatever its region, and English on any other, French
-    /// second included, as on Android.
+    /// second included, as on Android, in the plural forms of the language shown: a 31 byte route
+    /// reads 31 bytes on a phone set to Russian first, whose own rule takes 31 for singular.
     func testFrenchOnlyOnAFrenchPhone() throws {
-        let phones: [(name: String, preferred: String, locale: String, words: Words)] = [
-            ("de-fr", "(de-DE, fr-FR)", "de_DE", languages[0]),
-            ("en-fr", "(en-FR, fr-FR)", "en_FR", languages[0]),
-            ("fr-ca", "(fr-CA, en-CA)", "fr_CA", languages[1]),
+        let sized = URL(string: "sendfpl://send?route=LFPL%20CLM%20MLN%20PTV")!
+        let phones: [(name: String, preferred: String, locale: String, words: Words, size: String)] = [
+            ("de-fr", "(de-DE, fr-FR)", "de_DE", languages[0], "31 bytes"),
+            ("en-fr", "(en-FR, fr-FR)", "en_FR", languages[0], "31 bytes"),
+            ("ru-en", "(ru-RU, en-US)", "ru_RU", languages[0], "31 bytes"),
+            ("fr-ca", "(fr-CA, en-CA)", "fr_CA", languages[1], "31 octets"),
         ]
         for p in phones {
             let app = launch(p.words, preferred: p.preferred, locale: p.locale)
             XCTAssertTrue(app.buttons[p.words.send].waitForExistence(timeout: 10),
                           "\(p.preferred): no \(p.words.send) button")
             XCTAssertTrue(app.buttons[p.words.about].exists, "\(p.preferred): no \(p.words.about) button")
+            app.open(sized)
+            let size = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", p.size)).firstMatch
+            XCTAssertTrue(size.waitForExistence(timeout: 10), "\(p.preferred): no \(p.size)")
             shot(app, "language-\(p.name)")
             app.terminate()
         }

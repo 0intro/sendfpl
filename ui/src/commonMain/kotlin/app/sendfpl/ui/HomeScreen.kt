@@ -47,7 +47,6 @@ import app.sendfpl.route.ParsedRoute
 import app.sendfpl.ui.resources.*
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -300,9 +299,10 @@ private fun RouteChanges(route: ParsedRoute, device: Profile) {
     val folded = route.folded(device)
     if (folded.isNotEmpty()) {
         Text(
-            pluralStringResource(
-                Res.plurals.route_points_folded,
+            quantityString(
                 folded.size,
+                Res.string.route_points_folded_one,
+                Res.string.route_points_folded_other,
                 folded.joinToString(" "),
                 device.minPointSpacing + FOLD_MARGIN_METRES,
             ),
@@ -448,7 +448,10 @@ private fun RoutePreview(preview: String) {
                 style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
             )
             Text(
-                pluralStringResource(Res.plurals.route_preview_size, preview.length, preview.length),
+                quantityString(
+                    preview.length, Res.string.route_preview_size_one, Res.string.route_preview_size_other,
+                    preview.length,
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

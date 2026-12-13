@@ -36,15 +36,11 @@
     <string name="route_skydemon_positions_ios">This route comes from SkyDemon's .flightplan, which gives each point by its position alone. SkyDemon's .fpl names each point: in SkyDemon's share sheet, tap Save to Files, then open the .fpl with the file icon above, or, from iOS 26, in Files with Open With.</string>
     <string name="route_user_waypoints_positions">This navigator stores each point it is sent as a position as a user waypoint named USR and a number, which stays on it until you delete it there. A point within about 1&#160;km of a user waypoint it already holds becomes that waypoint and takes its position. The preview below shows which points go out as positions. To keep a name, store the waypoint on the navigator first.</string>
     <string name="route_named_positions">Each point given only by its position goes out named WPT and a number, as the preview below shows. The navigator keeps it in this flight plan alone, not among its user waypoints.</string>
-    <plurals name="route_points_folded">
-        <item quantity="one">Left out of the flight plan: %1$s. It lies within %2$d&#160;m of a neighbouring point that stays, close enough that this navigator may refuse the whole flight plan.</item>
-        <item quantity="other">Left out of the flight plan: %1$s. Each lies within %2$d&#160;m of a neighbouring point that stays, close enough that this navigator may refuse the whole flight plan.</item>
-    </plurals>
+    <string name="route_points_folded_one">Left out of the flight plan: %1$s. It lies within %2$d&#160;m of a neighbouring point that stays, close enough that this navigator may refuse the whole flight plan.</string>
+    <string name="route_points_folded_other">Left out of the flight plan: %1$s. Each lies within %2$d&#160;m of a neighbouring point that stays, close enough that this navigator may refuse the whole flight plan.</string>
     <string name="route_preview_title">ARINC 702A</string>
-    <plurals name="route_preview_size">
-        <item quantity="one">%1$d byte</item>
-        <item quantity="other">%1$d bytes</item>
-    </plurals>
+    <string name="route_preview_size_one">%1$d byte</string>
+    <string name="route_preview_size_other">%1$d bytes</string>
 
     <!-- Sending. -->
     <string name="send_button">Send to navigator</string>
@@ -115,10 +111,8 @@
         hiding is never silent: see app/src/main/kotlin/app/sendfpl/bt/DeviceStatus.kt for why that
         is what makes it defensible.
     -->
-    <plurals name="devices_hidden">
-        <item quantity="one">%1$d other device hidden.</item>
-        <item quantity="other">%1$d other devices hidden.</item>
-    </plurals>
+    <string name="devices_hidden_one">%1$d other device hidden.</string>
+    <string name="devices_hidden_other">%1$d other devices hidden.</string>
     <string name="devices_showing_all">Showing every paired device.</string>
     <string name="devices_show_all">Show all</string>
     <string name="devices_show_garmin_only">Garmin only</string>
@@ -138,18 +132,9 @@
     <string name="device_icon_no_answer">no answer</string>
 
     <string name="age_just_now">just now</string>
-    <plurals name="age_seconds">
-        <item quantity="one">%1$d s ago</item>
-        <item quantity="other">%1$d s ago</item>
-    </plurals>
-    <plurals name="age_minutes">
-        <item quantity="one">%1$d min ago</item>
-        <item quantity="other">%1$d min ago</item>
-    </plurals>
-    <plurals name="age_hours">
-        <item quantity="one">%1$d h ago</item>
-        <item quantity="other">%1$d h ago</item>
-    </plurals>
+    <string name="age_seconds">%1$d s ago</string>
+    <string name="age_minutes">%1$d min ago</string>
+    <string name="age_hours">%1$d h ago</string>
 
     <string name="device_last_used_today">Last used today</string>
     <string name="device_last_used_yesterday">Last used yesterday</string>
@@ -165,10 +150,8 @@
     <string name="session_v2">V2, sync id %1$d</string>
     <string name="session_v1">V1</string>
     <string name="session_max_route">Max route length</string>
-    <plurals name="session_max_route_value">
-        <item quantity="one">%1$d byte</item>
-        <item quantity="other">%1$d bytes</item>
-    </plurals>
+    <string name="session_max_route_value_one">%1$d byte</string>
+    <string name="session_max_route_value_other">%1$d bytes</string>
     <string name="session_elements">Elements</string>
     <string name="session_waypoint_formats">Waypoint formats</string>
     <string name="session_none_advertised">none advertised</string>
@@ -190,10 +173,8 @@
     <string name="model_title">Navigator model</string>
     <string name="model_help">The model sets how long identifiers and the route string may be, and how many waypoints one flight plan holds. A navigator says which model it is when it answers, and that model applies from then on. This choice applies until then, and to a navigator that names no model listed here.</string>
     <string name="model_limits">Limits</string>
-    <plurals name="model_limits_value">
-        <item quantity="one">waypoint %1$d, airport %2$d, route %3$d byte</item>
-        <item quantity="other">waypoint %1$d, airport %2$d, route %3$d bytes</item>
-    </plurals>
+    <string name="model_limits_value_one">waypoint %1$d, airport %2$d, route %3$d byte</string>
+    <string name="model_limits_value_other">waypoint %1$d, airport %2$d, route %3$d bytes</string>
     <string name="model_why_title">Why only three models</string>
     <string name="model_why_body">Each model's limits come from reading its own flight plan parser, so a model that has not been read is not in this list. A navigator of such a model is sent the route of the model chosen here, and the result says so. A wrong limit fails the upload instead of trimming a name.</string>
 

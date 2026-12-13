@@ -44,17 +44,11 @@
     <string name="route_skydemon_positions_ios">Cette route provient du .flightplan de SkyDemon, qui ne donne de chaque point que sa position. Le .fpl de SkyDemon nomme chaque point&#160;: dans la feuille de partage de SkyDemon, appuyez sur Enregistrer dans Fichiers, puis ouvrez le .fpl avec l'icône de fichier ci-dessus, ou, à partir d'iOS 26, dans Fichiers, par Ouvrir avec.</string>
     <string name="route_user_waypoints_positions">Ce navigateur enregistre chaque point qu'il reçoit par sa position comme point utilisateur, nommé USR suivi d'un numéro, et le garde jusqu'à ce que vous le supprimiez. Un point situé à moins d'environ 1&#160;km d'un point utilisateur qu'il détient déjà devient ce point et en prend la position. L'aperçu ci-dessous montre les points envoyés par leur position. Pour conserver un nom, enregistrez d'abord le point dans le navigateur.</string>
     <string name="route_named_positions">Chaque point donné par sa seule position est envoyé sous le nom WPT suivi d'un numéro, comme le montre l'aperçu ci-dessous. Le navigateur le garde dans ce plan de vol seulement, et non parmi ses points utilisateur.</string>
-    <plurals name="route_points_folded">
-        <item quantity="one">Point retiré du plan de vol&#160;: %1$s. Il se trouve à moins de %2$d&#160;m d'un point voisin conservé, assez près pour que ce navigateur puisse refuser tout le plan de vol.</item>
-        <item quantity="many">Points retirés du plan de vol&#160;: %1$s. Chacun se trouve à moins de %2$d&#160;m d'un point voisin conservé, assez près pour que ce navigateur puisse refuser tout le plan de vol.</item>
-        <item quantity="other">Points retirés du plan de vol&#160;: %1$s. Chacun se trouve à moins de %2$d&#160;m d'un point voisin conservé, assez près pour que ce navigateur puisse refuser tout le plan de vol.</item>
-    </plurals>
+    <string name="route_points_folded_one">Point retiré du plan de vol&#160;: %1$s. Il se trouve à moins de %2$d&#160;m d'un point voisin conservé, assez près pour que ce navigateur puisse refuser tout le plan de vol.</string>
+    <string name="route_points_folded_other">Points retirés du plan de vol&#160;: %1$s. Chacun se trouve à moins de %2$d&#160;m d'un point voisin conservé, assez près pour que ce navigateur puisse refuser tout le plan de vol.</string>
     <string name="route_preview_title">ARINC 702A</string>
-    <plurals name="route_preview_size">
-        <item quantity="one">%1$d octet</item>
-        <item quantity="many">%1$d octets</item>
-        <item quantity="other">%1$d octets</item>
-    </plurals>
+    <string name="route_preview_size_one">%1$d octet</string>
+    <string name="route_preview_size_other">%1$d octets</string>
 
     <!-- Sending. -->
     <string name="send_button">Envoyer au navigateur</string>
@@ -107,11 +101,8 @@
     <string name="action_pair">Jumeler un navigateur</string>
     <string name="device_connext_badge">Connext</string>
     <!-- See the English file. -->
-    <plurals name="devices_hidden">
-        <item quantity="one">%1$d autre appareil masqué.</item>
-        <item quantity="many">%1$d autres appareils masqués.</item>
-        <item quantity="other">%1$d autres appareils masqués.</item>
-    </plurals>
+    <string name="devices_hidden_one">%1$d autre appareil masqué.</string>
+    <string name="devices_hidden_other">%1$d autres appareils masqués.</string>
     <string name="devices_showing_all">Tous les appareils associés sont affichés.</string>
     <string name="devices_show_all">Tout afficher</string>
     <string name="devices_show_garmin_only">Garmin uniquement</string>
@@ -131,21 +122,9 @@
     <string name="device_icon_no_answer">sans réponse</string>
 
     <string name="age_just_now">à l'instant</string>
-    <plurals name="age_seconds">
-        <item quantity="one">il y a %1$d s</item>
-        <item quantity="many">il y a %1$d s</item>
-        <item quantity="other">il y a %1$d s</item>
-    </plurals>
-    <plurals name="age_minutes">
-        <item quantity="one">il y a %1$d min</item>
-        <item quantity="many">il y a %1$d min</item>
-        <item quantity="other">il y a %1$d min</item>
-    </plurals>
-    <plurals name="age_hours">
-        <item quantity="one">il y a %1$d h</item>
-        <item quantity="many">il y a %1$d h</item>
-        <item quantity="other">il y a %1$d h</item>
-    </plurals>
+    <string name="age_seconds">il y a %1$d s</string>
+    <string name="age_minutes">il y a %1$d min</string>
+    <string name="age_hours">il y a %1$d h</string>
 
     <string name="device_last_used_today">Dernière utilisation aujourd'hui</string>
     <string name="device_last_used_yesterday">Dernière utilisation hier</string>
@@ -161,11 +140,8 @@
     <string name="session_v2">V2, sync id %1$d</string>
     <string name="session_v1">V1</string>
     <string name="session_max_route">Longueur maximale de route</string>
-    <plurals name="session_max_route_value">
-        <item quantity="one">%1$d octet</item>
-        <item quantity="many">%1$d octets</item>
-        <item quantity="other">%1$d octets</item>
-    </plurals>
+    <string name="session_max_route_value_one">%1$d octet</string>
+    <string name="session_max_route_value_other">%1$d octets</string>
     <string name="session_elements">Éléments</string>
     <string name="session_waypoint_formats">Formats de point de cheminement</string>
     <string name="session_none_advertised">aucun annoncé</string>
@@ -187,11 +163,8 @@
     <string name="model_title">Modèle de navigateur</string>
     <string name="model_help">Le modèle fixe la longueur maximale des identifiants et de la route, ainsi que le nombre de points de cheminement par plan de vol. Le navigateur annonce son modèle lorsqu'il répond, et c'est ce modèle qui s'applique ensuite. Ce choix vaut jusque-là, ainsi que pour un navigateur qui n'annonce aucun des modèles de cette liste.</string>
     <string name="model_limits">Limites</string>
-    <plurals name="model_limits_value">
-        <item quantity="one">point de cheminement %1$d, aérodrome %2$d, route %3$d octet</item>
-        <item quantity="many">point de cheminement %1$d, aérodrome %2$d, route %3$d octets</item>
-        <item quantity="other">point de cheminement %1$d, aérodrome %2$d, route %3$d octets</item>
-    </plurals>
+    <string name="model_limits_value_one">point de cheminement %1$d, aérodrome %2$d, route %3$d octet</string>
+    <string name="model_limits_value_other">point de cheminement %1$d, aérodrome %2$d, route %3$d octets</string>
     <string name="model_why_title">Pourquoi trois modèles seulement</string>
     <string name="model_why_body">Les limites de chaque modèle proviennent de la lecture de son propre analyseur de plan de vol, si bien qu'un modèle qui n'a pas été lu est absent de cette liste. Un navigateur d'un tel modèle reçoit la route du modèle choisi ici, et le résultat le signale. Une limite erronée fait échouer le transfert au lieu de raccourcir un nom.</string>
 

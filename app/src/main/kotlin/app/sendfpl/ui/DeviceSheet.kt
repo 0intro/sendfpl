@@ -42,7 +42,6 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -151,7 +150,7 @@ private fun FilterNote(showingAll: Boolean, hidden: Int, onShowAllDevices: (Bool
     ) {
         Text(
             text = if (showingAll) stringResource(Res.string.devices_showing_all)
-            else pluralStringResource(Res.plurals.devices_hidden, hidden, hidden),
+            else quantityString(hidden, Res.string.devices_hidden_one, Res.string.devices_hidden_other, hidden),
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -302,9 +301,9 @@ private fun labelText(label: Label, age: Age?): String = when (label) {
 @Composable
 private fun ageText(age: Age?): String = when (age?.unit) {
     null, Age.Unit.JUST_NOW -> stringResource(Res.string.age_just_now)
-    Age.Unit.SECONDS -> pluralStringResource(Res.plurals.age_seconds, age.count.toInt(), age.count)
-    Age.Unit.MINUTES -> pluralStringResource(Res.plurals.age_minutes, age.count.toInt(), age.count)
-    Age.Unit.HOURS -> pluralStringResource(Res.plurals.age_hours, age.count.toInt(), age.count)
+    Age.Unit.SECONDS -> stringResource(Res.string.age_seconds, age.count)
+    Age.Unit.MINUTES -> stringResource(Res.string.age_minutes, age.count)
+    Age.Unit.HOURS -> stringResource(Res.string.age_hours, age.count)
 }
 
 @Composable

@@ -33,7 +33,6 @@ import app.sendfpl.cxp.WaypointType
 import app.sendfpl.ui.resources.*
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 // Linked on the About page. Replies go to the public tracker, not to a mail address, so the next
@@ -85,8 +84,9 @@ fun NavigatorDetails(
         caps?.let { c ->
             Field(
                 stringResource(Res.string.session_max_route),
-                pluralStringResource(
-                    Res.plurals.session_max_route_value, c.maxTextLength, c.maxTextLength,
+                quantityString(
+                    c.maxTextLength, Res.string.session_max_route_value_one, Res.string.session_max_route_value_other,
+                    c.maxTextLength,
                 ),
             )
             Field(stringResource(Res.string.session_elements), describeElements(c.elements))
@@ -121,9 +121,10 @@ fun NavigatorDetails(
     }
     Field(
         stringResource(Res.string.model_limits),
-        pluralStringResource(
-            Res.plurals.model_limits_value,
+        quantityString(
             device.maxRouteLen,
+            Res.string.model_limits_value_one,
+            Res.string.model_limits_value_other,
             device.waypointNameLen,
             device.airportNameLen,
             device.maxRouteLen,
