@@ -43,7 +43,7 @@ Ni compte, ni statistiques, ni accès au réseau : la seule autorisation demand
 
 PRÉREQUIS
 
-Android 8.0 ou version ultérieure. Le navigateur doit être associé dans les réglages Bluetooth d'Android, pendant que sa page des appareils associés (Home > System > Connext Setup) est ouverte. Flight Plan Import doit y être activé. Un GTN a besoin de son Flight Stream 210 ou 510.
+Android 8.0 ou version ultérieure. Le navigateur doit être associé dans les réglages Bluetooth d'Android, pendant que sa page Paired Devices (Home > System > Connext Setup) est ouverte. Flight Plan Import doit y être activé. Un GTN a besoin de son Flight Stream 210 ou 510.
 
 SÉCURITÉ
 
