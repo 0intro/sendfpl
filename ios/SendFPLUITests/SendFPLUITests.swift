@@ -104,6 +104,20 @@ final class SendFPLUITests: XCTestCase {
         }
     }
 
+    /// A route arriving while About is open closes About and shows the route, as on Android.
+    func testARouteClosesAbout() throws {
+        let w = languages[0]
+        let app = launch(w)
+        app.buttons[w.about].tap()
+        XCTAssertTrue(app.buttons[w.back].waitForExistence(timeout: 10), "no About page")
+        app.open(route)
+        let send = app.buttons[w.send]
+        XCTAssertTrue(send.waitForExistence(timeout: 10), "the route stayed behind About")
+        XCTAssertTrue(wait(for: send, enabled: true), "the route did not enable Send")
+        shot(app, "\(w.language)-route-over-about")
+        app.terminate()
+    }
+
     /// A launch as a pilot's or App Review's, without -demo: About's button lists the navigator in
     /// memory and aims Send at it. Send needs a credential, and CI's keychain starts empty, so the
     /// -demo tests do the sending.

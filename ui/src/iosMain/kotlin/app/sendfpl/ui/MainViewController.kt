@@ -101,6 +101,9 @@ private object App {
     val navigators = Navigators(NavigatorMemory(), demo)
     val picker = FilePicker()
 
+    /** Whether the About page covers the home screen. A route arriving closes it, as on Android. */
+    var aboutOpen by mutableStateOf(false)
+
     /**
      * The files iOS opens in the app, gathered into the share they came in: iOS can hand over the
      * files of one share a call each, as AirDrop does, back to back, so a share closes half a
@@ -114,6 +117,7 @@ private object App {
         val share = scope.async(Dispatchers.IO) { takeShare(batch.await(), ROUTE_FILE_LIMIT) }
         scope.launch {
             controller.state.first { !it.busy }
+            aboutOpen = false
             controller.importFiles { share.await() }
             controller.opened(batch.await().map { it.lastPathComponent })
         }
@@ -174,6 +178,7 @@ fun openUrl(url: NSURL) {
     App.scope.launch {
         App.controller.state.first { !it.busy }
         if (url.scheme != "sendfpl") return@launch
+        App.aboutOpen = false
         url.absoluteString?.let(App.controller::acceptLink)
     }
 }
@@ -261,19 +266,18 @@ private fun Screens() {
     val route by App.controller.state.collectAsState()
     val navigators by App.navigators.state.collectAsState()
     var sheet by remember { mutableStateOf(Sheet.NONE) }
-    var aboutOpen by remember { mutableStateOf(false) }
 
     SendFplTheme {
-        if (aboutOpen) {
+        if (App.aboutOpen) {
             AboutScreen(
                 version = App.version,
-                onBack = { aboutOpen = false },
+                onBack = { App.aboutOpen = false },
                 onOpenSetup = { sheet = Sheet.SETUP },
                 onOpenLink = ::openLink,
                 onTryDemo = {
                     App.navigators.demonstrate()
                     App.controller.dismissOutcome()
-                    aboutOpen = false
+                    App.aboutOpen = false
                 },
             )
         } else {
@@ -289,7 +293,7 @@ private fun Screens() {
                 },
                 onOpenLog = { sheet = Sheet.LOG },
                 onOpenSetup = { sheet = Sheet.SETUP },
-                onOpenAbout = { aboutOpen = true },
+                onOpenAbout = { App.aboutOpen = true },
                 // HomeState.blocked stays null on iOS, which leaves these three to Android.
                 onGrantPermission = {},
                 onOpenAppSettings = {},
