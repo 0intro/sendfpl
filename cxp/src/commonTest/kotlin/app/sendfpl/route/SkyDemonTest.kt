@@ -257,6 +257,16 @@ class SkyDemonTest {
 
     private val toCoulommiers = "Lognes Emerainville - Coulommiers Voisins"
 
+    /** `WP - ` marks the pilot's own point, which stays one at an end, whatever its name. */
+    @Test
+    fun `a waypoint of the pilot's at an end stays a point`() {
+        val home = Point("WP - HOME", null, "48.75", "2.7")
+        val plan = gpx("Lognes Emerainville - WP - HOME", lognes, home)
+        val route = RouteImporter.import("x.gpx", plan)
+        assertEquals(listOf("LFPL", "HOME,N48450E002420"), route.identifiers)
+        assertNull(route.arrival)
+    }
+
     @Test
     fun `the alternate a GPX ends with is set aside`() {
         val plan = gpx(toCoulommiers, lognes, coulommiers, villaroche)

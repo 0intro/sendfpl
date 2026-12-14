@@ -209,8 +209,20 @@ object RouteImporter {
             )
         }
         val named = all(doc, "route-name").firstOrNull()?.textContent
-        val route = withoutAlternate(imported, named).upTo(length)
+        val route = withoutAlternate(ownPoints(imported, doc), named).upTo(length)
         return fromPoints(withUncodedEnds(route, named), device)
+    }
+
+    /**
+     * [points] without SD-VFR's decorated form, [DECORATED_AIRPORT], unless the file has SD-VFR's
+     * shape: every point `USER WAYPOINT`, its aerodromes included. A file that types any point
+     * otherwise names an aerodrome `AIRPORT`, as SkyDemon's does, and so does ForeFlight's, which
+     * its `<flight-data>` marks, even in a route of the pilot's own waypoints alone. A `USER
+     * WAYPOINT` at an end of either stays a point, `HOME` or `FERME1` alike.
+     */
+    private fun ownPoints(points: List<ImportedPoint>, doc: XmlElement): List<ImportedPoint> {
+        if (points.all { it.kind == Kind.USER } && all(doc, "flight-data").isEmpty()) return points
+        return points.map { it.copy(mayBeDecorated = false) }
     }
 
     /**
@@ -866,7 +878,8 @@ object RouteImporter {
      * An aerodrome identifier an exporter has decorated, four ICAO letters and up to two more:
      * SD-VFR's `.fpl` names a user waypoint with five characters of its label, plus a sequence
      * number en route, so Lognes (`LFPL`) is `LFPLL`. Inferred from that file alone, so applied
-     * only to a `.fpl` user waypoint at an end of the route: a GPX's `Strip` would become `STRI`.
+     * only to a `.fpl` user waypoint at an end of the route, in a file of SD-VFR's shape
+     * ([ownPoints]): a GPX's `Strip` would become `STRI`.
      */
     private val DECORATED_AIRPORT = Regex("^([A-Z]{4})[A-Z0-9]{0,2}$")
 
@@ -1017,7 +1030,8 @@ object RouteImporter {
 
     /**
      * The aerodrome identifier for an end, or null when the file gives none: what a point typed
-     * `AIRPORT` is called, else SD-VFR's decorated form (`LFPLL` to `LFPL`), else [icaoWord]. An
+     * `AIRPORT` is called, else, for a point the file types as the pilot's own, SD-VFR's decorated
+     * form alone (`LFPLL` to `LFPL`), else, for a point the file leaves untyped, [icaoWord]. An
      * `AIRPORT` identifier over [Profile.airportNameLen] stays a fix, as only `:DA:`/`:AA:` have
      * that cap. A database point is an aerodrome only when its identifier is four letters, like
      * SkyDemon's `<sym>EBGB`, since the recovery rules would cut an intersection `MANAK` to `MANA`.
@@ -1030,8 +1044,10 @@ object RouteImporter {
         if (point.kind == Kind.DATABASE) {
             return base.takeIf { it.length == ICAO_AERODROME_LEN && it.all { c -> c in 'A'..'Z' } }
         }
-        if (point.mayBeDecorated) {
-            DECORATED_AIRPORT.matchEntire(base)?.let { return it.groupValues[1] }
+        // A `.pln` `User` point or SkyDemon's `WP - HOME` is the pilot's own, whatever its name.
+        if (point.kind == Kind.USER) {
+            if (!point.mayBeDecorated) return null
+            return DECORATED_AIRPORT.matchEntire(base)?.groupValues?.get(1)
         }
         return icaoWord(point.label)
     }

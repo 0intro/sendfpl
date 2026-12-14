@@ -796,6 +796,54 @@ class RouteImporterTest {
         )
     }
 
+    /**
+     * A point typed User at an end is the exporter's own, whatever its name: `HOME` reads like an
+     * ICAO code, and a GTN sent it as an aerodrome locks a name its database cannot place.
+     */
+    @Test
+    fun `a pln user point at an end stays a point whatever its name`() {
+        val plan = """
+            <SimBase.Document Type="AceXML" version="1,0"><FlightPlan.FlightPlan>
+            <ATCWaypoint id="KSFO"><ATCWaypointType>Airport</ATCWaypointType>
+            <WorldPosition>N37° 37' 8.40",W122° 22' 30.00",+000000.00</WorldPosition>
+            <ICAO><ICAOIdent>KSFO</ICAOIdent></ICAO></ATCWaypoint>
+            <ATCWaypoint id="HOME"><ATCWaypointType>User</ATCWaypointType>
+            <WorldPosition>N48° 47' 29.76",E002° 52' 9.02",+002000.00</WorldPosition></ATCWaypoint>
+            </FlightPlan.FlightPlan></SimBase.Document>
+        """.trimIndent()
+        val r = RouteImporter.import("route.pln", plan.encodeToByteArray())
+        assertEquals(listOf("KSFO", "HOME,N48475E002522"), r.identifiers)
+        assertNull(r.arrival)
+        assertEquals(ROUTE_PREFIX + ":F:KSFO,N37371W122225:F:N48475E002522", r.render(Profiles.GTN))
+    }
+
+    /**
+     * A typed `.fpl` that names no aerodrome, user waypoints at its ends and a VOR between them,
+     * keeps its ends points: SD-VFR's decorated form, which would read `FERME1` as FERM, is for a
+     * file that types every point `USER WAYPOINT`.
+     */
+    @Test
+    fun `a typed fpl between two user waypoints keeps them points`() {
+        val plan = """
+            <flight-plan xmlns="http://www8.garmin.com/xmlschemas/FlightPlan/v1"><waypoint-table>
+            <waypoint><identifier>HOME</identifier><type>USER WAYPOINT</type>
+            <lat>48.75</lat><lon>2.7</lon></waypoint>
+            <waypoint><identifier>CLM</identifier><type>VOR</type>
+            <lat>48.845</lat><lon>3.0145</lon></waypoint>
+            <waypoint><identifier>FERME1</identifier><type>USER WAYPOINT</type>
+            <lat>48.6</lat><lon>3.5</lon></waypoint>
+            </waypoint-table><route>
+            <route-point><waypoint-identifier>HOME</waypoint-identifier></route-point>
+            <route-point><waypoint-identifier>CLM</waypoint-identifier></route-point>
+            <route-point><waypoint-identifier>FERME1</waypoint-identifier></route-point>
+            </route></flight-plan>
+        """.trimIndent()
+        val r = RouteImporter.import("route.fpl", plan.encodeToByteArray())
+        assertEquals(listOf("HOME,N48450E002420", "CLM", "FERME,N48360E003300"), r.identifiers)
+        assertNull(r.departure)
+        assertNull(r.arrival)
+    }
+
     @Test
     fun `a pln repeating its airport as a user waypoint is one point rather than two`() {
         // What SD-VFR writes: the departure as an Airport point and again as a User point at the
