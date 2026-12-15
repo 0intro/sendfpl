@@ -109,16 +109,27 @@ object RouteImporter {
         ".gpx" to ::importGpx,
         ".pln" to { bytes, device, _ -> importPln(bytes, device) },
         ".flightplan" to { bytes, device, _ -> importSkyDemon(bytes, device) },
-        ".gfp" to { bytes, _, _ -> Gfp.parse(bytes.decodeToString()) },
+        ".gfp" to { bytes, _, _ -> Gfp.parse(decodeText(bytes)) },
         ".kml" to { bytes, device, _ -> importKml(bytes, device) },
     )
 
+    /**
+     * [bytes] as text, decoded as the XML reader decodes a document, so that a byte order mark
+     * says UTF-16, as ForeFlight's file and a `.gfp` saved so have it. Bytes no XML decoding reads,
+     * a UTF-8 character cut short among them, take the decoding that replaces what it cannot read.
+     */
+    private fun decodeText(bytes: ByteArray): String = try {
+        decodeXml(bytes)
+    } catch (e: XmlException) {
+        bytes.decodeToString()
+    }
+
     /** Recognise a file whose name has none of [parsers]' extensions by how it begins. */
     private fun sniff(bytes: ByteArray, device: Profile, length: Int?): ParsedRoute {
-        val head = bytes.copyOfRange(0, minOf(bytes.size, 512)).decodeToString()
+        val head = decodeText(bytes.copyOfRange(0, minOf(bytes.size, 512)))
         return when {
             // Not XML, so it is recognised by what it begins with rather than by a tag.
-            head.trimStart('\uFEFF').startsWith("FPN/") -> Gfp.parse(bytes.decodeToString())
+            head.trimStart('\uFEFF').startsWith("FPN/") -> Gfp.parse(decodeText(bytes))
             head.contains("<flight-plan") -> importFpl(bytes, device, length)
             head.contains("<gpx") -> importGpx(bytes, device, length)
             head.contains("<kml") -> importKml(bytes, device)

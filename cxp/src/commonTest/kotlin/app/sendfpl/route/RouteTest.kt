@@ -574,6 +574,22 @@ class RouteImporterTest {
         assertEquals(v334Imported, RouteImporter.import("route.bin", gpx.encodeToByteArray()).identifiers)
     }
 
+    /** A `.gfp` saved as UTF-16, with its byte order mark, reads as the text it holds. */
+    @Test
+    fun `a gfp in UTF-16 is read by its byte order mark`() {
+        val text = "\uFEFFFPN/RI:F:LFPL:F:CLM:F:LFPN"
+        val bytes = ByteArray(text.length * 2).also { out ->
+            text.forEachIndexed { i, c ->
+                out[2 * i] = c.code.toByte()
+                out[2 * i + 1] = (c.code shr 8).toByte()
+            }
+        }
+        for (name in listOf("route.gfp", null)) {
+            val route = RouteImporter.import(name, bytes)
+            assertEquals(listOf("LFPL", "CLM", "LFPN"), route.identifiers, name)
+        }
+    }
+
     @Test
     fun `an unrecognised file is refused`() {
         val e = runCatching { RouteImporter.import("x.txt", "hello".encodeToByteArray()) }.exceptionOrNull()
