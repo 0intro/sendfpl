@@ -506,11 +506,11 @@ class FlightPlanTest {
 
     /**
      * The GTN Xi reads `:F:BTG-A` as BTG, the Battle Ground VORTAC, with or without a position
-     * after it, where the GPS 175 and the GTN read the name whole, so a hyphenated point is refused
-     * for the GTN Xi alone, wherever it appears in a `:F:` element.
+     * after it, and the G1000 NXi locks it, where the GPS 175 and the GTN read the name whole, so
+     * a hyphenated point is refused for those two alone, wherever it appears in a `:F:` element.
      */
     @Test
-    fun `a hyphen in a point's name is refused for the GTN Xi`() {
+    fun `a hyphen in a point's name is refused where the hyphen splits it`() {
         val routes = listOf<(Profile) -> String>(
             { buildRoute(it, enroute = listOf(Waypoint("BTG-A"))) },
             { buildRoute(it, enroute = listOf(Waypoint("BTG-A", Coordinate(45.83333, -122.5)))) },
@@ -523,12 +523,72 @@ class FlightPlanTest {
         for (route in routes) {
             route(Profiles.GPS175)
             route(Profiles.GTN)
-            val problem = (runCatching { route(Profiles.GTN_XI) }.exceptionOrNull()
-                as? FlightPlanException)?.problem
-            assertTrue(problem is Problem.HyphenInPointName, "$problem")
+            for (p in listOf(Profiles.GTN_XI, Profiles.NXI)) {
+                val problem = (runCatching { route(p) }.exceptionOrNull()
+                    as? FlightPlanException)?.problem
+                assertTrue(problem is Problem.HyphenInPointName, "${p.name}: $problem")
+            }
         }
-        // A procedure's hyphen is its variant, `R05-Y`, which every model reads.
+        // A procedure's hyphen is its variant, `R05-Y`, which every model reads, the G1000 NXi as
+        // its database stores it (below).
         buildRoute(Profiles.GTN_XI, arrival = Arrival("LFGJ"), approach = Approach("R05-Y"))
+        buildRoute(Profiles.NXI, arrival = Arrival("LFGJ"), approach = Approach("R05-Y"))
+    }
+
+    /**
+     * A G1000 NXi finds an approach only by the name its database stores, which has no hyphen: the
+     * trainer removed R05-Y, R05Y and R05-Y.GJ401 and loaded `R05 Y`, `I33RY` and `VORA`. The GPS
+     * 175 and the GTNs are sent Garmin's R05-Y. The routes are shared with the reference
+     * implementation.
+     */
+    @Test
+    fun `an approach goes to a G1000 NXi as its database stores it`() {
+        class Case(
+            val airport: String,
+            val approach: String,
+            val transition: String?,
+            val others: String,
+            val nxi: String,
+        )
+        val cases = listOf(
+            Case(
+                "LFGJ", "R05-Y", null,
+                "FPN/RI:F:LFPL:F:LFGJ:AA:LFGJ:AP:R05-Y", "FPN/RI:F:LFPL:F:LFGJ:AA:LFGJ:AP:R05 Y",
+            ),
+            Case(
+                "LFGJ", "R05-Y", "GJ401",
+                "FPN/RI:F:LFPL:F:LFGJ:AA:LFGJ:AP:R05-Y.GJ401",
+                "FPN/RI:F:LFPL:F:LFGJ:AA:LFGJ:AP:R05 Y.GJ401",
+            ),
+            Case(
+                "LFLN", "I33R-Y", null,
+                "FPN/RI:F:LFPL:F:LFLN:AA:LFLN:AP:I33R-Y", "FPN/RI:F:LFPL:F:LFLN:AA:LFLN:AP:I33RY",
+            ),
+            Case(
+                "LFKB", "VOR-A", null,
+                "FPN/RI:F:LFPL:F:LFKB:AA:LFKB:AP:VOR-A", "FPN/RI:F:LFPL:F:LFKB:AA:LFKB:AP:VORA",
+            ),
+            Case(
+                "LFGJ", "I05", null,
+                "FPN/RI:F:LFPL:F:LFGJ:AA:LFGJ:AP:I05", "FPN/RI:F:LFPL:F:LFGJ:AA:LFGJ:AP:I05",
+            ),
+            Case(
+                "LFGJ", "R05Y", null,
+                "FPN/RI:F:LFPL:F:LFGJ:AA:LFGJ:AP:R05Y", "FPN/RI:F:LFPL:F:LFGJ:AA:LFGJ:AP:R05Y",
+            ),
+        )
+        for (c in cases) {
+            for (p in listOf(Profiles.GPS175, Profiles.GTN, Profiles.GTN_XI, Profiles.NXI)) {
+                val got = buildRoute(
+                    p,
+                    Departure("LFPL"),
+                    arrival = Arrival(c.airport),
+                    approach = Approach(c.approach, c.transition),
+                )
+                val want = if (p.storedApproachName) c.nxi else c.others
+                assertEquals(want, got, "${c.approach} ${c.transition} for a ${p.name}")
+            }
+        }
     }
 
     /**
@@ -600,7 +660,8 @@ class FlightPlanTest {
             buildRoute(Profiles.GTN, enroute = listOf(Waypoint("MANAK"), Airway("UT183"), lobel)),
             "GTN, a user waypoint at an airway's exit",
         )
-        // The GTN Xi's builder is the GTN's, and so is its route.
+        // The GTN Xi's builder is the GTN's, and so is its route. The G1000 NXi's treats a
+        // position the same way.
         for (route in listOf<(Profile) -> String>(
             { buildRoute(it, lognes, everything, coulommiers) },
             { buildRoute(it, lognes, everything, coulommiers, capabilities = measured) },
@@ -610,6 +671,7 @@ class FlightPlanTest {
             { buildRoute(it, enroute = listOf(Waypoint("MANAK"), Airway("UT183"), lobel)) },
         )) {
             assertEquals(route(Profiles.GTN), route(Profiles.GTN_XI))
+            assertEquals(route(Profiles.GTN), route(Profiles.NXI))
         }
 
         // A bare position has nothing to fall back on without LAT_LON_USER, on a GTN as on a

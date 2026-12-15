@@ -43,8 +43,9 @@ on iPhone or iPad.</p>
 
 <h2 id="need">What you need</h2>
 <ul>
-  <li>A GPS 175, GNC 355 or GNX 375, or a GTN 6xx/7xx or GTN Xi with its Flight Stream 210 or 510.
-      The steps below are a GPS 175's, and a GNC 355 or GNX 375 has the same pages.</li>
+  <li>A GPS 175, GNC 355 or GNX 375, a GTN 6xx/7xx or GTN Xi with its Flight Stream 210 or 510, or a
+      G1000 NXi with its Flight Stream 510. The steps below are a GPS 175's, and a GNC 355 or GNX
+      375 has the same pages.</li>
   <li>An Android phone with Android 8.0 or newer and SendFPL from
       <a href="https://play.google.com/store/apps/details?id=app.sendfpl">Google Play</a>, or an
       iPhone or iPad with iOS 16 or newer.</li>
@@ -59,19 +60,26 @@ on iPhone or iPad.</p>
 <p>A GTN has its own Connext Setup, at the same place, for its Flight Stream: turn on <b>Flight Plan
 Import</b> among its features. Its Bluetooth keys read <b>Bluetooth Name</b> and <b>Manage Paired
 Devices</b>.</p>
+<p>A G1000 NXi has its Connext Setup on the MFD: turn the large FMS knob to the <b>AUX</b> pages and
+the small one to <b>Connext Setup</b>. Press the FMS knob, turn the large knob to <b>Flight Plan
+Import</b>, turn the small knob to <b>Enabled</b>, and press the FMS knob again. Its name is in the
+<b>Bluetooth Name</b> field.</p>
 
 <h2 id="pair">2. Pair the phone, once</h2>
 <ol>
   <li>On the navigator, in Connext Setup, tap <b>Paired Devices</b>. Opening this page starts
-      pairing, so keep it open.</li>
+      pairing, so keep it open. A G1000 NXi can be paired while its Connext Setup page is
+      shown.</li>
   <li>On an Android phone, open the Bluetooth settings and pair a new device: on a Pixel,
       <b>Settings</b> → <b>Connected devices</b> → <b>Pair new device</b>. Tap the navigator, listed
-      under the <b>Device Name</b> its Connext Setup shows, such as GPS175 8665.</li>
+      under the <b>Device Name</b> its Connext Setup shows, such as GPS175 8665, or a G1000 NXi's
+      <b>Bluetooth Name</b>.</li>
   <li>On an iPhone or iPad, open <b>Settings</b> → <b>Bluetooth</b> and tap the navigator under
       <b>Other Devices</b>. Or, in SendFPL, tap the chip above the route box, then
       <b class="app">Pair a navigator</b>, which opens iOS's list of accessories nearby.</li>
   <li>The phone and the navigator show the same six-digit code. Tap <b>Pair</b> on the phone, and
-      <b>Yes</b> on the navigator's <b>Pair Device</b> prompt, which names your phone.</li>
+      <b>Yes</b> on the navigator's <b>Pair Device</b> prompt, which names your phone. A G1000 NXi's
+      guide has the pairing completed on the phone.</li>
   <li>The navigator's Devices page lists the phone with a green check.</li>
 </ol>
 <p>To pair again, remove the pairing on both ends first: in the phone's Bluetooth settings, and with
@@ -126,8 +134,9 @@ with its size. What SendFPL cannot send is explained in red under the box. Names
 to the five characters a GPS 175 reads, each kept distinct.</p>
 <p>A GPS 175 is sent a point given only by its position under the name WPT1 and up, which it keeps
 in that flight plan alone. It refuses a whole flight plan with a point too close to the one before,
-so SendFPL leaves out a point within 50 m of a neighbour. A GTN is sent the position, and stores it
-as a user waypoint named USR and a number. A note under the box says when any of this applies.</p>
+so SendFPL leaves out a point within 50 m of a neighbour. A GTN or a G1000 NXi is sent the
+position, and stores it as a user waypoint named USR and a number. A note under the box says when
+any of this applies.</p>
 
 <h2 id="send">5. Send it, then accept it on the navigator</h2>
 <ol>
@@ -140,7 +149,10 @@ as a user waypoint named USR and a number. A note under the box says when any of
       plan.</li>
 </ol>
 <p>A plan not yet previewed waits in Flight Plan → Menu → Catalog. On a GTN, tap <b>MSG</b>, then
-<b>New FPL</b>, and check the plan the same way.</p>
+<b>New FPL</b>, and check the plan the same way. On a G1000 NXi, the MFD shows "1 PENDING FLIGHT
+PLAN" in its lower right corner: press <b>ENT</b> or the <b>Preview</b> softkey, check the plan,
+then press <b>Store</b> or <b>Activate</b>. The plan also waits in the MFD's flight plan
+catalog.</p>
 <p>When the card reads <b class="app">Failed</b>, it says where the transfer stopped and why, and
 <b class="app">See the protocol log</b> shows the exchange.</p>
 
@@ -209,7 +221,8 @@ keeps it inside SkyDemon.</p>
   <dd>Close Garmin Pilot, or any other app connected to the navigator, and send again.</dd>
 
   <dt><b class="app">The navigator refused the flight plan. Turn on Flight Plan Import in its
-      Connext Setup: Home → System → Connext Setup.</b></dt>
+      Connext Setup: Home → System → Connext Setup, or on a G1000 NXi the MFD's Connext Setup
+      page, in the AUX group.</b></dt>
   <dd>Turn on <b>Flight Plan Import</b> there, and send again.</dd>
 
   <dt>The navigator reads "Flight plan import failed. Catalog is full."</dt>
@@ -238,9 +251,9 @@ keeps it inside SkyDemon.</p>
 waypoint there before you accept it. The pilot in command is responsible for the plan flown.</p>
 
 <p class="small muted">SendFPL is an independent project by David du Colombier, not affiliated with
-or endorsed by Garmin Ltd. Garmin, Connext, Flight Stream, GPS 175, GNC 355, GNX 375 and GTN are
-trademarks of Garmin Ltd. SkyDemon is a trademark of Divelements Limited. SD-VFR is a trademark of
-SkyDreamSoft. Google Play is a trademark of Google LLC. Product names appear only to state
+or endorsed by Garmin Ltd. Garmin, Connext, Flight Stream, G1000, GPS 175, GNC 355, GNX 375 and GTN
+are trademarks of Garmin Ltd. SkyDemon is a trademark of Divelements Limited. SD-VFR is a trademark
+of SkyDreamSoft. Google Play is a trademark of Google LLC. Product names appear only to state
 compatibility.</p>
 
 <footer>

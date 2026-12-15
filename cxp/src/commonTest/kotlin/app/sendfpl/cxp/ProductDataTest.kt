@@ -35,6 +35,8 @@ class ProductDataTest {
         assertEquals(Profiles.GPS175, decodeProductData(vector).profile)
         val xi = vector.copyOf().also { it[0] = 0x74; it[1] = 0x0c }
         assertEquals(Profiles.GTN_XI, decodeProductData(xi).profile)
+        val nxi = vector.copyOf().also { it[0] = 0x99.toByte(); it[1] = 0x04 }
+        assertEquals(Profiles.NXI, decodeProductData(nxi).profile)
     }
 
     /**

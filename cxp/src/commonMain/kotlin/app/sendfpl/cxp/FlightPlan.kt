@@ -524,9 +524,11 @@ data class Approach(val procedure: String, val transition: String? = null) {
  * Waypoint                      NAME                                 NAME
  * Waypoint with at, aerodrome   NAME,POSN                            NAME
  * UserWaypoint, GPS 175         NAME,POSN                            NAME
- * UserWaypoint, GTN or GTN Xi   POSN, or NAME,POSN (1)               NAME
+ * UserWaypoint, GTN, GTN Xi     POSN, or NAME,POSN (1)               NAME
+ * or G1000 NXi
  * Coordinate, GPS 175           WPT1,POSN (2)                        error
- * Coordinate, GTN or GTN Xi     POSN                                 error
+ * Coordinate, GTN, GTN Xi       POSN                                 error
+ * or G1000 NXi
  *
  * (1) at an airway's entry or exit
  * (2) see [nameUnnamed]
@@ -535,7 +537,8 @@ data class Approach(val procedure: String, val transition: String? = null) {
  * A user waypoint's name is checked against the model's cap even where it is not sent, and every
  * check runs on the route as given, before [foldClosePoints] leaves out what the model would
  * refuse, so that a route is valid on every model. A point named with a hyphen is refused for the
- * GTN Xi, which reads the hyphen as the start of another point: see [Profile.hyphenSplitsPoint].
+ * GTN Xi and the G1000 NXi, which read the hyphen as the start of another point: see
+ * [Profile.hyphenSplitsPoint].
  *
  * The departure and arrival airports go out as `:F:` elements, as Garmin Pilot sends them, because
  * only `:F:` elements become waypoints. `:DA:` and `:AA:` add no leg: a GPS 175 imports
@@ -649,7 +652,11 @@ fun buildRoute(
         if (it.procedure.isEmpty()) throw FlightPlanException("empty approach procedure")
         device.checkProcedure(it.procedure, it.transition)
         if (!arrivalNamed) parts += ":AA:" + arrival.airport
-        parts += it.render()
+        parts += if (device.storedApproachName) {
+            it.copy(procedure = storedApproachName(it.procedure)).render()
+        } else {
+            it.render()
+        }
     }
 
     val body = parts.joinToString("")
@@ -922,6 +929,19 @@ private fun Profile.checkIdent(kind: Problem.ElementIdentTooLong.Kind, ident: St
         "$what \"$ident\" is ${ident.length} characters, $name reads $max",
         Problem.ElementIdentTooLong(kind, ident, ident.length, name, max),
     )
+}
+
+/**
+ * The approach [name] as navigation databases store it, for [Profile.storedApproachName]: its
+ * hyphen dropped, and a space in its place when two digits, a runway with no letter, come before
+ * it.
+ */
+internal fun storedApproachName(name: String): String {
+    if ('-' !in name) return name
+    val before = name.substringBefore('-')
+    val after = name.substringAfter('-')
+    val digits = before.length - before.trimEnd { it in '0'..'9' }.length
+    return if (digits >= 2) "$before $after" else before + after
 }
 
 /** Refuses a name a `:F:` element would not carry to this device whole. */

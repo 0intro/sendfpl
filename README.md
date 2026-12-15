@@ -25,14 +25,17 @@ settings to the plan on its screen.
 
 ## Navigators
 
-SendFPL sends to the GPS 175, GNC 355, GNX 375, GTN 6xx/7xx and GTN Xi. A GTN
-talks Bluetooth through its Flight Stream 210 or 510. Each model's limits come
-from its own flight plan parser. A navigator names its model when it answers,
-and the route is built for that model.
+SendFPL sends to the GPS 175, GNC 355, GNX 375, GTN 6xx/7xx, GTN Xi and G1000
+NXi. A GTN talks Bluetooth through its Flight Stream 210 or 510, and a G1000 NXi
+through its Flight Stream 510. Each model's limits come from its own flight plan
+parser. A navigator names its model when it answers, and the route is built for
+that model.
 
 On the navigator, open Home > System > Connext Setup, turn Flight Plan Import
-on, and open the paired devices page. Then pair the navigator in the phone's
-Bluetooth settings, or with Pair a navigator in the iPhone app.
+on, and open the paired devices page. On a G1000 NXi, show the MFD's Connext
+Setup page, in the AUX group, and set Flight Plan Import to Enabled. Then pair
+the navigator in the phone's Bluetooth settings, or with Pair a navigator in the
+iPhone app.
 
 ## Routes
 
@@ -45,8 +48,8 @@ A GPS 175, GNC 355 or GNX 375 is sent each position under a name, `WPT1` and
 up, which it keeps in the flight plan alone. It refuses a whole flight plan in
 which a point it finds in its database lies less than 25 m from the point
 before, so where the route gives both positions SendFPL leaves one of the two
-out, and says which. A GTN is sent the position itself, and stores it as a
-user waypoint.
+out, and says which. A GTN or a G1000 NXi is sent the position itself, and
+stores it as a user waypoint.
 
 Open a file with the file icon in the route box, or send it to SendFPL from
 another app. SendFPL reads six formats:

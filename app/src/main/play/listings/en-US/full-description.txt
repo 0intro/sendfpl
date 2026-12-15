@@ -27,7 +27,7 @@ Anything else that writes one of those six formats will import as well.
 
 SUPPORTED NAVIGATORS
 
-GNC 355, GNX 375, GPS 175, GTN 6xx/7xx and GTN Xi. Each model's limits were read from that model's own flight plan parser, and a model that has not been read is left out rather than given another model's numbers. The first three are one firmware family under a single product id, and testing was done on a unit from it. The GTNs are supported from their software rather than from a unit on a bench. A navigator that names another model, or none, is sent the limits of the model chosen in the app, and SendFPL says so: a wrong limit does not shorten a name, it costs the whole flight plan.
+GNC 355, GNX 375, GPS 175, GTN 6xx/7xx, GTN Xi and G1000 NXi. Each model's limits were read from that model's own flight plan parser, and a model that has not been read is left out rather than given another model's numbers. The first three are one firmware family under a single product id, and testing was done on a unit from it. The GTNs and the G1000 NXi are supported from their software rather than from a unit on a bench. A navigator that names another model, or none, is sent the limits of the model chosen in the app, and SendFPL says so: a wrong limit does not shorten a name, it costs the whole flight plan.
 
 NOTHING TO SET UP
 
@@ -43,7 +43,7 @@ No account, no analytics, and no network permission at all. Bluetooth is the onl
 
 REQUIREMENTS
 
-Android 8.0 or newer, and the navigator paired in Android's Bluetooth settings: it pairs while its paired devices page, under Home > System > Connext Setup, is open. Flight Plan Import must be on in that Connext Setup. A GTN needs its Flight Stream 210 or 510.
+Android 8.0 or newer, and the navigator paired in Android's Bluetooth settings: it pairs while its paired devices page, under Home > System > Connext Setup, is open. Flight Plan Import must be on in that Connext Setup. A GTN needs its Flight Stream 210 or 510, and a G1000 NXi its 510.
 
 SAFETY
 
@@ -54,4 +54,4 @@ SendFPL is free and open source under the MIT licence.
 Source: https://github.com/0intro/sendfpl
 Privacy policy: https://sendfpl.net/privacy.html
 
-Not affiliated with, endorsed by or sponsored by Garmin Ltd. or its subsidiaries. Garmin, GNC 355, GNX 375, GPS 175 and GTN are trademarks of Garmin Ltd. SkyDemon is a trademark of Divelements Limited. SD-VFR is a trademark of SkyDreamSoft. Product names appear only to state compatibility.
+Not affiliated with, endorsed by or sponsored by Garmin Ltd. or its subsidiaries. Garmin, G1000, GNC 355, GNX 375, GPS 175 and GTN are trademarks of Garmin Ltd. SkyDemon is a trademark of Divelements Limited. SD-VFR is a trademark of SkyDreamSoft. Product names appear only to state compatibility.

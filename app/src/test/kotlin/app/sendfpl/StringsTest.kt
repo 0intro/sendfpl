@@ -126,7 +126,8 @@ class StringsTest {
     /**
      * What the panel shows is quoted in its own English in every language, or a pilot goes looking
      * for a key that does not exist: a GPS 175's advisory and its Preview key, a GTN's MSG and New
-     * FPL, and the menu path to Flight Plan Import, which every model shares.
+     * FPL, a G1000 NXi's pop-up, ENT and Preview softkey, and the menu path to Flight Plan Import,
+     * which the GPS 175 and the GTNs share, with the G1000 NXi's page beside it.
      */
     @Test
     fun `the panel's own words stay in English`() {
@@ -136,9 +137,14 @@ class StringsTest {
             assertTrue(gps, "Preview " in gps)
             val gtn = table.getValue("outcome_sent_detail_gtn").single()
             assertTrue(gtn, "MSG" in gtn && "New FPL" in gtn)
-            for (name in listOf("transfer_refused", "devices_empty")) {
+            val nxi = table.getValue("outcome_sent_detail_nxi").single()
+            assertTrue(nxi, "1 PENDING FLIGHT PLAN" in nxi && "ENT" in nxi && "Preview" in nxi)
+            for (name in listOf("transfer_refused", "devices_empty", "devices_empty_ios")) {
                 val text = table.getValue(name).single()
                 assertTrue(text, "Home → System → Connext Setup" in text)
+                // The NXi's page, beside the path the GPS 175 and the GTNs share.
+                assertTrue(text, "G1000 NXi" in text && "MFD" in text && "AUX" in text)
+                assertTrue(text, Regex("Connext Setup").findAll(text).count() >= 2)
             }
             assertTrue("Flight Plan Import" in table.getValue("transfer_refused").single())
         }

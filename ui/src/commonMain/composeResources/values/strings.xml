@@ -62,6 +62,7 @@
     -->
     <string name="outcome_sent_detail">The navigator should now report "1 new imported flight plan available for preview". Tap Preview there, or find the plan in the flight plan catalog, and check every waypoint before you store or activate it.</string>
     <string name="outcome_sent_detail_gtn">The navigator's MSG key should now flash. Touch MSG, then New FPL, and check every waypoint before you store or activate the plan.</string>
+    <string name="outcome_sent_detail_nxi">The MFD should now show "1 PENDING FLIGHT PLAN" in its lower right corner. Press ENT or the Preview softkey, or find the plan in the flight plan catalog, and check every waypoint before you store or activate it.</string>
     <!-- %1$s is the model in the picker, as Profile.name gives it. -->
     <string name="outcome_sent_picker_model">The navigator did not name a model SendFPL has limits for, so the limits of the model chosen in the app, %1$s, were used.</string>
     <string name="outcome_stopped_at">Stopped at: %1$s</string>
@@ -70,8 +71,11 @@
     <string name="transfer_unreachable_ios">Could not reach the navigator. Is it on, paired with this phone, and in range?</string>
     <string name="transfer_link_lost">The link to the navigator was lost.</string>
     <string name="transfer_no_reply">The navigator stopped answering.</string>
-    <!-- The menu path is the same on every model, and on a GTN the setting is its Flight Stream's. -->
-    <string name="transfer_refused">The navigator refused the flight plan. Turn on Flight Plan Import in its Connext Setup: Home → System → Connext Setup.</string>
+    <!--
+        The GPS 175 and the GTNs share the menu path, and on a GTN the setting is its Flight
+        Stream's. A G1000 NXi keeps it on an MFD page.
+    -->
+    <string name="transfer_refused">The navigator refused the flight plan. Turn on Flight Plan Import in its Connext Setup: Home → System → Connext Setup, or on a G1000 NXi the MFD's Connext Setup page, in the AUX group.</string>
     <string name="transfer_credential_refused">The navigator did not accept the app's credential.</string>
     <string name="transfer_failed">The transfer failed.</string>
 
@@ -97,13 +101,14 @@
     <string name="device_another_answers">Another navigator answers. Tap to choose.</string>
     <string name="devices_title">Paired devices</string>
     <!--
-        Shown while no navigator is listed. A navigator pairs only while its paired devices page
-        is open, which every model's pilot's guide says and a GPS 175 confirmed on the bench.
+        Shown while no navigator is listed. A GPS 175 or a GTN pairs only while its paired devices
+        page is open, which their pilot's guides say and a GPS 175 confirmed on the bench, and a
+        G1000 NXi while its MFD shows its Connext Setup page, its guide says.
     -->
-    <string name="devices_empty">No navigator is paired. On the navigator, open Home → System → Connext Setup and its paired devices page, which lets a phone pair. Then pair it in Android's Bluetooth settings and confirm on both screens.</string>
+    <string name="devices_empty">No navigator is paired. On the navigator, open Home → System → Connext Setup and its paired devices page, which lets a phone pair, then pair the navigator in Android's Bluetooth settings and confirm on both screens. A G1000 NXi lets a phone pair while the MFD shows its Connext Setup page, in the AUX group.</string>
     <!-- On an iPhone or an iPad, the navigators the External Accessory framework has connected. -->
     <string name="devices_title_ios">Navigators</string>
-    <string name="devices_empty_ios">No navigator is connected. On the navigator, open Home → System → Connext Setup and its paired devices page, which lets a phone pair. Then pair it in Settings → Bluetooth, or tap Pair a navigator, and confirm on both screens.</string>
+    <string name="devices_empty_ios">No navigator is connected. On the navigator, open Home → System → Connext Setup and its paired devices page, which lets a phone pair, then pair the navigator in Settings → Bluetooth, or tap Pair a navigator, and confirm on both screens. A G1000 NXi lets a phone pair while the MFD shows its Connext Setup page, in the AUX group.</string>
     <string name="action_pair">Pair a navigator</string>
     <string name="device_connext_badge">Connext</string>
     <!--
@@ -175,7 +180,7 @@
     <string name="model_limits">Limits</string>
     <string name="model_limits_value_one">waypoint %1$d, airport %2$d, route %3$d byte</string>
     <string name="model_limits_value_other">waypoint %1$d, airport %2$d, route %3$d bytes</string>
-    <string name="model_why_title">Why only three models</string>
+    <string name="model_why_title">Why only four models</string>
     <string name="model_why_body">Each model's limits come from reading its own flight plan parser, so a model that has not been read is not in this list. A navigator of such a model is sent the route of the model chosen here, and the result says so. A wrong limit fails the upload instead of trimming a name.</string>
 
     <!-- The protocol log. -->

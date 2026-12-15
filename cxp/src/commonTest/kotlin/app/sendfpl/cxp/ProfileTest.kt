@@ -14,14 +14,18 @@ class ProfileTest {
     /**
      * The `Profiles` map, transcribed independently. Order: name, waypoint, airport, airway,
      * procedure, transition, route, waypoint count, bare user waypoints, hyphen splits a point,
-     * names positions, point spacing. Waypoint count, bare user waypoints, names positions and
-     * point spacing describe the plan after the parser: see [Profile.maxWaypoints],
-     * [Profile.bareUserWaypoints], [Profile.namesPositions] and [Profile.minPointSpacing].
+     * names positions, point spacing, stored approach name. Waypoint count, bare user waypoints,
+     * names positions and point spacing describe the plan rather than a name: see
+     * [Profile.maxWaypoints], [Profile.bareUserWaypoints], [Profile.namesPositions] and
+     * [Profile.minPointSpacing].
      */
     private val expected = mapOf(
-        2800L to listOf("GNX 375/GPS 175/GNC 355", 5, 4, 5, 10, 5, 0xdc0, 100, false, false, true, 25),
-        1026L to listOf("GTN 6xx/7xx", 5, 4, 5, 10, 5, 0xdc0, 99, true, false, false, 0),
-        3188L to listOf("GTN Xi", 5, 4, 5, 10, 5, 0xdc0, 99, true, true, false, 0),
+        2800L to listOf(
+            "GNX 375/GPS 175/GNC 355", 5, 4, 5, 10, 5, 0xdc0, 100, false, false, true, 25, false,
+        ),
+        1026L to listOf("GTN 6xx/7xx", 5, 4, 5, 10, 5, 0xdc0, 99, true, false, false, 0, false),
+        3188L to listOf("GTN Xi", 5, 4, 5, 10, 5, 0xdc0, 99, true, true, false, 0, false),
+        1177L to listOf("G1000 NXi", 5, 4, 5, 10, 5, 0xdc0, 99, true, true, false, 0, true),
     )
 
     @Test
@@ -45,6 +49,7 @@ class ProfileTest {
             assertEquals(want[9], p.hyphenSplitsPoint, "hyphen splits a point for $id")
             assertEquals(want[10], p.namesPositions, "names positions for $id")
             assertEquals(want[11], p.minPointSpacing, "point spacing for $id")
+            assertEquals(want[12], p.storedApproachName, "stored approach name for $id")
             assertEquals(id, p.productId, "product id for $id")
         }
     }
@@ -75,6 +80,7 @@ class ProfileTest {
         assertEquals(ProductId.G2N, Profiles.GPS175.productId)
         assertEquals(ProductId.GTN_6XX_7XX, Profiles.GTN.productId)
         assertEquals(ProductId.GTN_XI, Profiles.GTN_XI.productId)
+        assertEquals(ProductId.NXI, Profiles.NXI.productId)
     }
 
     @Test
@@ -95,6 +101,13 @@ class ProfileTest {
         runCatching { encodeUpload(":DA:KSFO", empty) }
             .onSuccess { fail("an invalid profile must be refused") }
             .onFailure { assertTrue(it is UnknownDeviceException) }
+    }
+
+    @Test
+    fun `the picker offers every profile once`() {
+        val offered = Profiles.selectable.map { it.second }
+        assertEquals(Profiles.byProductId.values.toSet(), offered.toSet())
+        assertEquals(Profiles.byProductId.size, offered.size)
     }
 
     @Test
@@ -209,8 +222,8 @@ class ProfileTest {
 
         // A GTN holds one fewer from an import, which an upload is: its guide, 190-01007-03
         // Rev. R, section 4.5, truncates an imported plan at 99, and the GTN Xi's, 190-02327-03
-        // Rev. G, one over 99.
-        for (p in listOf(Profiles.GTN, Profiles.GTN_XI)) {
+        // Rev. G, one over 99. The G1000 NXi's parser counts no further than 99.
+        for (p in listOf(Profiles.GTN, Profiles.GTN_XI, Profiles.NXI)) {
             fun gtnRoute(n: Int) = buildRoute(
                 p,
                 Departure("LFPL"),

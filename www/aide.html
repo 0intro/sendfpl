@@ -43,9 +43,9 @@ sur iPhone ou iPad.</p>
 
 <h2 id="need">Ce qu'il faut</h2>
 <ul>
-  <li>Un GPS 175, GNC 355 ou GNX 375, ou un GTN 6xx/7xx ou GTN Xi avec son Flight Stream 210 ou 510.
-      Les étapes ci-dessous sont celles du GPS 175, dont le GNC 355 et le GNX 375 ont les mêmes
-      pages.</li>
+  <li>Un GPS 175, GNC 355 ou GNX 375, un GTN 6xx/7xx ou GTN Xi avec son Flight Stream 210 ou 510, ou
+      un G1000 NXi avec son Flight Stream 510. Les étapes ci-dessous sont celles du GPS 175, dont le
+      GNC 355 et le GNX 375 ont les mêmes pages.</li>
   <li>Un téléphone sous Android 8.0 ou plus récent, avec SendFPL installé depuis
       <a href="https://play.google.com/store/apps/details?id=app.sendfpl">Google Play</a>, ou un
       iPhone ou un iPad sous iOS 16 ou plus récent.</li>
@@ -60,22 +60,29 @@ sur iPhone ou iPad.</p>
 <p>Un GTN a son propre Connext Setup, au même endroit, pour son Flight Stream&#160;: activez
 <b>Flight Plan Import</b> parmi ses fonctions. Ses touches Bluetooth s'appellent <b>Bluetooth
 Name</b> et <b>Manage Paired Devices</b>.</p>
+<p>Un G1000 NXi a son Connext Setup sur le MFD&#160;: tournez le gros bouton FMS jusqu'aux pages
+<b>AUX</b>, et le petit jusqu'à <b>Connext Setup</b>. Appuyez sur le bouton FMS, tournez le gros
+bouton jusqu'à <b>Flight Plan Import</b>, le petit jusqu'à <b>Enabled</b>, et appuyez de nouveau sur
+le bouton FMS. Son nom figure en <b>Bluetooth Name</b>.</p>
 
 <h2 id="pair">2. Associer ou jumeler le téléphone, une fois</h2>
 <ol>
   <li>Sur le navigateur, dans Connext Setup, appuyez sur <b>Paired Devices</b>. L'ouverture de cette
-      page permet au téléphone de s'y associer ou de s'y jumeler&#160;: laissez-la ouverte.</li>
+      page permet au téléphone de s'y associer ou de s'y jumeler&#160;: laissez-la ouverte. Un G1000
+      NXi permet de s'associer ou de se jumeler tant que sa page Connext Setup est affichée.</li>
   <li>Sur un téléphone Android, ouvrez les paramètres Bluetooth et associez un nouvel
       appareil&#160;: sur un Pixel, <b>Paramètres</b> → <b>Appareils connectés</b> → <b>Associer un
       nouvel appareil</b>. Appuyez sur le navigateur, qui apparaît sous le nom que son Connext Setup
-      indique en <b>Device Name</b>, par exemple GPS175 8665.</li>
+      indique en <b>Device Name</b>, par exemple GPS175 8665, ou en <b>Bluetooth Name</b> sur un
+      G1000 NXi.</li>
   <li>Sur un iPhone ou un iPad, ouvrez <b>Réglages</b> → <b>Bluetooth</b> et appuyez sur le
       navigateur sous <b>Autres appareils</b>. Ou bien, dans SendFPL, appuyez sur la pastille
       au-dessus du champ de route, puis sur <b class="app">Jumeler un navigateur</b>, qui ouvre la
       liste des accessoires à proximité que propose iOS.</li>
   <li>Le téléphone et le navigateur affichent le même code à six chiffres. Validez-le sur le
       téléphone, avec <b>Associer</b> sur Android ou <b>Jumeler</b> sur iPhone, puis sur le
-      navigateur, avec <b>Yes</b> dans la fenêtre <b>Pair Device</b> qui nomme votre téléphone.</li>
+      navigateur, avec <b>Yes</b> dans la fenêtre <b>Pair Device</b> qui nomme votre téléphone. Le
+      guide d'un G1000 NXi fait terminer l'association sur le téléphone.</li>
   <li>La page Devices du navigateur affiche alors le téléphone avec une coche verte.</li>
 </ol>
 <p>Pour associer ou jumeler de nouveau, supprimez d'abord le lien des deux côtés&#160;: dans les
@@ -137,9 +144,9 @@ Les noms tirés d'un fichier sont ramenés aux cinq caractères que lit un GPS 1
 distinct.</p>
 <p>Un GPS 175 reçoit un point donné par sa seule position sous le nom WPT1, WPT2 et ainsi de suite,
 qu'il garde dans ce seul plan de vol. Il refuse tout un plan de vol dont un point est trop proche du
-précédent&#160;: SendFPL retire donc un point situé à moins de 50&#160;m d'un voisin. Un GTN reçoit
-la position, et l'enregistre comme point utilisateur nommé USR suivi d'un numéro. Une note sous le
-champ le signale chaque fois.</p>
+précédent&#160;: SendFPL retire donc un point situé à moins de 50&#160;m d'un voisin. Un GTN ou un
+G1000 NXi reçoit la position, et l'enregistre comme point utilisateur nommé USR suivi d'un numéro.
+Une note sous le champ le signale chaque fois.</p>
 
 <h2 id="send">5. Envoyer, puis accepter sur le navigateur</h2>
 <ol>
@@ -154,7 +161,11 @@ champ le signale chaque fois.</p>
       <b>ACTV</b> pour en faire le plan de vol actif.</li>
 </ol>
 <p>Un plan pas encore prévisualisé attend dans Flight Plan → Menu → Catalog. Sur un GTN, appuyez
-sur <b>MSG</b>, puis sur <b>New FPL</b>, et vérifiez le plan de la même façon.</p>
+sur <b>MSG</b>, puis sur <b>New FPL</b>, et vérifiez le plan de la même façon. Sur un G1000 NXi, le
+MFD affiche «&#8239;<span lang="en">1 PENDING FLIGHT PLAN</span>&#8239;» en bas à droite&#160;:
+appuyez sur <b>ENT</b> ou sur la touche <b>Preview</b>, vérifiez le plan, puis appuyez sur
+<b>Store</b> ou sur <b>Activate</b>. Le plan attend aussi dans le catalogue des plans de vol du
+MFD.</p>
 <p>Quand la carte affiche <b class="app">Échec</b>, elle indique où le transfert s'est arrêté et
 pourquoi, et <b class="app">Voir le journal du protocole</b> montre l'échange.</p>
 
@@ -234,7 +245,8 @@ Garmin, et <b>Enregistrer sous</b> la garde dans SkyDemon.</p>
       nouveau.</dd>
 
   <dt><b class="app">Le navigateur a refusé le plan de vol. Activez Flight Plan Import dans son
-      menu Connext Setup&#160;: Home → System → Connext Setup.</b></dt>
+      menu Connext Setup&#160;: Home → System → Connext Setup, ou sur un G1000 NXi la page Connext
+      Setup du MFD, dans le groupe AUX.</b></dt>
   <dd>Activez <b>Flight Plan Import</b>, et envoyez de nouveau.</dd>
 
   <dt>Le navigateur affiche «&#8239;<span lang="en">Flight plan import failed. Catalog is
@@ -269,10 +281,10 @@ prévisualisation. Vérifiez-y chaque point de cheminement avant de l'accepter. 
 est responsable du plan suivi.</p>
 
 <p class="small muted">SendFPL est un projet indépendant de David du Colombier, sans lien avec
-Garmin Ltd. ni approuvé par cette société. Garmin, Connext, Flight Stream, GPS 175, GNC 355, GNX 375
-et GTN sont des marques de Garmin Ltd. SkyDemon est une marque de Divelements Limited. SD-VFR est
-une marque de SkyDreamSoft. Google Play est une marque de Google LLC. Les noms de produits servent
-uniquement à indiquer la compatibilité.</p>
+Garmin Ltd. ni approuvé par cette société. Garmin, Connext, Flight Stream, G1000, GPS 175, GNC 355,
+GNX 375 et GTN sont des marques de Garmin Ltd. SkyDemon est une marque de Divelements Limited.
+SD-VFR est une marque de SkyDreamSoft. Google Play est une marque de Google LLC. Les noms de
+produits servent uniquement à indiquer la compatibilité.</p>
 
 <footer>
   <p class="links"><a href="./">SendFPL</a>

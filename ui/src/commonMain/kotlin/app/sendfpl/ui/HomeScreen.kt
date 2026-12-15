@@ -540,12 +540,14 @@ private fun OutcomeCard(
 /**
  * What the panel does with an imported plan, as each model's pilot's guide says. A GPS 175 raises
  * an advisory with a Preview key, id 0x36 in its message table, "%u new imported flight plan%s
- * available for preview." A GTN flashes its MSG key, and its message offers New FPL. Either way
- * the plan waits in the catalog, pending, until the pilot previews it. Nothing asks for a
+ * available for preview." A GTN flashes its MSG key, and its message offers New FPL. A G1000 NXi
+ * shows "1 PENDING FLIGHT PLAN" in the MFD's lower right corner, with a Preview softkey. Each
+ * way the plan waits in the catalog, pending, until the pilot previews it. Nothing asks for a
  * confirmation, so the pilot is never sent looking for one.
  */
-private fun importedPlanHint(device: Profile): StringResource = when (device.productId) {
+internal fun importedPlanHint(device: Profile): StringResource = when (device.productId) {
     Profiles.GTN.productId, Profiles.GTN_XI.productId -> Res.string.outcome_sent_detail_gtn
+    Profiles.NXI.productId -> Res.string.outcome_sent_detail_nxi
     else -> Res.string.outcome_sent_detail
 }
 

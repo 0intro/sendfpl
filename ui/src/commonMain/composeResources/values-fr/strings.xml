@@ -64,6 +64,7 @@
     <string name="outcome_failed">Échec</string>
     <!-- The quoted message and the key names are the unit's own English. See the file header. -->
     <string name="outcome_sent_detail">Le navigateur devrait maintenant afficher «&#8239;1 new imported flight plan available for preview&#8239;». Appuyez sur Preview dans ce message, ou retrouvez le plan dans le catalogue des plans de vol, et vérifiez chaque point de cheminement avant de l'enregistrer ou de l'activer.</string>
+    <string name="outcome_sent_detail_nxi">Le MFD devrait maintenant afficher «&#8239;1 PENDING FLIGHT PLAN&#8239;» en bas à droite. Appuyez sur ENT ou sur la touche Preview, ou retrouvez le plan dans le catalogue des plans de vol, et vérifiez chaque point de cheminement avant de l'enregistrer ou de l'activer.</string>
     <string name="outcome_sent_detail_gtn">La touche MSG du navigateur devrait maintenant clignoter. Appuyez sur MSG, puis sur New FPL, et vérifiez chaque point de cheminement avant d'enregistrer ou d'activer le plan.</string>
     <string name="outcome_sent_picker_model">Le navigateur n'a annoncé aucun modèle dont SendFPL connaît les limites&#160;: celles du modèle choisi dans l'application, %1$s, ont été utilisées.</string>
     <string name="outcome_stopped_at">Arrêté à&#160;: %1$s</string>
@@ -72,7 +73,7 @@
     <string name="transfer_unreachable_ios">Impossible de joindre le navigateur. Est-il allumé, jumelé à ce téléphone et à portée&#160;?</string>
     <string name="transfer_link_lost">La liaison avec le navigateur a été perdue.</string>
     <string name="transfer_no_reply">Le navigateur a cessé de répondre.</string>
-    <string name="transfer_refused">Le navigateur a refusé le plan de vol. Activez Flight Plan Import dans son menu Connext Setup&#160;: Home → System → Connext Setup.</string>
+    <string name="transfer_refused">Le navigateur a refusé le plan de vol. Activez Flight Plan Import dans son menu Connext Setup&#160;: Home → System → Connext Setup, ou sur un G1000 NXi la page Connext Setup du MFD, dans le groupe AUX.</string>
     <string name="transfer_credential_refused">Le navigateur n'a pas accepté les identifiants de l'application.</string>
     <string name="transfer_failed">Le transfert a échoué.</string>
 
@@ -95,9 +96,9 @@
     <string name="device_chip_checking">%1$s (vérification…)</string>
     <string name="device_another_answers">Un autre navigateur répond. Appuyez pour choisir.</string>
     <string name="devices_title">Appareils associés</string>
-    <string name="devices_empty">Aucun navigateur n'est associé. Sur le navigateur, ouvrez Home → System → Connext Setup puis sa page Paired Devices, qui permet à un téléphone de s'associer. Associez-le ensuite dans les paramètres Bluetooth d'Android et confirmez sur les deux écrans.</string>
+    <string name="devices_empty">Aucun navigateur n'est associé. Sur le navigateur, ouvrez Home → System → Connext Setup et sa page Paired Devices, qui permet à un téléphone de s'associer, puis associez le navigateur dans les paramètres Bluetooth d'Android et confirmez sur les deux écrans. Un G1000 NXi permet à un téléphone de s'associer tant que le MFD affiche sa page Connext Setup, dans le groupe AUX.</string>
     <string name="devices_title_ios">Navigateurs</string>
-    <string name="devices_empty_ios">Aucun navigateur n'est connecté. Sur le navigateur, ouvrez Home → System → Connext Setup puis sa page Paired Devices, qui permet à un téléphone de se jumeler. Jumelez-le ensuite dans Réglages → Bluetooth, ou appuyez sur Jumeler un navigateur, et confirmez sur les deux écrans.</string>
+    <string name="devices_empty_ios">Aucun navigateur n'est connecté. Sur le navigateur, ouvrez Home → System → Connext Setup et sa page Paired Devices, qui permet à un téléphone de se jumeler, puis jumelez le navigateur dans Réglages → Bluetooth, ou appuyez sur Jumeler un navigateur, et confirmez sur les deux écrans. Un G1000 NXi permet à un téléphone de se jumeler tant que le MFD affiche sa page Connext Setup, dans le groupe AUX.</string>
     <string name="action_pair">Jumeler un navigateur</string>
     <string name="device_connext_badge">Connext</string>
     <!-- See the English file. -->
@@ -165,7 +166,7 @@
     <string name="model_limits">Limites</string>
     <string name="model_limits_value_one">point de cheminement %1$d, aérodrome %2$d, route %3$d octet</string>
     <string name="model_limits_value_other">point de cheminement %1$d, aérodrome %2$d, route %3$d octets</string>
-    <string name="model_why_title">Pourquoi trois modèles seulement</string>
+    <string name="model_why_title">Pourquoi quatre modèles seulement</string>
     <string name="model_why_body">Les limites de chaque modèle proviennent de la lecture de son propre analyseur de plan de vol, si bien qu'un modèle qui n'a pas été lu est absent de cette liste. Un navigateur d'un tel modèle reçoit la route du modèle choisi ici, et le résultat le signale. Une limite erronée fait échouer le transfert au lieu de raccourcir un nom.</string>
 
     <!-- The protocol log. -->

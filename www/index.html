@@ -44,18 +44,20 @@ you have checked it and accepted it.</p>
 
 <h2>Supported navigators</h2>
 
-<p>GNC 355, GNX 375, GPS 175, GTN 6xx/7xx and GTN Xi. Each model's limits come from reading its own
-flight plan parser, so a model that has not been read is not offered. A navigator that names another
-model, or none, is sent the route of the model chosen in the app, and SendFPL says so. The first
-three are one firmware family under a single product id, and the bench testing was done on a unit
-from it. The GTNs are supported from their software, not from a unit on a bench, and talk
-Bluetooth through their Flight Stream 210 or 510.</p>
+<p>GNC 355, GNX 375, GPS 175, GTN 6xx/7xx, GTN Xi and G1000 NXi. Each model's limits come from
+reading its own flight plan parser, so a model that has not been read is not offered. A navigator
+that names another model, or none, is sent the route of the model chosen in the app, and SendFPL
+says so. The first three are one firmware family under a single product id, and the bench testing
+was done on a unit from it. The GTNs and the G1000 NXi are supported from their software, not from a
+unit on a bench, and talk Bluetooth through their Flight Stream, a 210 or a 510 for a GTN and a 510
+for the G1000 NXi.</p>
 
 <h2>Setting up</h2>
 
 <p>On the navigator, open Home &gt; System &gt; Connext Setup and its paired devices page, then pair
 the navigator in Android's Bluetooth settings. Flight Plan Import has to be on in that Connext
-Setup.</p>
+Setup. On a G1000 NXi, show the MFD's Connext Setup page, in the AUX group, and set Flight Plan
+Import to Enabled there.</p>
 
 <p>The <a href="help.html">help page</a> takes each step in turn, from the navigator's settings to
 the plan on its screen.</p>

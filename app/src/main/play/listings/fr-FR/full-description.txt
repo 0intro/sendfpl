@@ -15,7 +15,7 @@ FONCTIONNALITÉS
 - La chaîne de route exacte s'affiche avant l'envoi, avec sa taille.
 - Suivez à l'écran l'échange avec le navigateur, paquet par paquet.
 
-Ouvrez un fichier comme bon vous semble : « Ouvrir avec » depuis n'importe quel gestionnaire de fichiers, un partage depuis l'application qui le contient, une pièce jointe, ou l'icône de fichier du champ de route. Une route collée, ou partagée en texte brut, fonctionne aussi.
+Ouvrez un fichier comme bon vous semble : « Ouvrir avec » depuis un gestionnaire de fichiers, un partage depuis l'application qui le contient, une pièce jointe, ou l'icône de fichier du champ de route. Une route collée, ou partagée en texte brut, fonctionne aussi.
 
 TESTÉ AVEC
 
@@ -27,7 +27,7 @@ Les fichiers de tout autre logiciel qui écrit l'un de ces six formats s'ouvrent
 
 NAVIGATEURS PRIS EN CHARGE
 
-GNC 355, GNX 375, GPS 175, GTN 6xx/7xx et GTN Xi. Les limites de chaque modèle sont relevées dans son propre analyseur de plans de vol, et seuls les modèles ainsi étudiés sont proposés. Les trois premiers forment une seule famille, sous un même identifiant produit, et les essais ont eu lieu sur un appareil de cette famille. Les GTN sont pris en charge d'après leur logiciel, sans essai au banc. Un navigateur qui annonce un autre modèle, ou aucun, reçoit les limites du modèle choisi, et SendFPL le signale : une limite fausse fait rejeter le plan de vol entier.
+GNC 355, GNX 375, GPS 175, GTN 6xx/7xx, GTN Xi et G1000 NXi. Les limites de chaque modèle sont relevées dans son propre analyseur de plans de vol, et seuls les modèles ainsi étudiés sont proposés. Les trois premiers forment une seule famille, sous un même identifiant produit, et les essais ont eu lieu sur l'un d'eux. Les GTN et le G1000 NXi sont pris en charge d'après leur logiciel, sans essai au banc. Un navigateur qui annonce un autre modèle, ou aucun, reçoit les limites du modèle choisi, et SendFPL le signale : une limite fausse fait rejeter le plan de vol entier.
 
 PRÊT À L'EMPLOI
 
@@ -43,7 +43,7 @@ Ni compte, ni statistiques, ni accès au réseau : la seule autorisation demand
 
 PRÉREQUIS
 
-Android 8.0 ou version ultérieure. Le navigateur doit être associé dans les réglages Bluetooth d'Android, pendant que sa page Paired Devices (Home > System > Connext Setup) est ouverte. Flight Plan Import doit y être activé. Un GTN a besoin de son Flight Stream 210 ou 510.
+Android 8.0 ou ultérieur. Le navigateur doit être associé dans les réglages Bluetooth d'Android, pendant que sa page Paired Devices (Home > System > Connext Setup) est ouverte. Flight Plan Import doit y être activé. Un GTN a besoin de son Flight Stream 210 ou 510, un G1000 NXi de son 510.
 
 SÉCURITÉ
 
@@ -54,4 +54,4 @@ SendFPL est libre et gratuit, sous licence MIT.
 Code source : https://github.com/0intro/sendfpl
 Politique de confidentialité : https://sendfpl.net/privacy.html
 
-Projet indépendant, sans lien avec Garmin Ltd. ou ses filiales, qui ne l'ont ni approuvé ni parrainé. Garmin, GNC 355, GNX 375, GPS 175 et GTN sont des marques de Garmin Ltd. SkyDemon est une marque de Divelements Limited. SD-VFR est une marque de SkyDreamSoft. Les noms de produits servent uniquement à indiquer la compatibilité.
+Projet indépendant, sans lien avec Garmin Ltd. ou ses filiales, qui ne l'ont ni approuvé ni parrainé. Garmin, G1000, GNC 355, GNX 375, GPS 175 et GTN sont des marques de Garmin Ltd. SkyDemon est une marque de Divelements Limited. SD-VFR est une marque de SkyDreamSoft. Les noms de produits servent uniquement à indiquer la compatibilité.

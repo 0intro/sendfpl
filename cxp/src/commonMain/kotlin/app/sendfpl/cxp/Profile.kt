@@ -7,7 +7,10 @@ package app.sendfpl.cxp
  * copy transcribed by hand.
  */
 data class Profile(
-    /** The model as Garmin's product table spells it, or its pilot's guide when it has none. */
+    /**
+     * The model as Garmin's product table spells it, or its pilot's guide when the table has none
+     * or names it by a bare suffix: the table's "NXi" is the G1000 NXi.
+     */
     val name: String,
     /** The Connext product id the device reports, or 0 when it has not been resolved. */
     val productId: Long,
@@ -24,10 +27,11 @@ data class Profile(
     /** The parser's own length check, applied before it looks at any element. A hard reject. */
     val maxRouteLen: Int,
     /**
-     * How many waypoints the navigator holds in one flight plan, from the model's pilot's guide,
-     * or 0 when it has not been read. Not a parser cap, and far below [maxRouteLen]: a hundred
-     * `:F:XXXXX` are 800 of its 3520 bytes. The points this encoder emits are a lower bound on what
-     * the navigator ends up with, since it expands procedures and airways out of its own database.
+     * How many waypoints the navigator holds in one flight plan, from the model's pilot's guide or,
+     * for the G1000 NXi, its parser's count, or 0 when it has not been read. It bounds the plan
+     * rather than a name, far below [maxRouteLen]: a hundred `:F:XXXXX` are 800 of its 3520 bytes.
+     * The points this encoder emits are a lower bound on what the navigator ends up with, since it
+     * expands procedures and airways out of its own database.
      */
     val maxWaypoints: Int = 0,
     /**
@@ -47,12 +51,23 @@ data class Profile(
     val bareUserWaypoints: Boolean = false,
     /**
      * Reads a hyphen in a `:F:` element as the start of a second place and bearing,
-     * `PMN090-MLN180`, rather than as part of a name, so a point named `BTG-A` is taken as BTG
-     * wherever its position says. The GTN Xi's parser does (`FUN_10004580`). The GPS 175's and the
-     * GTN's read the hyphen into the name. No navigation database holds a hyphenated identifier,
-     * so such a name is refused rather than sent.
+     * `PMN090-MLN180`, rather than as part of a name. The GTN Xi's parser does (`FUN_10004580`),
+     * and takes a point named `BTG-A` as BTG wherever its position says. The G1000 NXi's splits it
+     * too (`FUN_100c3000`), and its builder locks the name. The GPS 175's and the GTN's read the
+     * hyphen into the name. No navigation database holds a hyphenated identifier, so such a name
+     * is refused rather than sent.
      */
     val hyphenSplitsPoint: Boolean = false,
+    /**
+     * Writes a hyphenated approach as navigation databases store it, five characters at most: the
+     * hyphen dropped, and a space in its place after a runway of two digits, so R05-Y goes as
+     * `R05 Y`, I33R-Y as `I33RY` and VOR-A as `VORA`. A name without a hyphen goes as it is. The
+     * G1000 NXi's parser reads an approach to its `.`, a hyphen or a space kept (`FUN_100c2b90`),
+     * and its builder finds the approach only by the stored name: the trainer removed R05-Y, R05Y
+     * and R05-Y.GJ401 with "Unknown procedure removed from imported flight plan." and loaded
+     * `R05 Y`, `I33RY`, `VORA` and `I05`. The GPS 175 and the GTNs take Garmin's R05-Y.
+     */
+    val storedApproachName: Boolean = false,
     /**
      * Sends a [Coordinate] under a name of this encoder's making with its position,
      * `:F:WPT1,N48475E002522`, instead of the bare position. A GPS 175 makes a permanent user
@@ -162,11 +177,51 @@ object Profiles {
         hyphenSplitsPoint = true,
     )
 
+    /**
+     * The G1000 NXi, from the Cirrus SR2X trainer 20.81's `iop_d_sim.dll`, whose Connext module
+     * parses an upload itself (`FUN_1000a1d0`) with Garmin's DLS parser, in a version of seven tags
+     * (`FUN_100c2150`). A waypoint is tested against 6 after reading (`FUN_100c3000`), an airport
+     * by a NUL search within 5 (`FUN_100c2b10`), an airway against 5 (`FUN_100c2e40`), a procedure
+     * under 11 and its transition by a NUL search within 6 (`FUN_100c2b90`), and the route against
+     * 0xdc1 before the parser and in it. The `:F:` handler splits a point at a hyphen, as the GTN
+     * Xi's does, and the trainer locked `BTG-A`, with its position or without, where the GTN Xi
+     * takes BTG.
+     *
+     * Its product id is read, not seen on the wire: the unit software is 006-B1177-66, and a Flight
+     * Stream 510 reports the number in its navigator's part number as that navigator's id. Garmin
+     * Pilot's table names 1177 "NXi". [Profile.maxWaypoints] is the parser's own count, which goes
+     * no further than 99: the trainer stored a plan of 99 points and dropped plans of 100 and 101
+     * whole, with no message, once their transfer was acknowledged. Its builder takes a named point
+     * from its database only within 0.01 degree of the position sent, in latitude and in longitude
+     * (`FUN_10036950`, `FUN_100378d0`), and locks it otherwise, as a GTN does. A position alone
+     * becomes a user waypoint, one it holds within 0.01 degree or a new one named USRnnn
+     * (`FUN_10036b20`), so a user waypoint is sent as its position. Its point spacing is measured:
+     * the trainer took a user waypoint 0.48 m after an aerodrome, as the GTNs do. The insert,
+     * `FUN_100375a0`, drops only a point that is the one before it, so a position given twice, or
+     * again within 0.01 degree, is one point. Its approach names are measured too: the trainer
+     * loaded an approach sent as its database stores it, and removed every other spelling.
+     */
+    val NXI = Profile(
+        name = "G1000 NXi",
+        productId = PRODUCT_ID_NXI,
+        waypointNameLen = 5,
+        airportNameLen = 4,
+        airwayNameLen = 5,
+        procedureNameLen = 10,
+        transitionNameLen = 5,
+        maxRouteLen = 0xdc0,
+        maxWaypoints = 99,
+        bareUserWaypoints = true,
+        hyphenSplitsPoint = true,
+        storedApproachName = true,
+    )
+
     /** Keyed by Connext product id. Deliberately short: a device is here only once read. */
     val byProductId: Map<Long, Profile> = mapOf(
         GPS175.productId to GPS175,
         GTN.productId to GTN,
         GTN_XI.productId to GTN_XI,
+        NXI.productId to NXI,
     )
 
     /**
@@ -179,6 +234,7 @@ object Profiles {
         "gnx375" to GPS175,
         "gtn" to GTN,
         "gtnxi" to GTN_XI,
+        "nxi" to NXI,
     )
 
     /** One name per profile, for a picker: three of the names select the same entry. */
@@ -204,3 +260,4 @@ object Profiles {
 private const val PRODUCT_ID_G2N = 2800L
 private const val PRODUCT_ID_GTN = 1026L
 private const val PRODUCT_ID_GTN_XI = 3188L
+private const val PRODUCT_ID_NXI = 1177L
