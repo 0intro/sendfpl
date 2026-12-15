@@ -263,6 +263,7 @@
     <string name="problem_empty_identifier">An identifier is empty: a ! or = needs a name after it.</string>
     <string name="problem_bad_identifier">"%1$s" cannot be sent: an identifier is upper-case letters, digits and hyphens.</string>
     <string name="problem_hyphen_in_point">The %2$s reads the hyphen in "%1$s" as the start of another point, which would name a different place, so the route is not sent. Rename it with letters and digits only.</string>
+    <string name="problem_hyphen_without_position">"%1$s" has a hyphen, which no navigation database puts in a point's name, and the file gives no position to send instead, so the route is not sent. Give it a position, or the name the navigation database gives that point.</string>
     <string name="problem_departure_airport_too_long">The departure aerodrome "%1$s" is %2$d characters and the %3$s reads %4$d.</string>
     <string name="problem_arrival_airport_too_long">The arrival aerodrome "%1$s" is %2$d characters and the %3$s reads %4$d.</string>
     <string name="problem_waypoint_ident_too_long">The waypoint "%1$s" is %2$d characters and the %3$s reads %4$d. Shortening it would name a different place, so the route is not sent.</string>

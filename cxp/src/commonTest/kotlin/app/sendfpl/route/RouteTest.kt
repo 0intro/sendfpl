@@ -860,6 +860,43 @@ class RouteImporterTest {
         assertNull(r.arrival)
     }
 
+    /**
+     * A `.pln` id is judged as the file writes it: `Ab-Cd` folds to `ABCD`, but no database names
+     * a point with a hyphen, so it is the file's own point and goes with its position.
+     */
+    @Test
+    fun `a pln id no database holds goes as the file's own point`() {
+        val plan = """
+            <SimBase.Document Type="AceXML" version="1,0"><FlightPlan.FlightPlan>
+            <ATCWaypoint id="KSFO"><ATCWaypointType>Airport</ATCWaypointType>
+            <WorldPosition>N37° 37' 8.40",W122° 22' 30.00",+000000.00</WorldPosition>
+            <ICAO><ICAOIdent>KSFO</ICAOIdent></ICAO></ATCWaypoint>
+            <ATCWaypoint id="Ab-Cd"><ATCWaypointType>Intersection</ATCWaypointType>
+            <WorldPosition>N48° 54' 0.00",E002° 54' 0.00",+000000.00</WorldPosition></ATCWaypoint>
+            </FlightPlan.FlightPlan></SimBase.Document>
+        """.trimIndent()
+        val r = RouteImporter.import("route.pln", plan.encodeToByteArray())
+        assertEquals(listOf("KSFO", "ABCD,N48540E002540"), r.identifiers)
+        assertEquals(ROUTE_PREFIX + ":F:KSFO,N37371W122225:F:N48540E002540", r.render(Profiles.GTN))
+    }
+
+    /** A `.pln` point named by its id alone, too long for the navigator, goes with its position. */
+    @Test
+    fun `a pln id too long for the navigator goes as a named position`() {
+        val plan = """
+            <SimBase.Document Type="AceXML" version="1,0"><FlightPlan.FlightPlan>
+            <ATCWaypoint id="KSFO"><ATCWaypointType>Airport</ATCWaypointType>
+            <WorldPosition>N37° 37' 8.40",W122° 22' 30.00",+000000.00</WorldPosition>
+            <ICAO><ICAOIdent>KSFO</ICAOIdent></ICAO></ATCWaypoint>
+            <ATCWaypoint id="DKNOV2"><ATCWaypointType>Intersection</ATCWaypointType>
+            <WorldPosition>N50° 53' 54.00",E007° 09' 12.00",+000000.00</WorldPosition></ATCWaypoint>
+            </FlightPlan.FlightPlan></SimBase.Document>
+        """.trimIndent()
+        val r = RouteImporter.import("route.pln", plan.encodeToByteArray())
+        assertEquals(listOf("KSFO", "DKNO2,N50539E007092"), r.identifiers)
+        assertNull(r.arrival)
+    }
+
     @Test
     fun `a pln repeating its airport as a user waypoint is one point rather than two`() {
         // What SD-VFR writes: the departure as an Airport point and again as a User point at the
@@ -1207,16 +1244,16 @@ class RouteImporterTest {
     }
 
     @Test
-    fun `a hyphenated identifier keeps its position in the box too`() {
-        // The navigator's reader takes a hyphen in an identifier, and the position is what picks
-        // between two points of one name, as for any other stated identifier.
+    fun `a hyphenated identifier from a file is the file's own point`() {
+        // No navigation database names a point with a hyphen, so the file's AB-1 goes as the
+        // pilot's own points do, under its name without the hyphen and with its position.
         val r = RouteImporter.import("x.fpl", fplThrough("AB-1", "INT", position = true).encodeToByteArray())
-        val wire = ROUTE_PREFIX + ":F:LFPT:F:AB-1,N49000E002180:F:LFPN"
+        val wire = ROUTE_PREFIX + ":F:LFPT:F:AB1,N49000E002180:F:LFPN"
         assertEquals(wire, r.render(Profiles.GPS175))
-        assertEquals(listOf("LFPT", "AB-1", "LFPN"), r.identifiers)
+        assertEquals(listOf("LFPT", "AB1,N49000E002180", "LFPN"), r.identifiers)
         assertEquals(wire, RouteParser.parse(r.identifiers.joinToString(" "), r.placed).render(Profiles.GPS175))
 
-        // Placed twice, the name shows its position in the box, and reads back as the same point.
+        // Placed twice, at two places, it takes a name for each, and every model is sent both.
         val twice = fplThrough("AB-1", "INT", position = true)
             .replace(
                 "<waypoint><identifier>LFPN</identifier>",
@@ -1229,20 +1266,22 @@ class RouteImporterTest {
                     "<route-point><waypoint-identifier>LFPN</waypoint-identifier>",
             )
         val t = RouteImporter.import("x.fpl", twice.encodeToByteArray())
-        val twiceWire = ROUTE_PREFIX + ":F:LFPT:F:AB-1,N49000E002180:F:AB-1,N49300E002300:F:LFPN"
-        assertEquals(twiceWire, t.render(Profiles.GPS175))
-        assertEquals(listOf("LFPT", "AB-1,N49000E002180", "AB-1,N49300E002300", "LFPN"), t.identifiers)
-        val reparsed = RouteParser.parse(t.identifiers.joinToString(" "), t.placed)
-        assertTrue(reparsed.enroute.all { it is Waypoint })
-        for (profile in listOf(Profiles.GPS175, Profiles.GTN)) {
-            assertEquals(twiceWire, reparsed.render(profile), profile.name)
-        }
-        // The GTN Xi reads the hyphen as the start of another point, so it is refused the route.
-        val xi = runCatching { reparsed.render(Profiles.GTN_XI) }.exceptionOrNull()
         assertEquals(
-            Problem.HyphenInPointName("AB-1", "GTN Xi"),
-            (xi as? FlightPlanException)?.problem,
+            listOf("LFPT", "AB11,N49000E002180", "AB12,N49300E002300", "LFPN"),
+            t.identifiers,
         )
+        val reparsed = RouteParser.parse(t.identifiers.joinToString(" "), t.placed)
+        assertEquals(
+            ROUTE_PREFIX + ":F:LFPT:F:AB11,N49000E002180:F:AB12,N49300E002300:F:LFPN",
+            reparsed.render(Profiles.GPS175),
+        )
+        for (profile in listOf(Profiles.GTN, Profiles.GTN_XI, Profiles.NXI)) {
+            assertEquals(
+                ROUTE_PREFIX + ":F:LFPT:F:N49000E002180:F:N49300E002300:F:LFPN",
+                reparsed.render(profile),
+                profile.name,
+            )
+        }
 
         // Typed with no file behind it, the name is the pilot's own point, which holds no hyphen.
         val typed = runCatching {

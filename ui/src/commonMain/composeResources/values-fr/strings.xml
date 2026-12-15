@@ -235,6 +235,7 @@
     <string name="problem_empty_identifier">Un identifiant est vide&#160;: un ! ou un = doit être suivi d'un nom.</string>
     <string name="problem_bad_identifier">«&#8239;%1$s&#8239;» ne peut pas être envoyé&#160;: un identifiant ne comporte que des majuscules, des chiffres et des tirets.</string>
     <string name="problem_hyphen_in_point">Le %2$s lit le tiret de «&#8239;%1$s&#8239;» comme le début d'un autre point, ce qui désignerait un autre lieu&#160;: la route n'est pas envoyée. Renommez-le avec des lettres et des chiffres seulement.</string>
+    <string name="problem_hyphen_without_position">«&#8239;%1$s&#8239;» comporte un tiret, qu'aucune base de navigation ne met dans le nom d'un point, et le fichier ne donne aucune position à envoyer à la place&#160;: la route n'est pas envoyée. Donnez-lui une position, ou le nom que la base de navigation donne à ce point.</string>
     <string name="problem_departure_airport_too_long">L'aérodrome de départ «&#8239;%1$s&#8239;» compte %2$d caractères et le %3$s en lit %4$d.</string>
     <string name="problem_arrival_airport_too_long">L'aérodrome d'arrivée «&#8239;%1$s&#8239;» compte %2$d caractères et le %3$s en lit %4$d.</string>
     <string name="problem_waypoint_ident_too_long">Le point de cheminement «&#8239;%1$s&#8239;» compte %2$d caractères et le %3$s en lit %4$d. Le raccourcir désignerait un autre lieu&#160;: la route n'est pas envoyée.</string>

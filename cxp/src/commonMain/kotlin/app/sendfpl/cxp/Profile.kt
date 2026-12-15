@@ -55,7 +55,8 @@ data class Profile(
      * and takes a point named `BTG-A` as BTG wherever its position says. The G1000 NXi's splits it
      * too (`FUN_100c3000`), and its builder locks the name. The GPS 175's and the GTN's read the
      * hyphen into the name. No navigation database holds a hyphenated identifier, so such a name
-     * is refused rather than sent.
+     * is refused rather than sent, and a file's point named so goes as its position where the
+     * file gives one.
      */
     val hyphenSplitsPoint: Boolean = false,
     /**

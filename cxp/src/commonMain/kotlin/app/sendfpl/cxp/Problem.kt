@@ -61,6 +61,12 @@ sealed interface Problem {
      */
     data class HyphenInPointName(val name: String, val device: String) : Problem
 
+    /**
+     * A point a file names with a hyphen and gives no position. No navigation database names a
+     * point so, and there is no position to send instead.
+     */
+    data class HyphenWithoutPosition(val name: String) : Problem
+
     /** An aerodrome identifier longer than the `:DA:`/`:AA:` handler reads. */
     data class AirportNameTooLong(
         val end: End,
@@ -73,9 +79,9 @@ sealed interface Problem {
     }
 
     /**
-     * An identifier a file stated, too long for this navigator. Unlike a name the importer
-     * invented ([WaypointNameTooLong]), it cannot be shortened: a shorter spelling names a
-     * different waypoint.
+     * An identifier a file stated for a point it gives no position, too long for this navigator.
+     * Unlike a name the importer invented ([WaypointNameTooLong]), it cannot be shortened: a
+     * shorter spelling names a different waypoint.
      */
     data class StatedIdentTooLong(
         val name: String,

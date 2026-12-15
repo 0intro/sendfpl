@@ -670,7 +670,10 @@ object RouteImporter {
         val kind: Kind,
         /** Whether this may be an aerodrome SD-VFR decorated: see [DECORATED_AIRPORT]. */
         val mayBeDecorated: Boolean = false,
-        /** Whether the file says this end has no ICAO code, as `ZZZZ` in a route name. */
+        /**
+         * Whether the file says this end has no ICAO code, as `ZZZZ` in a route name, or names it
+         * by a code no navigator reads ([sendable]).
+         */
         val uncoded: Boolean = false,
     )
 
@@ -931,6 +934,53 @@ object RouteImporter {
         point.kind == Kind.USER || point.kind == Kind.UNTYPED
 
     /**
+     * [point] as [device] can be sent it. A point the file names by an identifier [device] cannot
+     * be sent, as [goesByName] says, goes as a name the file invented does when the file gives its
+     * position: under [fitted]'s name, its last digits kept, and with the position. Such a name is
+     * no navigator's: ForeFlight calls the reporting point November 2 of EDDK `DKNOV2`, a GPS 175's
+     * database `DKN2`, and it goes as `DKNO2`. The point turns [Kind.UNTYPED], so that [baseIdent]
+     * keeps its name whole, and [ImportedPoint.uncoded], so that no end reads it as an aerodrome.
+     */
+    private fun sendable(point: ImportedPoint, device: Profile): ImportedPoint {
+        if (point.at == null || renameable(point)) return point
+        // The identifier the file states, else its label, as a `.pln` point with no `<ICAO>` gives
+        // its `id` alone, judged as written: folded, `Ab-Cd` would pass for a database's `ABCD`.
+        val ident = (point.stated?.takeIf { it.isNotBlank() } ?: point.label.orEmpty())
+            .trim().uppercase()
+        if (ident.isEmpty() || goesByName(ident, device)) return point
+        return point.copy(
+            label = fitted(fold(ident), device.waypointNameLen),
+            kind = Kind.UNTYPED,
+            mayBeDecorated = false,
+            uncoded = true,
+        )
+    }
+
+    /**
+     * [name], letters and digits alone, cut to [cap] characters from the end of its stem, so that
+     * the digits it ends with stay: `DKNOV2` is `DKNO2` and `DKNOV1` `DKNO1`, where a plain cut
+     * would make both `DKNOV`.
+     */
+    private fun fitted(name: String, cap: Int): String {
+        if (name.length <= cap) return name
+        val digits = name.takeLastWhile { it in '0'..'9' }
+        if (digits.isEmpty() || digits.length >= cap) return name.take(cap)
+        return name.dropLast(digits.length).take(cap - digits.length) + digits
+    }
+
+    /**
+     * Whether [ident] can go to [device] as the name of a point its database holds: no longer than
+     * its cap, and of [isIdentChar]'s characters but the hyphen. Navigation databases name their
+     * points with letters and digits alone, so a hyphenated name is the file's own on every model,
+     * and an import is the same whichever model it is made for.
+     */
+    private fun goesByName(ident: String, device: Profile): Boolean =
+        ident.length <= device.waypointNameLen && ident.all(::isIdentChar) && '-' !in ident
+
+    /** A character a navigator reads in a point's name: a capital letter, a digit or a hyphen. */
+    private fun isIdentChar(c: Char) = c in 'A'..'Z' || c in '0'..'9' || c == '-'
+
+    /**
      * Shorten names to [Profile.waypointNameLen], keeping them distinct across the route.
      *
      * The navigator's parser reads that many characters and stops inside a longer name, so the
@@ -1014,7 +1064,7 @@ object RouteImporter {
      * unlicensed strip. [RouteParser.parse] reads the ends of the route box the same way.
      */
     private fun fromPoints(imported: List<ImportedPoint>, device: Profile): ParsedRoute {
-        val points = collapse(imported)
+        val points = collapse(imported).map { sendable(it, device) }
         if (points.size < 2) {
             throw RouteParseException(
                 "every point in this route is at the same place, so there is nothing to fly",
@@ -1050,13 +1100,16 @@ object RouteImporter {
      * `AIRPORT` is called, else, for a point the file types as the pilot's own, SD-VFR's decorated
      * form alone (`LFPLL` to `LFPL`), else, for a point the file leaves untyped, [icaoWord]. An
      * `AIRPORT` identifier over [Profile.airportNameLen] stays a fix, as only `:DA:`/`:AA:` have
-     * that cap. A database point is an aerodrome only when its identifier is four letters, like
-     * SkyDemon's `<sym>EBGB`, since the recovery rules would cut an intersection `MANAK` to `MANA`.
-     * An [ImportedPoint.uncoded] end is an aerodrome only when typed `AIRPORT`.
+     * that cap, and so does a hyphenated one, which no database holds. A database point is an
+     * aerodrome only when its identifier is four letters, like SkyDemon's `<sym>EBGB`, since the
+     * recovery rules would cut an intersection `MANAK` to `MANA`. An [ImportedPoint.uncoded] end is
+     * an aerodrome only when typed `AIRPORT`.
      */
     private fun airport(point: ImportedPoint, base: String, device: Profile): String? {
         if (base.isEmpty()) return null
-        if (point.kind == Kind.AIRPORT) return base.takeIf { it.length <= device.airportNameLen }
+        if (point.kind == Kind.AIRPORT) {
+            return base.takeIf { it.length <= device.airportNameLen && '-' !in it }
+        }
         if (point.uncoded) return null
         if (point.kind == Kind.DATABASE) {
             return base.takeIf { it.length == ICAO_AERODROME_LEN && it.all { c -> c in 'A'..'Z' } }
@@ -1089,7 +1142,18 @@ object RouteImporter {
                     .also { it.checkName(device.waypointNameLen) }
             }.getOrElse { point.at }
         }
-        // A stated identifier is not ours to shorten, so one too long is refused.
+        // A stated name [goesByName] turns away gets here only from a point the file gives no
+        // position, which [sendable] leaves as it is, and is refused: hyphenated, it names no
+        // database's point, with no position to send instead, and that refusal, which asks for
+        // one, comes first, as a position cures the rest too. Too long, or holding a character no
+        // identifier holds, it is not ours to shorten.
+        if ('-' in name) {
+            throw RouteParseException(
+                "\"$name\" has a hyphen, which no navigation database puts in a point's name, " +
+                    "and the file gives no position to send instead",
+                Problem.HyphenWithoutPosition(name),
+            )
+        }
         if (name.length > device.waypointNameLen) {
             throw RouteParseException(
                 "\"$name\" is ${name.length} characters and the navigator reads " +
@@ -1098,7 +1162,7 @@ object RouteImporter {
                 Problem.StatedIdentTooLong(name, name.length, device.waypointNameLen),
             )
         }
-        if (name.any { it !in 'A'..'Z' && it !in '0'..'9' && it != '-' }) {
+        if (!name.all(::isIdentChar)) {
             throw RouteParseException(
                 "\"$name\" is not an identifier the navigator can read",
                 Problem.BadIdentifier(name),

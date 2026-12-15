@@ -5,9 +5,13 @@ import app.sendfpl.cxp.Profiles
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** What an import refuses rather than reads short, and how a typed route is split. */
+/**
+ * What an import refuses rather than reads short, a stated name it sends by its position, and how
+ * a typed route is split.
+ */
 class ImportRefusalTest {
 
     private fun gpx(vararg points: Pair<String, String>) = """
@@ -124,6 +128,158 @@ class ImportRefusalTest {
             <gpx><rte><rtept lat="1" lon="1"><name>&a;</name></rtept></rte></gpx>
         """.trimIndent().encodeToByteArray()
         assertEquals(Problem.UnrecognisedFile, problem("r.gpx", bytes))
+    }
+
+    /**
+     * A Garmin flight plan of [points], each listed once in its table: an identifier, a type, and
+     * a position as `lat lon`, or none.
+     */
+    private fun fpl(vararg points: Triple<String, String, String?>): ByteArray {
+        val table = points.joinToString("") { (ident, type, at) ->
+            val position = at?.split(' ')?.let { (lat, lon) -> "<lat>$lat</lat><lon>$lon</lon>" }
+            "<waypoint><identifier>$ident</identifier><type>$type</type><country-code />" +
+                "${position.orEmpty()}</waypoint>"
+        }
+        val route = points.joinToString("") { (ident, type, _) ->
+            "<route-point><waypoint-identifier>$ident</waypoint-identifier>" +
+                "<waypoint-type>$type</waypoint-type><waypoint-country-code /></route-point>"
+        }
+        return ("<flight-plan xmlns=\"http://www8.garmin.com/xmlschemas/FlightPlan/v1\">" +
+            "<waypoint-table>$table</waypoint-table><route>$route</route></flight-plan>")
+            .encodeToByteArray()
+    }
+
+    private val lognes = Triple("LFPL", "AIRPORT", "48.821944 2.622778")
+    private val koeln = Triple("EDDK", "AIRPORT", "50.865917 7.142744")
+
+    /**
+     * A name the navigator's parser cannot read, over its five characters or holding a character
+     * it refuses, goes as a name of five, its last digits kept, with the position the file gives.
+     * ForeFlight names the reporting point November 2 of EDDK `DKNOV2`, which a GPS 175's database
+     * calls `DKN2`.
+     */
+    @Test
+    fun `a stated name the navigator cannot read goes with its position`() {
+        val route = RouteImporter.import(
+            "r.fpl",
+            fpl(
+                lognes,
+                Triple("DKNOV2", "INT", "50.89833 7.15332"),
+                Triple("AB_C", "VOR", "49.5 4.5"),
+                koeln,
+            ),
+        )
+        assertEquals(
+            listOf("LFPL", "DKNO2,N50539E007092", "ABC,N49300E004300", "EDDK"),
+            route.identifiers,
+        )
+        // A GTN is sent the bare position, which it stores as a user waypoint.
+        assertTrue(route.render(Profiles.GTN).contains(":F:N50539E007092:F:N49300E004300:"))
+    }
+
+    /** Two such names keep their own numbers, whichever comes first: November 2 stays 2. */
+    @Test
+    fun `stated names keep their own numbers`() {
+        val route = RouteImporter.import(
+            "r.fpl",
+            fpl(
+                lognes,
+                Triple("DKNOV2", "INT", "50.89833 7.15332"),
+                Triple("DKNOV1", "INT", "50.95332 7.18166"),
+                koeln,
+            ),
+        )
+        assertEquals(
+            listOf("LFPL", "DKNO2,N50539E007092", "DKNO1,N50572E007109", "EDDK"),
+            route.identifiers,
+        )
+    }
+
+    /**
+     * Navigation databases name their points with letters and digits alone, so a hyphenated name
+     * is the file's own point on every model: a GPS 175 keeps it in the plan without the hyphen,
+     * as the pilot's own names are, and the GTNs and the G1000 NXi are sent the position. The
+     * import is the same for each, so a route imported for one model goes to another alike.
+     */
+    @Test
+    fun `a hyphenated name is the file's own point on every model`() {
+        val bytes = fpl(lognes, Triple("AB-CD", "INT", "49.5 4.5"), koeln)
+        for (device in listOf(Profiles.GPS175, Profiles.GTN, Profiles.GTN_XI, Profiles.NXI)) {
+            val route = RouteImporter.import("r.fpl", bytes, device)
+            assertEquals(
+                listOf("LFPL", "ABCD,N49300E004300", "EDDK"),
+                route.identifiers,
+                device.name,
+            )
+        }
+        // Imported for a GPS 175, the picker's model until a navigator answers, then sent to each.
+        val route = RouteImporter.import("r.fpl", bytes)
+        assertTrue(route.render(Profiles.GPS175).contains(":F:ABCD,N49300E004300:"))
+        for (device in listOf(Profiles.GTN, Profiles.GTN_XI, Profiles.NXI)) {
+            assertTrue(route.render(device).contains(":F:N49300E004300:"), device.name)
+        }
+    }
+
+    /**
+     * A hyphenated name the file gives no position is refused on every model, an aerodrome's at
+     * an end too: no database names a point so, and there is no position to send instead.
+     */
+    @Test
+    fun `a hyphenated name with no position is refused`() {
+        for (device in listOf(Profiles.GPS175, Profiles.GTN, Profiles.GTN_XI, Profiles.NXI)) {
+            fun refusal(vararg points: Triple<String, String, String?>): Problem? {
+                val thrown = runCatching { RouteImporter.import("r.fpl", fpl(*points), device) }
+                return (thrown.exceptionOrNull() as? RouteParseException)?.problem
+            }
+            assertEquals(
+                Problem.HyphenWithoutPosition("AB-CD"),
+                refusal(lognes, Triple("AB-CD", "INT", null), koeln),
+                device.name,
+            )
+            assertEquals(
+                Problem.HyphenWithoutPosition("LF-A"),
+                refusal(lognes, Triple("LF-A", "AIRPORT", null)),
+                device.name,
+            )
+            // Refused for its hyphen whatever else is wrong with it: that refusal asks for a
+            // position, which cures a name too long or holding another character as well.
+            for (name in listOf("ABC-DEF", "A_B-C")) {
+                assertEquals(
+                    Problem.HyphenWithoutPosition(name),
+                    refusal(lognes, Triple(name, "INT", null), koeln),
+                    "$name on ${device.name}",
+                )
+            }
+            assertEquals(
+                Problem.HyphenWithoutPosition("LF-PLX"),
+                refusal(lognes, Triple("LF-PLX", "AIRPORT", null)),
+                device.name,
+            )
+        }
+    }
+
+    /** Folded to four capitals, such a name at an end still reads as no aerodrome. */
+    @Test
+    fun `a stated name folded to four capitals at an end stays a point`() {
+        val route = RouteImporter.import("r.fpl", fpl(lognes, Triple("AB_CD", "INT", "49.5 4.5")))
+        assertEquals(listOf("LFPL", "ABCD,N49300E004300"), route.identifiers)
+        assertNull(route.arrival)
+    }
+
+    /** With no position to send it by, such a name is refused: cut, it names another point. */
+    @Test
+    fun `a stated name the navigator cannot read and no position is refused`() {
+        val bytes = fpl(lognes, Triple("DKNOV2", "INT", null), koeln)
+        assertEquals(Problem.StatedIdentTooLong("DKNOV2", 6, 5), problem("r.fpl", bytes))
+    }
+
+    /** An aerodrome code longer than the navigator reads ends the route at its position. */
+    @Test
+    fun `an aerodrome code the navigator cannot read ends the route as a position`() {
+        val strip = Triple("LF7712", "AIRPORT", "48.75 2.7")
+        val route = RouteImporter.import("r.fpl", fpl(lognes, strip))
+        assertEquals(listOf("LFPL", "L7712,N48450E002420"), route.identifiers)
+        assertNull(route.arrival)
     }
 
     /** What a `.gfp` holds that this cannot send, each refused by name. */

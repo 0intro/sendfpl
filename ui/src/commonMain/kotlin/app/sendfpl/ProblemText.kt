@@ -49,6 +49,8 @@ fun Problem.text(): String = when (val problem = this) {
     is Problem.BadIdentifier -> stringResource(Res.string.problem_bad_identifier, problem.ident)
     is Problem.HyphenInPointName ->
         stringResource(Res.string.problem_hyphen_in_point, problem.name, problem.device)
+    is Problem.HyphenWithoutPosition ->
+        stringResource(Res.string.problem_hyphen_without_position, problem.name)
     is Problem.AirportNameTooLong -> stringResource(
         when (problem.end) {
             Problem.AirportNameTooLong.End.DEPARTURE -> Res.string.problem_departure_airport_too_long
