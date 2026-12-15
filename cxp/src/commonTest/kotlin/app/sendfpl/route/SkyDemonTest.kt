@@ -122,7 +122,7 @@ class SkyDemonTest {
                 "EBGB",
                 // User waypoints, their "WP - " prefix stripped so the five characters are spent
                 // on the name rather than on the marker.
-                "KAPEL,N51011E004222", "BUGG2,N51000E004129",
+                "KAPEL,N51011E004222", "BUGGE,N51000E004129",
                 // A VOR, whose <name> is "Nicky" and whose <sym> is what the database calls it,
                 // sent with the position the file gives it, which tells it from another NIK.
                 "NIK",
@@ -136,9 +136,9 @@ class SkyDemonTest {
                 // A point with neither name nor identifier: a bare position.
                 "N51099E004509",
                 "LIERA,N51071E004359", "WILLE,N51041E004233",
-                // The second visit to Buggenhoutbos, numbered apart from the first because two
-                // points in one route may not share an identifier.
-                "BUG11,N51000E004129",
+                // The second visit to Buggenhoutbos, under the first's name: one name at one
+                // place, which a GPS 175 builds once and visits again.
+                "BUGGE,N51000E004129",
                 "LONDI,N50594E004179",
                 "EBGB",
             ),
@@ -159,10 +159,10 @@ class SkyDemonTest {
         // <sym>, so they are user waypoints as far as the file says, and so is D: sent to a GTN
         // by name, it was locked as a point the database cannot place.
         assertEquals(
-            ROUTE_PREFIX + ":F:EBGB,N50569E004235:F:KAPEL,N51011E004222:F:BUGG2,N51000E004129" +
+            ROUTE_PREFIX + ":F:EBGB,N50569E004235:F:KAPEL,N51011E004222:F:BUGGE,N51000E004129" +
                 ":F:NIK,N51099E004110:F:D,N51172E004140:F:KALLO,N51152E004169" +
                 ":F:PORTA,N51138E004265:F:ALBER,N51143E004300:F:WPT1,N51099E004509" +
-                ":F:LIERA,N51071E004359:F:WILLE,N51041E004233:F:BUG11,N51000E004129" +
+                ":F:LIERA,N51071E004359:F:WILLE,N51041E004233:F:BUGGE,N51000E004129" +
                 ":F:LONDI,N50594E004179:F:EBGB,N50569E004235",
             route.render(Profiles.GPS175),
         )

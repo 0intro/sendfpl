@@ -926,7 +926,9 @@ object RouteImporter {
      * `:F:` handler misses the comma before the position and flags the message malformed. A unique
      * truncation is kept, `LOBELISQUE` to `LOBEL`. Every member of a colliding group takes its 0
      * based route position instead, the one thing every format shares, so four abbeys become
-     * `ABBA5`, `ABBA7`, `ABB10` and `ABB11`. Identifiers the file stated count as taken.
+     * `ABBA5`, `ABBA7`, `ABB10` and `ABB11`. Identifiers the file stated count as taken. A point
+     * the route passes twice, one name at one position, keeps one name, which a GPS 175 builds
+     * once and visits again.
      */
     private fun fitNames(
         points: List<ImportedPoint>,
@@ -940,13 +942,16 @@ object RouteImporter {
         }
         // A point given by its position alone keeps an empty name here: a GTN is sent the bare
         // position, and a GPS 175 a name the encoder makes clear of the names the route sends.
-        val shared = wanted.filter { it.isNotEmpty() }
-            .groupingBy { it }.eachCount().filterValues { it > 1 }.keys
+        fun place(i: Int) = wanted[i] to points[i].at?.ident
+        val shared = points.indices.filter { wanted[it].isNotEmpty() }.map(::place).distinct()
+            .groupingBy { it.first }.eachCount().filterValues { it > 1 }.keys
         val taken = reserved.toMutableSet()
         points.forEachIndexed { i, point -> if (!renameable(point)) taken += wanted[i] }
+        val given = mutableMapOf<Pair<String, String?>, String>()
 
         return points.mapIndexed { i, point ->
             if (!renameable(point) || bases[i].isEmpty()) return@mapIndexed wanted[i]
+            given[place(i)]?.let { return@mapIndexed it }
             val base = bases[i]
             val truncated = wanted[i]
             val index = i.toString().takeLast(device.waypointNameLen)
@@ -959,6 +964,7 @@ object RouteImporter {
             }
             val fit = candidates.firstOrNull { it !in taken } ?: truncated
             taken += fit
+            given[place(i)] = fit
             fit
         }
     }
