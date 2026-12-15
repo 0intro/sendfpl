@@ -20,8 +20,9 @@ import kotlin.math.round
  * `.flightplan`, all XML, or a Garmin `.gfp`, which [Gfp] reads.
  *
  * The files agree about little but the positions, so each XML parser only says what its file
- * said, and [fromPoints] decides every identifier for all five. See [fold] and [fitNames]. The XML
- * is read by [parseXml], the same code on every platform.
+ * said, and [fromPoints] decides every identifier for all five, from the names [sendable] gives a
+ * point no navigator reads by its own and [importFpl] a ForeFlight `INT` point. See [fold] and
+ * [fitNames]. The XML is read by [parseXml], the same code on every platform.
  */
 object RouteImporter {
 
@@ -196,13 +197,15 @@ object RouteImporter {
             )
         }
         val aligned = alignedTable(keys, table)
+        val foreFlight = all(doc, "flight-data").isNotEmpty()
         val imported = points.mapIndexed { i, node ->
             val key = keys[i]
             val entry = aligned?.get(i) ?: lookUp(key, table)
             val at = position(node.child("lat")?.textContent, node.child("lon")?.textContent)
                 ?: entry?.at
             // Exporters differ on which of the two types they fill in.
-            val kind = fplKind(key.type ?: entry?.key?.type)
+            val type = key.type ?: entry?.key?.type
+            val kind = fplKind(type)
             val ident = key.ident
             if (ident == null && at == null) {
                 throw RouteParseException(
@@ -212,6 +215,25 @@ object RouteImporter {
                         "route that still looks right, so the file is refused instead"
                 )
             }
+            // ForeFlight types a position the pilot typed, or one it computed, empty, and names
+            // it in its notation for it, `48,8N/2,9E` or `CLM/270/10`: the position written out.
+            // Without the position beside it, the name cut to five would pass for a fix.
+            if (kind == Kind.UNTYPED && ident != null && '/' in ident) {
+                if (at == null) {
+                    throw RouteParseException(
+                        "\"$ident\" is a position written out, and the file gives no position",
+                        Problem.BadIdentifier(ident),
+                    )
+                }
+                return@mapIndexed ImportedPoint(null, null, at, Kind.UNTYPED)
+            }
+            // ForeFlight types `INT` a database's fix and a name it makes up alike, `MTEMO` for
+            // Mont d'Est or `DER12` for the end of a runway, which no database holds and a GTN
+            // locks. So with its position each is the file's own point, named as [fitted] says.
+            if (foreFlight && type == "INT" && at != null && ident != null) {
+                val name = fitted(fold(ident), device.waypointNameLen)
+                return@mapIndexed ImportedPoint(name, null, at, Kind.UNTYPED, uncoded = true)
+            }
             ImportedPoint(ident, ident, at, kind, mayBeDecorated = kind == Kind.USER)
         }
         if (imported.size < 2) {
@@ -219,10 +241,56 @@ object RouteImporter {
                 "flight plan has fewer than two route points", Problem.TooFewPoints
             )
         }
+        val kept = if (foreFlight) withoutHolds(imported) else imported
         val named = all(doc, "route-name").firstOrNull()?.textContent
-        val route = withoutAlternate(ownPoints(imported, doc), named).upTo(length)
+        val route = withoutAlternate(ownPoints(kept, doc), named).upTo(length)
         return fromPoints(withUncodedEnds(route, named), device)
     }
+
+    /**
+     * [points] without the racetracks ForeFlight draws for holds. It writes a hold the pilot lays
+     * on a fix as the racetrack's points, `Hold-Loc-0` and up, and an approach's hold in lieu of a
+     * procedure turn as `H-01` and up, each typed empty, between two copies of the fix. A
+     * navigator flies a hold from its own pages, where these points would be legs, and a GTN would
+     * store each as a user waypoint. So a run of them between two copies of one point, as
+     * [sameFix] reads them, goes with the second copy, and the first is marked
+     * [ImportedPoint.holdsHere] for the route's note. A run anywhere else stays, as the file's own
+     * points. A file that is a hold alone is left one place, which [fromPoints] refuses.
+     */
+    private fun withoutHolds(points: List<ImportedPoint>): List<ImportedPoint> {
+        val out = mutableListOf<ImportedPoint>()
+        var i = 0
+        while (i < points.size) {
+            if (!isRacetrack(points[i])) {
+                out += points[i++]
+                continue
+            }
+            var end = i
+            while (end < points.size && isRacetrack(points[end])) end++
+            val fix = out.lastOrNull()
+            val after = points.getOrNull(end)
+            if (fix != null && after != null && sameFix(fix, after)) {
+                out[out.lastIndex] = fix.copy(holdsHere = true)
+                i = end + 1
+            } else {
+                out += points.subList(i, end)
+                i = end
+            }
+        }
+        return out
+    }
+
+    /**
+     * Whether [a] and [b] are one place, as the two copies of a hold's fix are, typed alike or not:
+     * an arrival ending at an approach's first fix gives it `INT`, and the approach empty.
+     */
+    private fun sameFix(a: ImportedPoint, b: ImportedPoint) = a.at != null && a.at == b.at
+
+    private fun isRacetrack(point: ImportedPoint) = point.kind == Kind.UNTYPED &&
+        point.at != null && point.stated?.let(RACETRACK::matches) == true
+
+    /** ForeFlight's names for a racetrack's points: a hold's, then an approach's hold in lieu. */
+    private val RACETRACK = Regex("""Hold-Loc-\d+|H-\d+""")
 
     /**
      * [points] without SD-VFR's decorated form, [DECORATED_AIRPORT], unless the file has SD-VFR's
@@ -662,7 +730,10 @@ object RouteImporter {
 
     /** A point as a file gave it to us. */
     private data class ImportedPoint(
-        /** The rawest thing the file called this point: free text, accents and all. */
+        /**
+         * The rawest thing the file called this point, free text, accents and all, until
+         * [sendable], or [importFpl] for a ForeFlight `INT` point, gives it the name it goes under.
+         */
         val label: String?,
         /** An identifier the file asserts a database knows. Never invented here. */
         val stated: String?,
@@ -672,9 +743,13 @@ object RouteImporter {
         val mayBeDecorated: Boolean = false,
         /**
          * Whether the file says this end has no ICAO code, as `ZZZZ` in a route name, or names it
-         * by a code no navigator reads ([sendable]).
+         * by a code no navigator reads ([sendable]), or gives it as its own point, as ForeFlight
+         * gives an `INT` point ([importFpl]): such an end is an aerodrome only when typed
+         * `AIRPORT`, as [airport] says.
          */
         val uncoded: Boolean = false,
+        /** Whether ForeFlight drew a hold here, the racetrack [withoutHolds] left out. */
+        val holdsHere: Boolean = false,
     )
 
     /**
@@ -938,8 +1013,10 @@ object RouteImporter {
      * be sent, as [goesByName] says, goes as a name the file invented does when the file gives its
      * position: under [fitted]'s name, its last digits kept, and with the position. Such a name is
      * no navigator's: ForeFlight calls the reporting point November 2 of EDDK `DKNOV2`, a GPS 175's
-     * database `DKN2`, and it goes as `DKNO2`. The point turns [Kind.UNTYPED], so that [baseIdent]
-     * keeps its name whole, and [ImportedPoint.uncoded], so that no end reads it as an aerodrome.
+     * database `DKN2`, and it goes as `DKNO2`, a ForeFlight file's `INT` point through [importFpl]
+     * to the same name, and another file's here. The point turns [Kind.UNTYPED], so that
+     * [baseIdent] keeps its name whole, and [ImportedPoint.uncoded], so that no end reads it as an
+     * aerodrome.
      */
     private fun sendable(point: ImportedPoint, device: Profile): ImportedPoint {
         if (point.at == null || renameable(point)) return point
@@ -987,9 +1064,10 @@ object RouteImporter {
      * `:F:` handler misses the comma before the position and flags the message malformed. A unique
      * truncation is kept, `LOBELISQUE` to `LOBEL`. Every member of a colliding group takes its 0
      * based route position instead, the one thing every format shares, so four abbeys become
-     * `ABBA5`, `ABBA7`, `ABB10` and `ABB11`. Identifiers the file stated count as taken. A point
-     * the route passes twice, one name at one position, keeps one name, which a GPS 175 builds
-     * once and visits again.
+     * `ABBA5`, `ABBA7`, `ABB10` and `ABB11`. Identifiers the file stated count as taken, and so
+     * does a name only one place wants, which is that place's: the two places a file calls `D`
+     * go around the `D1` a third holds. A point the route passes twice, one name at one position,
+     * keeps one name, which a GPS 175 builds once and visits again.
      */
     private fun fitNames(
         points: List<ImportedPoint>,
@@ -1008,6 +1086,11 @@ object RouteImporter {
             .groupingBy { it.first }.eachCount().filterValues { it > 1 }.keys
         val taken = reserved.toMutableSet()
         points.forEachIndexed { i, point -> if (!renameable(point)) taken += wanted[i] }
+        val claimed = points.indices
+            .filter { renameable(points[it]) && bases[it].isNotEmpty() }
+            .map { wanted[it] }
+            .filter { it !in shared && it !in taken }
+            .toSet()
         val given = mutableMapOf<Pair<String, String?>, String>()
 
         return points.mapIndexed { i, point ->
@@ -1023,7 +1106,8 @@ object RouteImporter {
                     yield(base.take((device.waypointNameLen - 2).coerceAtLeast(0)) + digits(n, 2))
                 }
             }
-            val fit = candidates.firstOrNull { it !in taken } ?: truncated
+            val fit = if (truncated in claimed) truncated
+            else candidates.firstOrNull { it !in taken && it !in claimed } ?: truncated
             taken += fit
             given[place(i)] = fit
             fit
@@ -1044,7 +1128,10 @@ object RouteImporter {
             if (last != null && point.at != null && point.at == last.at) {
                 val kept = if (rank(point.kind) > rank(last.kind)) point else last
                 // An end the route name calls ZZZZ stays one, whichever point says the most.
-                out[out.size - 1] = kept.copy(uncoded = last.uncoded || point.uncoded)
+                out[out.size - 1] = kept.copy(
+                    uncoded = last.uncoded || point.uncoded,
+                    holdsHere = last.holdsHere || point.holdsHere,
+                )
                 continue
             }
             out += point
@@ -1087,11 +1174,25 @@ object RouteImporter {
         val enroute: List<RouteElement> = (from until to).map { i ->
             element(points[i], names[i], device)
         }
+        // A hold's fix is named as the route box shows it, once.
+        val holds = points.indices.filter { points[it].holdsHere }.map { i ->
+            when {
+                i == 0 && departure != null -> departure
+                i == points.lastIndex && arrival != null -> arrival
+                else -> when (val e = enroute[i - from]) {
+                    is UserWaypoint -> e.ident
+                    is Waypoint -> e.ident
+                    is Coordinate -> e.ident
+                    else -> names[i]
+                }
+            }
+        }.distinct()
         // The aerodrome's position rides on its `:F:` fix, settling a duplicated identifier.
         return ParsedRoute(
             departure?.let { Departure(it, at = points.first().at) },
             enroute,
             arrival?.let { Arrival(it, at = points.last().at) },
+            holdsLeftOut = holds,
         )
     }
 

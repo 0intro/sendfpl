@@ -298,6 +298,43 @@ class ControllerTest {
     }
 
     /**
+     * A hold ForeFlight draws as a racetrack is left out of the route and named, across a change
+     * of model, which imports the file again, until an edit makes the box the pilot's route.
+     */
+    @Test
+    fun `a ForeFlight hold left out is named until edited`() = runTest {
+        val c = controller()
+        val points = listOf(
+            listOf("LFPL", "AIRPORT", "48.821944", "2.622778"),
+            listOf("CLM", "VOR", "48.844639", "3.013861"),
+            listOf("Hold-Loc-0", "", "48.84407582911325", "3.021671870682781"),
+            listOf("Hold-Loc-1", "", "48.84158785645909", "3.02856056317296"),
+            listOf("CLM", "VOR", "48.844639", "3.013861"),
+            listOf("LFQB", "AIRPORT", "48.321667", "4.016667"),
+        )
+        val file = "<flight-plan><flight-data></flight-data><waypoint-table>" +
+            points.joinToString("") { (id, type, lat, lon) ->
+                "<waypoint><identifier>$id</identifier><type>$type</type>" +
+                    "<lat>$lat</lat><lon>$lon</lon></waypoint>"
+            } +
+            "</waypoint-table><route>" +
+            points.joinToString("") { (id, type) ->
+                "<route-point><waypoint-identifier>$id</waypoint-identifier>" +
+                    "<waypoint-type>$type</waypoint-type></route-point>"
+            } +
+            "</route></flight-plan>"
+        c.importFile { "ForeFlight.fpl" to file.encodeToByteArray() }
+        val imported = c.await { !it.importing && it.parsed != null }
+        assertEquals("LFPL CLM LFQB", imported.routeText)
+        assertEquals(listOf("CLM"), imported.parsed?.holdsLeftOut)
+        c.selectProfile("gtn")
+        val again = c.await { !it.importing && it.device == Profiles.GTN }
+        assertEquals(listOf("CLM"), again.parsed?.holdsLeftOut)
+        c.setRoute(again.routeText + " ")
+        assertEquals(emptyList(), c.state.value.parsed?.holdsLeftOut)
+    }
+
+    /**
      * Send is off from the moment a file is asked for, and so through a choice among several
      * files shared at once, which is made while reading.
      */

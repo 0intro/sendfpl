@@ -273,6 +273,16 @@ class ImportRefusalTest {
         assertEquals(Problem.StatedIdentTooLong("DKNOV2", 6, 5), problem("r.fpl", bytes))
     }
 
+    /**
+     * A position written out, as ForeFlight names one, with no position beside it, is refused:
+     * cut to five characters, `CLM/270/10` would pass for a fix named `CLM27`.
+     */
+    @Test
+    fun `a position written out with no position is refused`() {
+        val bytes = fpl(lognes, Triple("CLM/270/10", "", null), koeln)
+        assertEquals(Problem.BadIdentifier("CLM/270/10"), problem("r.fpl", bytes))
+    }
+
     /** An aerodrome code longer than the navigator reads ends the route at its position. */
     @Test
     fun `an aerodrome code the navigator cannot read ends the route as a position`() {

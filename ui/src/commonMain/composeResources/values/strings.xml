@@ -38,6 +38,8 @@
     <string name="route_named_positions">Each point given only by its position goes out named WPT and a number, as the preview below shows. The navigator keeps it in this flight plan alone, not among its user waypoints.</string>
     <string name="route_points_folded_one">Left out of the flight plan: %1$s. It lies within %2$d&#160;m of a neighbouring point that stays, close enough that this navigator may refuse the whole flight plan.</string>
     <string name="route_points_folded_other">Left out of the flight plan: %1$s. Each lies within %2$d&#160;m of a neighbouring point that stays, close enough that this navigator may refuse the whole flight plan.</string>
+    <string name="route_holds_left_out_one">Left out of the flight plan: the hold at %1$s, which ForeFlight writes as a racetrack of points. Set it up on the navigator, or load the approach that holds there.</string>
+    <string name="route_holds_left_out_other">Left out of the flight plan: the holds at %1$s, which ForeFlight writes as racetracks of points. Set them up on the navigator, or load the approaches that hold there.</string>
     <string name="route_preview_title">ARINC 702A</string>
     <string name="route_preview_size_one">%1$d byte</string>
     <string name="route_preview_size_other">%1$d bytes</string>

@@ -37,6 +37,7 @@ sur iPhone ou iPad.</p>
 <ul>
   <li><a href="#sd-vfr">Exemple&#160;: SDVFR Next</a></li>
   <li><a href="#skydemon">Exemple&#160;: SkyDemon</a></li>
+  <li><a href="#foreflight">Exemple&#160;: ForeFlight</a></li>
   <li><a href="#trouble">En cas de problème</a></li>
 </ul>
 </nav>
@@ -223,6 +224,33 @@ nom que lui donne SkyDemon, avec sa position.</p>
 <p>Passez par Partager&#160;: <b>Send to Garmin Pilot</b> transmet la route à l'application de
 Garmin, et <b>Enregistrer sous</b> la garde dans SkyDemon.</p>
 
+<h2 id="foreflight">Exemple&#160;: ForeFlight</h2>
+<ol>
+  <li>Sur <b>Cartes</b>, appuyez sur <b>FPL</b>. Corrigez d'abord tout élément que ForeFlight
+      affiche en rouge&#160;: il l'omet du fichier partagé.</li>
+  <li>Appuyez sur le bouton de partage sous la route, puis sur <b>SHARE FPL FILE</b>.</li>
+  <li>Choisissez SendFPL parmi les applications que propose iOS.</li>
+</ol>
+<p>ForeFlight partage la route en <code>.fpl</code> Garmin. Les aérodromes, ainsi que les VOR et les
+NDB qu'il désigne comme tels, passent par leur identifiant, avec la position que leur donne
+ForeFlight. Tout autre point passe vers un GPS 175 par son nom, cinq caractères au plus (le point de
+report <code>DKNOV2</code> devient <code>DKNO2</code>), et sa position, et vers un GTN ou un G1000
+NXi par sa seule position, qu'il enregistre comme point utilisateur nommé USR suivi d'un numéro.
+Ainsi passent les points de cheminement et les points de report, dont ForeFlight nomme certains à sa
+façon, <code>MTEMO</code> pour le Mont d'Est de Lognes, qu'un GTN verrouillerait, vos points
+utilisateur, et un moyen radio que ForeFlight laisse sans type dans une procédure. Un point que
+ForeFlight nomme avec une barre oblique, qu'il s'agisse d'une position saisie comme
+<code>48,8N/2,9E</code>, d'un point calculé comme <code>CLM/270/10</code> ou d'un terrain sans code
+OACI, passe par sa position, qu'un GPS 175 nomme WPT1, WPT2 et ainsi de suite.</p>
+<p>Une voie aérienne arrive sous forme de ses points, et une procédure de départ, d'arrivée ou
+d'approche sous forme de ses repères&#160;: chargez la procédure sur le navigateur à la place de
+ses repères. ForeFlight trace point par point l'hippodrome d'un circuit d'attente, y compris celui
+qu'une approche effectue à la place d'un virage conventionnel. SendFPL retire ces points et nomme
+sous le champ de route le repère de l'attente&#160;: programmez l'attente sur le navigateur, ou
+chargez l'approche qui la prévoit. Le terrain de dégagement reste dans ForeFlight.</p>
+<p>De Lognes à Troyes via Coulommiers et Sézanne, le champ de route affiche
+<code>LFPL LFPK LFFZ LFQB</code>, soit 90 octets pour un GPS 175.</p>
+
 <h2 id="trouble">En cas de problème</h2>
 <dl>
   <dt>La liste qu'ouvre la pastille n'affiche aucun navigateur</dt>
@@ -283,8 +311,9 @@ est responsable du plan suivi.</p>
 <p class="small muted">SendFPL est un projet indépendant de David du Colombier, sans lien avec
 Garmin Ltd. ni approuvé par cette société. Garmin, Connext, Flight Stream, G1000, GPS 175, GNC 355,
 GNX 375 et GTN sont des marques de Garmin Ltd. SkyDemon est une marque de Divelements Limited.
-SD-VFR est une marque de SkyDreamSoft. Google Play est une marque de Google LLC. Les noms de
-produits servent uniquement à indiquer la compatibilité.</p>
+SD-VFR est une marque de SkyDreamSoft. ForeFlight est une marque de Jeppesen ForeFlight. Google Play
+est une marque de Google LLC. Les noms de produits servent uniquement à indiquer la
+compatibilité.</p>
 
 <footer>
   <p class="links"><a href="./">SendFPL</a>

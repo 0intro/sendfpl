@@ -56,7 +56,7 @@ another app. SendFPL reads six formats:
 
 | Format | Written by, among others |
 |---|---|
-| Garmin `.fpl` | SD-VFR, SkyDemon, Garmin Pilot, Little Navmap |
+| Garmin `.fpl` | SD-VFR, SkyDemon, ForeFlight, Garmin Pilot, Little Navmap |
 | GPX | SD-VFR, SkyDemon |
 | KML | SD-VFR, Google Earth |
 | `.pln` | SD-VFR, Microsoft Flight Simulator |

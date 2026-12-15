@@ -46,6 +46,8 @@
     <string name="route_named_positions">Chaque point donné par sa seule position est envoyé sous le nom WPT suivi d'un numéro, comme le montre l'aperçu ci-dessous. Le navigateur le garde dans ce plan de vol seulement, et non parmi ses points utilisateur.</string>
     <string name="route_points_folded_one">Point retiré du plan de vol&#160;: %1$s. Il se trouve à moins de %2$d&#160;m d'un point voisin conservé, assez près pour que ce navigateur puisse refuser tout le plan de vol.</string>
     <string name="route_points_folded_other">Points retirés du plan de vol&#160;: %1$s. Chacun se trouve à moins de %2$d&#160;m d'un point voisin conservé, assez près pour que ce navigateur puisse refuser tout le plan de vol.</string>
+    <string name="route_holds_left_out_one">Circuit d'attente à %1$s retiré du plan de vol&#160;: ForeFlight en trace l'hippodrome point par point. Programmez-le sur le navigateur, ou chargez l'approche qui le prévoit.</string>
+    <string name="route_holds_left_out_other">Circuits d'attente à %1$s retirés du plan de vol&#160;: ForeFlight en trace chaque hippodrome point par point. Programmez-les sur le navigateur, ou chargez les approches qui les prévoient.</string>
     <string name="route_preview_title">ARINC 702A</string>
     <string name="route_preview_size_one">%1$d octet</string>
     <string name="route_preview_size_other">%1$d octets</string>

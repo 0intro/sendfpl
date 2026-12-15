@@ -170,6 +170,7 @@ fun HomeScreen(
             )
 
             if (state.parsed?.fromSkyDemonFlightplan == true) SkyDemonNote()
+            state.parsed?.holdsLeftOut?.takeIf { it.isNotEmpty() }?.let { HoldsNote(it) }
             if (state.parsed?.carriesProcedures == true) ProcedureWarning()
             if (state.parsed?.sendsBarePositions(state.device) == true) UserWaypointsNote()
 
@@ -249,6 +250,25 @@ private fun Disclaimer() {
 private fun SkyDemonNote() {
     Text(
         stringResource(skyDemonNote),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/**
+ * The holds a ForeFlight file drew as racetracks of points, which the import left out of the
+ * route, by their fixes, for the pilot to set each up on the navigator. See
+ * `ParsedRoute.holdsLeftOut`.
+ */
+@Composable
+private fun HoldsNote(fixes: List<String>) {
+    Text(
+        quantityString(
+            fixes.size,
+            Res.string.route_holds_left_out_one,
+            Res.string.route_holds_left_out_other,
+            fixes.joinToString(", "),
+        ),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

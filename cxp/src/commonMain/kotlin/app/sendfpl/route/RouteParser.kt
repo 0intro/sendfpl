@@ -37,6 +37,12 @@ data class ParsedRoute(
      * Read by the UI to send the pilot to the `.fpl`.
      */
     val fromSkyDemonFlightplan: Boolean = false,
+    /**
+     * The fixes of the holds a ForeFlight file draws as racetracks of points, which
+     * [RouteImporter] leaves out, each named once as the route box shows it. Only it sets this, as
+     * [fromSkyDemonFlightplan]. Read by the UI to say what was left out.
+     */
+    val holdsLeftOut: List<String> = emptyList(),
 ) {
     fun render(device: Profile, capabilities: SupportedElements? = null): String =
         buildRoute(device, departure, enroute, arrival, approach, capabilities)

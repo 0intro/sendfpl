@@ -37,6 +37,7 @@ on iPhone or iPad.</p>
 <ul>
   <li><a href="#sd-vfr">Example: SDVFR Next</a></li>
   <li><a href="#skydemon">Example: SkyDemon</a></li>
+  <li><a href="#foreflight">Example: ForeFlight</a></li>
   <li><a href="#trouble">When something goes wrong</a></li>
 </ul>
 </nav>
@@ -204,6 +205,31 @@ position.</p>
 <p>Use Share: <b>Send to Garmin Pilot</b> hands the route to Garmin's own app, and <b>Save As</b>
 keeps it inside SkyDemon.</p>
 
+<h2 id="foreflight">Example: ForeFlight</h2>
+<ol>
+  <li>On <b>Maps</b>, tap <b>FPL</b>. Resolve first any element ForeFlight shows in red: it leaves
+      such an element out of the file it shares.</li>
+  <li>Tap the <b>Send To</b> button under the route, then <b>SHARE FPL FILE</b>.</li>
+  <li>Choose SendFPL among the apps iOS offers.</li>
+</ol>
+<p>ForeFlight shares the route as a Garmin <code>.fpl</code>. Aerodromes, and the VORs and NDBs it
+types so, go by their identifiers with ForeFlight's positions. Every other point goes to a GPS 175
+by its name, five characters at most (the reporting point <code>DKNOV2</code> goes as
+<code>DKNO2</code>), with its position, and to a GTN or a G1000 NXi as its position, which it stores
+as a user waypoint named USR and a number. So go waypoints and reporting points, some of which
+ForeFlight names its own way, <code>MTEMO</code> for Mont d'Est at Lognes, which a GTN would lock,
+your own waypoints, and a navaid ForeFlight leaves untyped inside a procedure. A point ForeFlight
+names with a slash, a position you typed such as <code>48.8N/2.9E</code>, a point it computed such
+as <code>CLM/270/10</code> or a strip without an ICAO code, goes as its position, which a GPS 175
+names WPT1 and up.</p>
+<p>An airway comes as its waypoints, and a departure, an arrival or an approach as its fixes: load
+the procedure on the navigator in place of its fixes. ForeFlight draws a hold as a racetrack of
+points, the hold an approach flies in place of a procedure turn too. SendFPL leaves the racetrack
+out and names the hold's fix under the route box: set the hold up on the navigator, or load the
+approach that holds there. The alternate stays in ForeFlight.</p>
+<p>From Lognes to Troyes via Coulommiers and Sézanne, the route box reads
+<code>LFPL LFPK LFFZ LFQB</code>, 90 bytes for a GPS 175.</p>
+
 <h2 id="trouble">When something goes wrong</h2>
 <dl>
   <dt>The list the chip opens shows no navigator</dt>
@@ -253,8 +279,8 @@ waypoint there before you accept it. The pilot in command is responsible for the
 <p class="small muted">SendFPL is an independent project by David du Colombier, not affiliated with
 or endorsed by Garmin Ltd. Garmin, Connext, Flight Stream, G1000, GPS 175, GNC 355, GNX 375 and GTN
 are trademarks of Garmin Ltd. SkyDemon is a trademark of Divelements Limited. SD-VFR is a trademark
-of SkyDreamSoft. Google Play is a trademark of Google LLC. Product names appear only to state
-compatibility.</p>
+of SkyDreamSoft. ForeFlight is a trademark of Jeppesen ForeFlight. Google Play is a trademark of
+Google LLC. Product names appear only to state compatibility.</p>
 
 <footer>
   <p class="links"><a href="./">SendFPL</a>
