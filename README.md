@@ -8,8 +8,12 @@ over Bluetooth, as Garmin's own apps do. Type a route, or open the file your
 planner exported, and the navigator holds it for preview. SendFPL runs on
 Android 8.0 and newer and on iOS 16 and newer, in English and French.
 
+<img src="www/og.png" alt="A route goes from a planning app to SendFPL on the phone, then over Bluetooth to the navigator in the panel.">
+
 The Android app is on
-[Google Play](https://play.google.com/store/apps/details?id=app.sendfpl).
+[Google Play](https://play.google.com/store/apps/details?id=app.sendfpl), and
+the iPhone and iPad app is in public beta on
+[TestFlight](https://testflight.apple.com/join/SBX6B8pq).
 
 <img src="app/src/main/play/listings/en-US/graphics/phone-screenshots/1-route.png" alt="The route screen" width="320">
 
@@ -105,8 +109,8 @@ simulator runs a whole transfer.
   credential store, and the store listing in `src/main/play`.
 - `ios/`: the iPhone app's Xcode project for XcodeGen, its Swift entry point
   and its UI test.
-- `www/`: the home page, the privacy policy, and the help page in English and
-  French.
+- `www/`: the home page and its drawings, the privacy policy, and the help page
+  in English and French.
 
 The first eight commits add these a layer at a time, so `git log --reverse`
 reads as a tour of the code.
