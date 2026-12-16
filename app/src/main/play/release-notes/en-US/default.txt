@@ -1,3 +1,5 @@
-The protocol log now names each file the app receives, picked with the file icon, opened from a file manager or shared from another app, and the Log button shows as soon as a file is opened.
+SendFPL now sends to the G1000 NXi through its Flight Stream 510, and says where its MFD offers the plan.
 
-A sendfpl link now opens the app with its route, as on the iPhone.
+A point whose name no navigation database holds, too long or with a hyphen, now goes with its position when the file gives one. Files from ForeFlight read as ForeFlight writes them, with a note naming the holds left out.
+
+A user waypoint at either end of a route stays one, even when named like an aerodrome, and a point the route passes twice keeps one name.

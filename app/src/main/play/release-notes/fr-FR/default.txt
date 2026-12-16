@@ -1,3 +1,5 @@
-Le journal du protocole nomme désormais chaque fichier que reçoit l'application, qu'il soit choisi avec l'icône de fichier, ouvert depuis un gestionnaire de fichiers ou partagé depuis une autre application, et le bouton Journal apparaît dès qu'un fichier est ouvert.
+SendFPL envoie désormais au G1000 NXi par son Flight Stream 510, et indique où son MFD présente le plan.
 
-Un lien sendfpl ouvre désormais l'application avec sa route, comme sur iPhone.
+Un point dont le nom ne figure dans aucune base de navigation, trop long ou avec un tiret, part avec sa position quand le fichier la donne. Les fichiers de ForeFlight se lisent tels qu'il les écrit, et une note signale les circuits d'attente retirés.
+
+Un point utilisateur en début ou en fin de route le reste, même nommé comme un aérodrome, et un point survolé deux fois garde un seul nom.
