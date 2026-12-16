@@ -15,7 +15,7 @@ FONCTIONNALITÉS
 - La chaîne de route exacte s'affiche avant l'envoi, avec sa taille.
 - Suivez à l'écran l'échange avec le navigateur, paquet par paquet.
 
-Ouvrez un fichier comme bon vous semble : « Ouvrir avec » depuis un gestionnaire de fichiers, un partage depuis l'application qui le contient, une pièce jointe, ou l'icône de fichier du champ de route. Une route collée, ou partagée en texte brut, fonctionne aussi.
+Ouvrez un fichier comme bon vous semble : « Ouvrir avec » depuis n'importe quel gestionnaire de fichiers, un partage depuis l'application qui le contient, une pièce jointe, ou l'icône de fichier du champ de route. Une route collée, ou partagée en texte brut, fonctionne aussi.
 
 TESTÉ AVEC
 
