@@ -14,6 +14,7 @@ private const val ENGLISH_LISTING = "src/main/play/listings/en-US/full-descripti
 private const val FRENCH_LISTING = "src/main/play/listings/fr-FR/full-description.txt"
 private const val ENGLISH_HELP = "../www/help.html"
 private const val FRENCH_HELP = "../www/aide.html"
+private const val ALTSTORE_SOURCE = "../www/altstore.json"
 
 /** One value the app fills in: a `%1$s` or `%1$d` in a string, a `<var>` on a page. */
 private const val VALUE = "%s"
@@ -56,6 +57,12 @@ class StringsTest {
     private fun quoted(page: String): List<String> =
         Regex("""<b class="app">(.*?)</b>""", RegexOption.DOT_MATCHES_ALL).findAll(page)
             .map { plain(it.groupValues[1].replace(Regex("<var>.*?</var>"), VALUE)) }
+            .toList()
+
+    /** The AltStore source's texts under [key], each a line of the file. */
+    private fun altstore(key: String): List<String> =
+        Regex("""^ *"$key": "(.*)",?$""", RegexOption.MULTILINE).findAll(read(ALTSTORE_SOURCE))
+            .map { it.groupValues[1].replace("\\n", "\n").replace("\\\"", "\"") }
             .toList()
 
     /** The phones that show each string, from the sources that name it. */
@@ -172,8 +179,8 @@ class StringsTest {
 
     /**
      * The safety statement says the same wherever a pilot reads it: the About page, README.md,
-     * the home page, the help page and the store listing in English, the About page, the help
-     * page and the listing in French.
+     * the home page, the help page and the store listings in English, the About page, the help
+     * page and the listings in French.
      */
     @Test
     fun `the safety statement is the same everywhere`() {
@@ -181,10 +188,25 @@ class StringsTest {
         for (path in listOf("../README.md", "../www/index.html", ENGLISH_HELP, ENGLISH_LISTING)) {
             assertTrue(path, english in plain(read(path)))
         }
+        assertTrue(ALTSTORE_SOURCE, altstore("en").any { english in plain(it) })
         val inFrench = french.getValue("about_responsibility_body").single()
         for (path in listOf(FRENCH_HELP, FRENCH_LISTING)) {
             assertTrue(path, inFrench in plain(read(path)))
         }
+        assertTrue(ALTSTORE_SOURCE, altstore("fr").any { inFrench in plain(it) })
+    }
+
+    /**
+     * AltStore shows a phone the text of the first of its languages that the source has, and the
+     * plain field when the source has none of them. So each text is there in English as well as in
+     * French: a phone set to English, then French, would read the French otherwise.
+     */
+    @Test
+    fun `the AltStore source gives each text in English and in French`() {
+        val texts = listOf("subtitle", "localizedDescription", "title", "caption").flatMap(::altstore)
+        assertTrue("no text in $ALTSTORE_SOURCE", texts.isNotEmpty())
+        assertEquals(texts.sorted(), altstore("en").sorted())
+        assertEquals(texts.size, altstore("fr").size)
     }
 
     /**
@@ -202,7 +224,7 @@ class StringsTest {
             " [:;?](?=[\\s\\u00a0\\u202f]|$)|[ \\u00a0]»|«[ \\u00a0]|" +
                 "[\\p{L}\\p{N})\\]][:;?](?=\\s|$)",
         )
-        for (text in french.values.flatten() + listing + plain(read(FRENCH_HELP))) {
+        for (text in french.values.flatten() + listing + altstore("fr") + plain(read(FRENCH_HELP))) {
             assertFalse(text, wrong.containsMatchIn(text))
         }
     }
@@ -270,6 +292,7 @@ class StringsTest {
                 Regex("&(?!#\\d+;|lt;|gt;|amp;)").containsMatchIn(html))
             assertTrue("$page holds an em or en dash", decode(html).none { it in forbidden })
         }
+        assertTrue("$ALTSTORE_SOURCE holds an em or en dash", read(ALTSTORE_SOURCE).none { it in forbidden })
     }
 
     /**

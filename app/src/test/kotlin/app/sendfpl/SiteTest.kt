@@ -1,6 +1,8 @@
 package app.sendfpl
 
 import java.io.File
+import java.nio.ByteBuffer
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -36,6 +38,24 @@ class SiteTest {
                 assertTrue("$name loads $path from elsewhere", local)
                 assertTrue("$name loads $path, no file of the site", File(SITE, path).isFile)
             }
+        }
+    }
+
+    /** AltStore lays a screenshot out by the size the source gives, so it is the file's own. */
+    @Test
+    fun `the AltStore source names files of the site, its screenshots by their sizes`() {
+        val source = File(SITE, "altstore.json").readText()
+        for (m in Regex("""https://sendfpl\.net/([^"\\\s]+)""").findAll(source)) {
+            val path = m.groupValues[1]
+            assertTrue("altstore.json names $path, no file of the site", File(SITE, path).isFile)
+        }
+        val shots = Regex(""""imageURL": "https://sendfpl\.net/(.*)",\s*"width": (\d+),\s*"height": (\d+)""")
+            .findAll(source).map { it.destructured }.toList()
+        assertTrue("no screenshot in altstore.json", shots.isNotEmpty())
+        for ((path, width, height) in shots) {
+            // A PNG's width and height are two 32-bit integers, 16 bytes in.
+            val size = ByteBuffer.wrap(File(SITE, path).readBytes(), 16, 8)
+            assertEquals(path, "$width by $height", "${size.int} by ${size.int}")
         }
     }
 }

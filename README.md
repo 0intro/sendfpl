@@ -11,9 +11,11 @@ Android 8.0 and newer and on iOS 16 and newer, in English and French.
 <img src="www/og.png" alt="A route goes from a planning app to SendFPL on the phone, then over Bluetooth to the navigator in the panel.">
 
 The Android app is on
-[Google Play](https://play.google.com/store/apps/details?id=app.sendfpl), and
-the iPhone and iPad app is in public beta on
-[TestFlight](https://testflight.apple.com/join/SBX6B8pq).
+[Google Play](https://play.google.com/store/apps/details?id=app.sendfpl). The
+iPhone and iPad app is on
+[AltStore PAL](https://altstore.io/source/sendfpl.net/altstore.json) in the
+European Union, and in public beta on
+[TestFlight](https://testflight.apple.com/join/SBX6B8pq) everywhere.
 
 <img src="app/src/main/play/listings/en-US/graphics/phone-screenshots/1-route.png" alt="The route screen" width="320">
 
@@ -109,8 +111,8 @@ simulator runs a whole transfer.
   credential store, and the store listing in `src/main/play`.
 - `ios/`: the iPhone app's Xcode project for XcodeGen, its Swift entry point
   and its UI test.
-- `www/`: the home page and its drawings, the privacy policy, and the help page
-  in English and French.
+- `www/`: the home page and its drawings, the privacy policy, the help page in
+  English and French, and the AltStore PAL source.
 
 The first eight commits add these a layer at a time, so `git log --reverse`
 reads as a tour of the code.
