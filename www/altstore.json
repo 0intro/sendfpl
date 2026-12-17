@@ -1,0 +1,81 @@
+{
+  "name": "SendFPL",
+  "subtitle": "SendFPL's iPhone and iPad app, notarized by Apple.",
+  "iconURL": "https://sendfpl.net/icon.png",
+  "website": "https://sendfpl.net/",
+  "tintColor": "#0B3D5C",
+  "fediUsername": "djc",
+  "nsfw": false,
+  "apps": [
+    {
+      "name": "SendFPL",
+      "bundleIdentifier": "io.github.0intro.sendfpl",
+      "marketplaceID": "6844133166",
+      "developerName": "David du Colombier",
+      "subtitle": "Send a flight plan to a Garmin panel navigator over Bluetooth.",
+      "localizedDescription": "SendFPL sends a flight plan from your iPhone or iPad to a panel navigator over Bluetooth, so a route you have already planned does not have to be entered on the unit one waypoint at a time.\n\nWHY IT EXISTS\n\nA panel navigator will accept a flight plan over Bluetooth, and the application you plan in will export one, but nothing connects the two unless both ends come from the same manufacturer. SendFPL is that connection. Interoperability is its only purpose.\n\nWHAT IT DOES\n\n- Type a route: LFPL CLM LFFZ LFQB. Either end may be an aerodrome or any other point.\n- Airways, written between the points that join and leave them: LFLL MANAK UT183 TIRAV LFRB.\n- Open a route your planner exported. Six formats are read: Garmin .fpl, GPX, KML, the flight simulator .pln, SkyDemon's .flightplan, and .gfp.\n- User waypoints, and coordinates in several notations.\n- Departures, arrivals and approaches, from a .gfp that carries them.\n- The navigator is recognised when it answers, and its own identifier, route length and waypoint limits apply. Before it answers, those of the model you choose do.\n- See the exact route string before it is sent, and its size.\n- Follow the protocol exchange packet by packet, on screen.\n- Try it all with the demo navigator, under About.\n\nA file arrives however is convenient: a share from the planner holding it, Open With in Files from iOS 26, a mail attachment, or the file icon in the route box. A planner can also hand over a route as a link: sendfpl://send?route=LFPL%20CLM%20LFQB.\n\nTESTED WITH\n\nSD-VFR, which exports the same navigation as .fpl, .gpx, .kml and .pln. All four import as the same route.\n\nSkyDemon, whose .flightplan, .fpl, GPX and .gfp files import.\n\nAnything else that writes one of those six formats will import as well.\n\nSUPPORTED NAVIGATORS\n\nGNC 355, GNX 375, GPS 175, GTN 6xx/7xx, GTN Xi and G1000 NXi. Each model's limits were read from that model's own flight plan parser, and a model that has not been read is left out rather than given another model's numbers. The first three are one firmware family under a single product id, and testing was done on a unit from it. The GTNs and the G1000 NXi are supported from their software rather than from a unit on a bench. A navigator that names another model, or none, is sent the limits of the model chosen in the app, and SendFPL says so: a wrong limit does not shorten a name, it costs the whole flight plan.\n\nNOTHING TO SET UP\n\nA navigator will not take a flight plan from an unauthenticated client, and SendFPL carries what it needs to authenticate. Install it, pair the navigator, and send.\n\nLANGUAGES\n\nEnglish and French.\n\nPRIVACY\n\nNo account and no analytics. SendFPL's one connection is its session with the navigator: the flight plan goes from your device to the navigator and nowhere else. The source is public.\n\nREQUIREMENTS\n\niOS 16 or newer, on an iPhone or iPad, and the navigator paired: it pairs from the Bluetooth settings while its paired devices page, under Home > System > Connext Setup, is open, and Pair a navigator in SendFPL opens iOS's list of accessories nearby. Flight Plan Import must be on in that Connext Setup. A GTN needs its Flight Stream 210 or 510, and a G1000 NXi its 510.\n\nSAFETY\n\nSendFPL is not certified avionics. The navigator holds an imported plan for preview. Check every waypoint there before you accept it. The pilot in command is responsible for the plan flown.\n\nSendFPL is free and open source under the MIT licence.\n\nSource: https://github.com/0intro/sendfpl\nPrivacy policy: https://sendfpl.net/privacy.html\n\nNot affiliated with, endorsed by or sponsored by Garmin Ltd. or its subsidiaries. Garmin, Connext, Flight Stream, G1000, GNC 355, GNX 375, GPS 175 and GTN are trademarks of Garmin Ltd. SkyDemon is a trademark of Divelements Limited. SD-VFR is a trademark of SkyDreamSoft. ForeFlight is a trademark of Jeppesen ForeFlight. iPhone and iPad are trademarks of Apple Inc., registered in the U.S. and other countries and regions. Product names appear only to state compatibility.",
+      "iconURL": "https://sendfpl.net/icon.png",
+      "tintColor": "#0B3D5C",
+      "category": "utilities",
+      "screenshots": [
+        {
+          "imageURL": "https://sendfpl.net/altstore/iphone-1-route.png",
+          "width": 828,
+          "height": 1792
+        },
+        {
+          "imageURL": "https://sendfpl.net/altstore/iphone-2-sent.png",
+          "width": 828,
+          "height": 1792
+        },
+        {
+          "imageURL": "https://sendfpl.net/altstore/iphone-3-navigators.png",
+          "width": 828,
+          "height": 1792
+        }
+      ],
+      "versions": [
+        {
+          "version": "0.3.5",
+          "buildVersion": "13.8",
+          "date": "2026-12-17",
+          "localizedDescription": "First release on AltStore PAL.\n\nSendFPL sends a flight plan from your iPhone or iPad to a Garmin GPS 175, GNC 355, GNX 375, GTN, GTN Xi or G1000 NXi over Bluetooth. Type a route, or open a file your planner exported (Garmin .fpl, GPX, KML, .pln, .flightplan or .gfp), and check the exact route string before it is sent.\n\nFiles from SD-VFR, SkyDemon and ForeFlight read as each planner writes them, its own conventions included.",
+          "downloadURL": "https://github.com/0intro/sendfpl/releases/download/v0.3.5/manifest.json",
+          "assetURLs": {
+            "04301e29-fdb7-39fd-9586-6cd3e005933e": "https://github.com/0intro/sendfpl/releases/download/v0.3.5/04301e29-fdb7-39fd-9586-6cd3e005933e.ipa",
+            "4a5646fc-a7b7-3d16-aa43-18e895462ffd": "https://github.com/0intro/sendfpl/releases/download/v0.3.5/4a5646fc-a7b7-3d16-aa43-18e895462ffd.ipa",
+            "50594937-0a0b-3b9e-9a09-f673d1b73457": "https://github.com/0intro/sendfpl/releases/download/v0.3.5/50594937-0a0b-3b9e-9a09-f673d1b73457.ipa",
+            "5ac63abe-4e61-3de0-afb3-bf7b82f5203f": "https://github.com/0intro/sendfpl/releases/download/v0.3.5/5ac63abe-4e61-3de0-afb3-bf7b82f5203f.ipa",
+            "5d286e93-c14b-3393-b3a7-9c9508f13c76": "https://github.com/0intro/sendfpl/releases/download/v0.3.5/5d286e93-c14b-3393-b3a7-9c9508f13c76.ipa",
+            "605952e8-e706-3ebf-b395-a5e97e6b8737": "https://github.com/0intro/sendfpl/releases/download/v0.3.5/605952e8-e706-3ebf-b395-a5e97e6b8737.ipa",
+            "7ce6f8b2-1219-3dfe-8614-0821e9700ebc": "https://github.com/0intro/sendfpl/releases/download/v0.3.5/7ce6f8b2-1219-3dfe-8614-0821e9700ebc.ipa",
+            "aa391f55-43b0-3c3b-a9c9-1032933933c7": "https://github.com/0intro/sendfpl/releases/download/v0.3.5/aa391f55-43b0-3c3b-a9c9-1032933933c7.ipa",
+            "b81daaed-426b-3d57-b491-70b6f17e4d3a": "https://github.com/0intro/sendfpl/releases/download/v0.3.5/b81daaed-426b-3d57-b491-70b6f17e4d3a.ipa",
+            "ca28cc35-8c86-3782-a814-3154ff752401": "https://github.com/0intro/sendfpl/releases/download/v0.3.5/ca28cc35-8c86-3782-a814-3154ff752401.ipa",
+            "manifest": "https://github.com/0intro/sendfpl/releases/download/v0.3.5/manifest.json",
+            "signature": "https://github.com/0intro/sendfpl/releases/download/v0.3.5/signature"
+          },
+          "size": 11050521,
+          "minOSVersion": "16.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [
+          "beta-reports-active"
+        ],
+        "privacy": {}
+      }
+    }
+  ],
+  "news": [
+    {
+      "title": "SendFPL on AltStore PAL",
+      "identifier": "altstore-pal-0.3.5",
+      "caption": "SendFPL 0.3.5 is the first release of the iPhone and iPad app on AltStore PAL.",
+      "date": "2026-12-17",
+      "tintColor": "#0B3D5C",
+      "notify": false,
+      "appID": "io.github.0intro.sendfpl"
+    }
+  ]
+}
