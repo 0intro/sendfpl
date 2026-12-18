@@ -32,8 +32,10 @@ final class SendFPLUITests: XCTestCase {
               tryDemo: "Essayer le navigateur de démonstration"),
     ]
 
-    /// A route as a sendfpl: link carries it, the way another app hands one over.
-    private let route = URL(string: "sendfpl://send?route=LFPL%20LOBEL,N48475E002522%20PMN%20LFPK")!
+    /// A route as a sendfpl: link carries it, the way another app hands one over. The iPhone and
+    /// iPad store screenshots come from this test, so it sends the route Play's screenshots show.
+    private let route = URL(
+        string: "sendfpl://send?route=LFPL%20PONTC,N48478E002410%20PMN%20MLN,N48273E002488%20LFGO%20LFGK%20LFLA")!
 
     /// The app the test drives, whose screen a failure records.
     private var app: XCUIApplication?
